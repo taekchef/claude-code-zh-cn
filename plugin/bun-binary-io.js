@@ -51,7 +51,7 @@ function loadNodeLief() {
   try { return require("node-lief"); } catch {}
   // 2. npm root -g
   try {
-    const globalRoot = execSync("npm root -g", { encoding: "utf8" }).trim();
+    const globalRoot = execSync("npm root -g", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
     return require(path.join(globalRoot, "node-lief"));
   } catch {}
   return null;
@@ -151,7 +151,7 @@ function detectInstallation(claudeCmd) {
 
   // 5. npm root -g 兜底
   try {
-    const globalRoot = execSync("npm root -g", { encoding: "utf8" }).trim();
+    const globalRoot = execSync("npm root -g", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
 
     const npmCli2 = path.join(globalRoot, "@anthropic-ai/claude-code/cli.js");
     if (fs.existsSync(npmCli2)) return "npm:" + npmCli2;

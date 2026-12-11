@@ -346,6 +346,36 @@ test("check-deps returns ok or missing without crashing", () => {
   assert.match(output, /^(ok|missing)$/);
 });
 
+test("check-deps ignores npm root warnings while loading global node-lief", (t) => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cczh-bun-npm-warning-"));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+
+  const npmRoot = path.join(tmp, "global-modules");
+  const nodeLiefDir = path.join(npmRoot, "node-lief");
+  const binDir = path.join(tmp, "bin");
+  fs.mkdirSync(nodeLiefDir, { recursive: true });
+  fs.mkdirSync(binDir, { recursive: true });
+  fs.writeFileSync(path.join(nodeLiefDir, "index.js"), "module.exports = {};\n");
+
+  const nodeDir = path.dirname(process.execPath);
+  const env = { ...process.env, FAKE_NPM_ROOT: npmRoot };
+  if (process.platform === "win32") {
+    const fakeNpm = path.join(binDir, "npm.cmd");
+    fs.writeFileSync(fakeNpm, '@echo off\r\n>&2 echo npm warn Unknown user config "home"\necho %FAKE_NPM_ROOT%\r\n');
+    env.PATH = `${binDir};${nodeDir};${env.PATH || ""}`;
+  } else {
+    const fakeNpm = path.join(binDir, "npm");
+    fs.writeFileSync(fakeNpm, '#!/bin/sh\nprintf "%s\\n" \'npm warn Unknown user config "home"\' >&2\nprintf "%s\\n" "$FAKE_NPM_ROOT"\n');
+    fs.chmodSync(fakeNpm, 0o755);
+    env.PATH = `${binDir}:${nodeDir}:${env.PATH || ""}`;
+  }
+
+  const result = runHelperWithStatus(["check-deps"], env);
+  assert.equal(result.status, 0, JSON.stringify({ status: result.status, signal: result.signal, error: result.error?.message, stdout: result.stdout, stderr: result.stderr }));
+  assert.equal(result.stdout.trim(), "ok");
+  assert.equal(result.stderr, "", "npm root warnings must not escape dependency detection");
+});
+
 test("repack treats codesign signing and verification as hard requirements", () => {
   const helper = fs.readFileSync(helperPath, "utf8");
 
