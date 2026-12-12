@@ -243,7 +243,7 @@
   },
   "windowsNativeExperimental": {
     "floor": "2.1.113",
-    "ceiling": "2.1.289",
+    "ceiling": "2.1.337",
     "excluded": [
       "2.1.115",
       "2.1.125",
@@ -415,7 +415,8 @@
       "2.1.265",
       "2.1.276",
       "2.1.285",
-      "2.1.289"
+      "2.1.289",
+      "2.1.337"
     ],
     "platform": "win32-x64",
     "packageName": "@anthropic-ai/claude-code-win32-x64",

@@ -75,7 +75,7 @@ test("new status families localize Thought, duration hints and running shells", 
     assert.equal(patched.includes(residue), false, patched);
   }
   assert.match(patched, /\["思考了","嚼了","沏了","忙活了"\]/);
-  assert.match(patched, /`思考了 \$\{elapsed\} \(ctrl\+o 展开\)`/);
+  assert.match(patched, /`思考了 \$\{elapsed\}\(ctrl\+o展\)`/);
   assert.match(patched, /`嚼了 \$\{elapsed\} · \$\{count\} 个 shell 仍在运行`/);
   assert.match(patched, /`沏了 \$\{elapsed\} · \$\{count\} 个 shell 仍在运行`/);
 });
@@ -189,7 +189,7 @@ test("turn-duration shell summary (native 2.1.221 shape) is localized", () => {
     "",
   ]);
 
-  assert.match(patched, /"1 个 shell"/);
+  assert.match(patched, /"1 shell"/);
   assert.match(patched, /`\$\{o\} 个 shell`/);
   assert.match(patched, /` \\xB7 \$\{summary\} 仍在运行`/);
   assert.equal(patched.includes("still running`"), false, patched);
@@ -202,7 +202,7 @@ test("recap heading and /config model-switch tip are localized", () => {
     "",
   ]);
 
-  assert.match(patched, /"会话回顾:"/);
+  assert.match(patched, /"回顾:"/);
   assert.match(patched, /"提示：可在 \/config 中配置模型切换行为"/);
 });
 
@@ -590,7 +590,7 @@ test("single-quoted and template matches in comments or regex literals stay unto
     patched
   );
   assert.match(patched, /切换快速模式（仅 \$\{im\}）/);
-  assert.match(patched, /使用此技能通过 settings\.json 配置 Claude Code harness。/);
+  assert.match(patched, /用此技能经 settings\.json 配置 harness。/);
 });
 
 test("template literals with embedded expressions keep expression structure", () => {
@@ -897,13 +897,13 @@ test("issue 80 slash command menu residues are translated", () => {
   assert.match(patched, /description:'设置目标：持续工作直到条件满足'/);
   assert.match(patched, /调研并规划大规模改动/);
   assert.match(patched, /自动操作你的 Chrome 浏览器与网页交互/);
-  assert.match(patched, /减少权限确认/);
+  assert.match(patched, /减少确认/);
   assert.match(patched, /只做质量清理，不查 bug/);
   assert.match(patched, /按 cron 定时执行/);
   assert.match(patched, /确认改动实际生效/);
   assert.match(patched, /编写或改进 run-<unit> skill/);
   assert.match(patched, /显示会话成本、计划用量和活动统计/);
-  assert.match(patched, /停止这个后台会话；保留 transcript 和 worktree/);
+  assert.match(patched, /停此后台会话；记录和目录保留/);
 });
 
 test("issue 122 slash and prompt command descriptions are translated", () => {
@@ -923,7 +923,7 @@ test("issue 122 slash and prompt command descriptions are translated", () => {
     ["Open your keyboard shortcuts file", "打开你的键盘快捷键文件"],
     ["List, create, and delete loops", "列出、创建和删除循环任务"],
     ["Open a memory file in your editor", "在编辑器中打开 memory 文件"],
-    ["Manage allow and deny tool permission rules", "管理工具权限的 allow / deny 规则"],
+    ["Manage allow and deny tool permission rules", "管理允许和拒绝工具权限规则"],
     ["Control this session from your phone or claude.ai/code", "通过手机或 claude.ai/code 控制本会话"],
     ["Choose the default environment for cloud agents", "选择云端 Agent 的默认环境"],
     ["Create and manage scheduled remote Claude Code agents", "创建和管理定时运行的远程 Claude Code Agent"],
@@ -937,7 +937,7 @@ test("issue 122 slash and prompt command descriptions are translated", () => {
     ["Show this session's version (autoupdate may have a newer one)", "显示当前会话版本（自动更新可能已有更新版本）"],
     ["Set up Claude Code on the web with your GitHub account", "用你的 GitHub 账号设置 Claude Code on the web"],
     ["Browse running and completed workflows", "浏览运行中和已完成的 workflow"],
-    ["Commit, push, and open a PR", "提交 commit、推送分支并打开 PR"],
+    ["Commit, push, and open a PR", "提交推送开PR"],
     ["Change settings: hooks, permissions, environment variables", "更改设置：Hook、权限和环境变量"],
     ["Repeat a prompt or command on an interval (e.g. /loop 5m /foo)", "按间隔重复运行提示词或命令（例如 /loop 5m /foo）"],
     [
@@ -997,14 +997,14 @@ test("Claude Code 2.1.226 reviewed display literals patch without changing prote
     ["- Remote workspace:", "- 远程工作区："],
     ["git metadata is not collected from this machine", "未从此计算机收集 Git 元数据"],
     ["connected \\xB7 session token rejected", "已连接 · 会话令牌被拒绝"],
-    ["claude.ai rejected the session token. Run /login, then reconnect.", "claude.ai 拒绝了会话令牌。请运行 /login，然后重新连接。"],
+    ["claude.ai rejected the session token. Run /login, then reconnect.", "令牌被拒。跑 /login 后重连。"],
     ["Activating plugin\\u2026", "正在激活插件…"],
     ["\\u2014 Self-hosted environments \\u2014", "— 自托管环境 —"],
     ["\\xB7 ask your administrator to trust the configured sandbox CA \\u2014 see https://code.claude.com/docs/en/sandboxing", "· 请联系管理员信任已配置的沙箱 CA — 参见 https://code.claude.com/docs/en/sandboxing"],
     ["Message body (this is what will be delivered):", "消息正文（将投递以下内容）："],
     ["Held message from another session", "来自另一会话的待审消息"],
     ["Couldn't share the transcript.", "无法分享对话记录。"],
-    ["You can share details with /feedback instead.", "你可以改用 /feedback 分享详细信息。"],
+    ["You can share details with /feedback instead.", "可改用 /feedback 分享。"],
     ["Thanks \\u2014 noted as a bad memory.", "谢谢 — 已标记为不良记忆。"],
     ["Write the self-contained HTML report (scores, prompts, grader verdicts) to <path> instead of the results dir", "将自包含 HTML 报告（评分、提示词和评分器结论）写入 <path>，而不是结果目录"],
     ["Also require publishing the report to claude.ai (already the default when your account supports it); explains why if unavailable", "同时要求将报告发布到 claude.ai（账号支持时已为默认行为）；若不可用则说明原因"],
@@ -1167,7 +1167,7 @@ test("builtin /config command descriptions are localized", () => {
   assert.match(patched, /向 Anthropic 发送反馈或报告问题/);
   assert.match(patched, /将当前对话复制到新的后台会话/);
   assert.match(patched, /携带完整上下文派发子代理/);
-  assert.match(patched, /打开 Claude 的 Chrome 设置/);
+  assert.match(patched, /开Chrome设置/);
   assert.match(patched, /配置用量积分/);
   assert.match(patched, /审查 GitHub 拉取请求/);
   assert.match(patched, /浏览你已发布和共享的 artifacts/);
@@ -1527,7 +1527,7 @@ test("welcome and /context billing hints backfill the translation table", () => 
   }
   assert.match(patched, /"新手入门提示"/);
   assert.match(patched, /"\/release-notes 了解更多"/);
-  assert.match(patched, /"API 用量与计费"/);
+  assert.match(patched, /"API 计费"/);
   assert.match(patched, /name:"系统工具"/);
   assert.match(patched, /name:"系统工具（延迟）"/);
 });
@@ -1536,10 +1536,10 @@ test("detected 2.1.237 UI residues are translated by the translation table", () 
   const detected = [
     ["Scanning local sessions…", "正在扫描本地会话…"],
     ["Help improve our AI models", "帮助改进我们的 AI 模型"],
-    ["Claude has context of ", "Claude 的上下文包含 "],
+    ["Claude has context of ", "上下文有 "],
     ["Plan Approved by ", "计划批准人："],
     ["Plan Rejected by ", "计划拒绝人："],
-    ["Stop hook feedback", "Stop hook 反馈"],
+    ["Stop hook feedback", "Stop反馈"],
     ["Enabled plan mode", "已启用计划模式"],
     ["Already in plan mode.", "已处于计划模式。"],
     ["Exited plan mode", "已退出计划模式"],
@@ -1599,7 +1599,7 @@ test("newly discovered 2.1.237 UI residues are localized via the translation tab
   for (const residue of ['"Navigation completed"', '"Tabs read"', '"Input completed"', '"Terminal and mobile notification sent."', '"Mobile notification sent."', '"Configured marketplaces:"', '" (shared)"', '" (mine + shared)"', '"dialog waiting"']) {
     assert.equal(patched.includes(residue), false, `residue ${residue} in: ${patched}`);
   }
-  for (const zh of ['"导航完成"', '"已读取标签页"', '"输入完成"', '"终端和移动通知已发送。"', '"移动通知已发送。"', '"已配置的插件市场："', '"（共享）"', '"（我的 + 共享）"', '"对话框等待中"']) {
+  for (const zh of ['"导航完成"', '"标签读"', '"输入完成"', '"终端和移动通知已发送。"', '"移动通知已发送。"', '"已配置的插件市场："', '"（我的+共享）"', '"对话框等待中"']) {
     assert.match(patched, new RegExp(zh.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   }
   // 逻辑判断保留
