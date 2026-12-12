@@ -5,7 +5,20 @@ repo="$(cd "$(dirname "$0")/.." && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 platform="$(node -p 'process.platform+"-"+process.arch')"
-version="$(npm view @anthropic-ai/claude-code version)"
+version="$(node -e '
+const config = require(process.argv[1]);
+const key = {
+  "win32-x64": "windowsNativeExperimental",
+  "darwin-arm64": "macosNativeExperimental",
+  "linux-x64": "linuxNativeExperimental",
+}[process.platform + "-" + process.arch];
+if (!key) throw new Error(`Unsupported native upgrade platform: ${process.platform}-${process.arch}`);
+const support = config.support[key];
+if (!support || !Array.isArray(support.representatives) || support.representatives.length === 0) {
+  throw new Error(`Missing verified representative versions for ${key}`);
+}
+process.stdout.write(support.representatives.at(-1));
+' "$repo/scripts/upstream-compat.config.json")"
 mkdir "$work/old" "$work/new"
 for pair in "old:2.1.265" "new:$version"; do
     dir="${pair%%:*}"
