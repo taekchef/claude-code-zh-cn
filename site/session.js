@@ -179,7 +179,7 @@ function runCommand(name, args = '') {
         '示例工作区还没有变更。', [session.edited ? commandButton('diff') : tryDemo]);
       break;
     case 'buddy':
-      panel('当前伙伴 · Clawd　' + outfits[clawd.dataset.outfit] + '\n这里可以给它换装。终端宠物的种类和开放时间以 Claude Code 为准。',
+      panel('终端伙伴 · Clawd\n点击它听下一句，也可以在这里换装。终端宠物的种类和开放时间以 Claude Code 为准。',
         [action('纶巾、羽扇与交领汉服', () => { dress('hanfu'); again(); }),
           action('立领、盘扣与对襟唐装', () => { dress('tang'); again(); }),
           action('打个招呼', wave)]);
