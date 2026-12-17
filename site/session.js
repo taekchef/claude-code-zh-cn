@@ -99,7 +99,7 @@ function runCommand(name, args = '') {
     case 'chinese':
       show('/chinese', `
         <p class="welcome">汉化前后</p>
-        <dl class="examples">正在加载翻译…</dl>
+        <dl class="examples"></dl>
         <p class="note">安装后输入 /chinese 或 /zh，重启 Claude Code 即可切换为中文。</p>`,
         [action('体验中文权限确认', demo), commandButton('english'), toInstall, back]);
       showExamples(output.querySelector('.examples'));

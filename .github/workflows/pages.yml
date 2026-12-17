@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "scripts/generate-site-data.js"
       - "cli-translations.json"
       - "tips/zh-CN.json"
       - "verbs/zh-CN.json"
@@ -29,6 +30,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Generate website data from plugin translations
+        run: node scripts/generate-site-data.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
