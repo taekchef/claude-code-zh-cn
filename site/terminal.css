@@ -231,6 +231,20 @@ kbd { font: 500 .88em/1 var(--mono); }
 .working, .note { margin: .3em 0; }
 .note { opacity: .9; }
 .working::before { content: "✳"; display: inline-block; margin-right: .55em; font-family: var(--mono); animation: rotate 1.6s steps(12) infinite; }
+.readout { position: relative; }
+#waiting {
+  position: absolute;
+  top: 0;
+  right: 0;
+  text-align: left;
+  width: 9em;
+  margin: 0;
+  line-height: 1.75;
+  white-space: nowrap;
+}
+.active #waiting { display: none; }
+#waiting[aria-pressed=true]::before { content: "▶"; animation: none; }
+#waiting:hover { text-decoration: underline; text-underline-offset: .22em; }
 @keyframes rotate { to { transform: rotate(1turn); } }
 pre {
   margin: .62em 0;
@@ -270,6 +284,7 @@ pre code { font: inherit; }
 @media (max-width: 900px) {
   .session { width: 86%; }
   .splash { padding-top: clamp(18px, 10svh - 54px, 70px); }
+  #waiting { font-size: 17px; top: 2px; }
 }
 @media (max-width: 680px) {
   header { font-size: 13px; padding: 20px 5% 0; }
@@ -297,6 +312,8 @@ pre code { font: inherit; }
   .catalog .choice b { grid-column: 2; font-size: 14px; }
   .session { width: 90%; font-size: 18px; padding-top: 20px; padding-bottom: 24px; }
   .welcome { font-size: clamp(16px, 4.9vw, 20px); }
+  .greeting { display: none; }
+  #waiting { font-size: clamp(14px, 4vw, 18px); width: 8.6em; top: 0; }
   .detail { font-size: clamp(14px, 4vw, 16px); padding-left: 0; margin-top: 8px; }
   #choices { gap: 5px; }
   .choice { gap: 8px; min-height: 46px; padding: .32em .5em; }
@@ -315,6 +332,9 @@ pre code { font: inherit; }
   pre { font-size: .78em; line-height: 1.45; }
   .keys button { min-height: 36px; }
 }
+@media (max-width: 475px) {
+  .readout:has(#waiting:not([hidden])) .suffix { display: none; }
+}
 @media (max-width: 440px) {
   nav a:last-child { font-size: 0; gap: 0; }
   .project { font-size: 12px; }
@@ -323,7 +343,7 @@ pre code { font: inherit; }
 @media (max-width: 359px) {
   .choice b { font-size: 14px; flex-basis: 6em; }
   .choice { gap: 5px; font-size: 16px; }
-  .greeting { display: none; }
+  main:not(.active) .welcome::before { display: none; }
   .keys { gap: 10px; }
   footer { font-size: 14px; }
   .project { font-size: 11px; }

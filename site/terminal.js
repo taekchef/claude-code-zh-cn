@@ -244,7 +244,7 @@ document.addEventListener('keydown', event => {
     edit('/');
   } else if (event.key === '?' && !editing) {
     runCommand('help', '');
-  } else if (event.target.closest('#installer,#mascot,.speech')) {
+  } else if (event.target.closest('#installer,#mascot,.speech,#waiting')) {
     return;
   } else if (event.key === 'Tab' && editing && listing && !event.shiftKey) {
     const name = choices.children[Math.max(0, selected)]?.querySelector('b')?.textContent;
