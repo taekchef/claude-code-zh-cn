@@ -39,7 +39,6 @@ fetch('./assets/verbs.json')
     verbs = data.verbs;
     if (!verbs.length) return;
     ticker.textContent = verbs[position] + '…';
-    ticker.hidden = false;
     syncTicker();
   })
   .catch(error => console.error(error));

@@ -119,12 +119,9 @@
     </div>
 
     <section class="session" aria-label="Claude Code 中文终端演示">
-      <div class="readout">
-        <div id="output" aria-live="polite" aria-atomic="true">
-          <p class="welcome"><span class="greeting">欢迎使用 </span>Claude Code 中文<span class="suffix">插件！</span></p>
-          <p class="detail">2,314 条<span class="extra">界面</span>翻译 · 187 个<span class="extra">等待</span>动词 · 41 条<span class="extra">中文</span>提示</p>
-        </div>
-        <button type="button" id="waiting" class="working" hidden></button>
+      <button type="button" id="waiting" class="working"></button>
+      <div id="output" aria-live="polite" aria-atomic="true">
+        <p class="detail">2,314 条<span class="extra">界面</span>翻译 · 187 个<span class="extra">等待</span>动词 · 41 条<span class="extra">中文</span>提示</p>
       </div>
       <div id="choices" aria-label="选择操作"></div>
       <noscript><a href="https://github.com/taekchef/claude-code-zh-cn#readme">查看安装步骤和使用文档 ↗</a></noscript>
@@ -138,6 +135,7 @@
     <div class="instructions">
         <div class="install-heading">
           <h2 class="welcome">快速安装</h2>
+          <p>欢迎使用 Claude Code 中文插件！</p>
           <button id="copy-command" type="button" aria-live="polite">复制命令</button>
         </div>
         <div class="platforms" role="group" aria-label="选择安装平台">

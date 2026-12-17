@@ -4,7 +4,7 @@ const input = document.querySelector('#command');
 const output = document.querySelector('#output');
 const choices = document.querySelector('#choices');
 const keys = document.querySelector('#keys');
-const welcome = output.innerHTML;
+const homeSummary = output.innerHTML;
 const installer = document.querySelector('#installer');
 const copyCommand = document.querySelector('#copy-command');
 const unix = document.querySelector('#unix');
@@ -87,7 +87,7 @@ function show(command, content, items, isHome = false) {
 }
 
 function home() {
-  show('/chinese', welcome, [tryDemo, commandButton('help'), commandButton('model'), commandButton('english')], true);
+  show('/chinese', homeSummary, [tryDemo, commandButton('help'), commandButton('model'), commandButton('english')], true);
 }
 
 function demo() {

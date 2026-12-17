@@ -215,7 +215,7 @@ h1 img { display: block; margin: .88em auto 0; width: 7.8em; height: auto; }
   line-height: 1.48;
 }
 #output { overflow-wrap: anywhere; }
-.welcome { font-size: 24px; }
+.welcome, #waiting { font-size: 24px; }
 .welcome::before { content: "✳"; font: bold .9em var(--mono); margin-right: .55em; }
 .detail { padding-left: 1.55em; opacity: .9; margin-top: 3px; }
 #choices { display: grid; gap: 3px; margin: clamp(9px, calc(6svh - 34px), 34px) 0; }
@@ -248,8 +248,8 @@ kbd { font: 500 .88em/1 var(--mono); }
 #installer { min-height: 0; margin-top: var(--frame); padding: clamp(24px, 4vw, 56px) 0; }
 .instructions { width: min(86%, 780px); }
 .install-links { display: flex; justify-content: space-between; border-top: 1px solid #fffbe084; padding-top: 16px; margin-top: 24px; font-size: 17px; }
-.install-heading, .platforms { display: flex; align-items: center; }
-.install-heading { justify-content: space-between; }
+.install-heading { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px 24px; }
+.install-heading p { font-size: 18px; opacity: .9; }
 #copy-command {
   background: var(--cream);
   color: var(--ink);
@@ -271,7 +271,7 @@ kbd { font: 500 .88em/1 var(--mono); }
 #copy-command:hover { box-shadow: 3px 3px 0 #9f351e; }
 #copy-command:active { transform: translateY(1px); box-shadow: none; }
 #copy-command:focus-visible { outline-color: var(--cream); }
-.platforms { gap: 1.6em; margin-top: 12px; font: 600 15px/1.3 var(--mono); }
+.platforms { display: flex; gap: 1.6em; margin-top: 12px; font: 600 15px/1.3 var(--mono); }
 .platforms button { padding: 7px 0; border-bottom: 2px solid transparent; }
 .platforms button[aria-pressed=true] { border-color: currentColor; }
 .platforms button[aria-pressed=false] { opacity: .8; }
@@ -283,17 +283,15 @@ kbd { font: 500 .88em/1 var(--mono); }
 .working, .note { margin: .3em 0; }
 .note { opacity: .9; }
 .working::before { content: "✳"; display: inline-block; margin-right: .55em; font-family: var(--mono); animation: rotate 1.6s steps(12) infinite; }
-.readout { position: relative; }
 #waiting {
-  position: absolute;
-  top: 0;
-  right: 0;
+  align-self: flex-start;
   text-align: left;
-  width: 9em;
+  min-width: 9em;
   margin: 0;
-  line-height: 1.75;
   white-space: nowrap;
 }
+#waiting::before { width: .75em; text-align: center; }
+#waiting:empty { visibility: hidden; }
 .active #waiting { display: none; }
 #waiting[aria-pressed=true]::before { content: "▶"; animation: none; }
 #waiting:hover { text-decoration: underline; text-underline-offset: .22em; }
@@ -337,7 +335,8 @@ pre code { font: inherit; }
   .distant-cloud { display: none; }
   .session { width: 86%; }
   .splash { padding-top: clamp(18px, 10svh - 54px, 70px); }
-  #waiting { font-size: 17px; top: 2px; }
+  .install-heading { grid-template-columns: 1fr auto; }
+  .install-heading p { grid-area: 2 / 1 / 3 / -1; font-size: clamp(15px, 4.2vw, 17px); }
 }
 @media (max-width: 680px) {
   header { font-size: 13px; padding: 20px 5% 0; }
@@ -378,9 +377,7 @@ pre code { font: inherit; }
   .catalog .choice:has(b)::after { grid-column: 3; }
   .catalog .choice b { grid-column: 2; font-size: 14px; }
   .session { width: 90%; font-size: 18px; padding-top: 20px; padding-bottom: 24px; }
-  .welcome { font-size: clamp(16px, 4.9vw, 20px); }
-  .greeting { display: none; }
-  #waiting { font-size: clamp(14px, 4vw, 18px); width: 8.6em; top: 0; }
+  .welcome, #waiting { font-size: clamp(16px, 4.9vw, 20px); }
   .detail { font-size: clamp(14px, 4vw, 16px); padding-left: 0; margin-top: 8px; }
   #choices { gap: 5px; }
   .choice { gap: 8px; min-height: 46px; padding: .32em .5em; }
@@ -399,18 +396,16 @@ pre code { font: inherit; }
   pre { font-size: .78em; line-height: 1.45; }
   .keys button { min-height: 36px; }
 }
-@media (max-width: 475px) {
-  .readout:has(#waiting:not([hidden])) .suffix { display: none; }
-}
 @media (max-width: 440px) {
   nav a:last-child { font-size: 0; gap: 0; }
   .project { font-size: 12px; }
   nav { gap: 10px; }
 }
-@media (max-width: 359px) {
+@media (max-width: 374px) {
   .choice b { font-size: 14px; flex-basis: 6em; }
+}
+@media (max-width: 359px) {
   .choice { gap: 5px; font-size: 16px; }
-  main:not(.active) .welcome::before { display: none; }
   .keys { gap: 10px; }
   footer { font-size: 14px; }
   .project { font-size: 11px; }
