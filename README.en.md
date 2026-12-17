@@ -104,8 +104,10 @@ If you already use the native Claude Code plugin ecosystem:
 
 ```bash
 claude plugin marketplace add --scope user https://github.com/taekchef/claude-code-zh-cn
-claude plugin install claude-code-zh-cn@claude-code-zh-cn --scope user
+claude plugin install cc-zh-cn@claude-code-zh-cn --scope user
 ```
+
+Upgrading from an earlier version? Run the installer above once. Claude Code reserves the `claude-` prefix for first-party plugins, so version 2.24.0 changes the plugin ID to `cc-zh-cn`. The marketplace and repository keep their names. The installer migrates user-scope registrations, settings and enabled state. It can also repair a missing registration after a marketplace refresh. A fresh install command enables the plugin, even if you disabled the old one.
 
 Restart `claude`, and when you see "光合作用中" (Photosynthesizing) or "思考中" (Thinking), you're all set!
 

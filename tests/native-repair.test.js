@@ -249,7 +249,7 @@ test('installed launcher follows the marketplace install record on the next laun
   const next = path.join(f.tmp, 'next-plugin');
   fs.cpSync(f.root, next, { recursive: true });
   fs.appendFileSync(path.join(next, 'patch-cli.sh'), '\n# new rules\n');
-  const registry = root => fs.writeFileSync(path.join(config, 'plugins/installed_plugins.json'), JSON.stringify({version:2, plugins:{'claude-code-zh-cn@claude-code-zh-cn':[{scope:'user',installPath:root}]}}));
+  const registry = root => fs.writeFileSync(path.join(config, 'plugins/installed_plugins.json'), JSON.stringify({version:2, plugins:{'cc-zh-cn@claude-code-zh-cn':[{scope:'user',installPath:root}]}}));
   const launch = () => spawnSync('bash', [path.join(bin, 'claude'), '--help'], {env:{...f.env, CLAUDE_PLUGIN_ROOT:'', ZH_CN_REAL_CLAUDE:f.target}, encoding:'utf8', timeout:30000});
   registry(f.root);
   const first = launch();
@@ -260,7 +260,7 @@ test('installed launcher follows the marketplace install record on the next laun
   const second = launch();
   assert.equal(second.status, 0, second.stderr);
   assert.notEqual(JSON.parse(fs.readFileSync(f.target+'.zh-cn-repair.json')).revision, oldRevision);
-  fs.writeFileSync(path.join(config,'settings.json'), JSON.stringify({enabledPlugins:{'claude-code-zh-cn@claude-code-zh-cn':false}}));
+  fs.writeFileSync(path.join(config,'settings.json'), JSON.stringify({enabledPlugins:{'cc-zh-cn@claude-code-zh-cn':false}}));
   fs.writeFileSync(f.target, f.original('9.0.2'));
   const disabled = launch();
   assert.equal(disabled.status, 0);
@@ -280,8 +280,8 @@ test('standalone installation does not select an unconfirmed old marketplace pay
   const legacy = path.join(tmp,'plugins/claude-code-zh-cn');
   fs.mkdirSync(legacy,{recursive:true});
   fs.writeFileSync(path.join(legacy,'.official-fallback-disabled'),'standalone');
-  fs.writeFileSync(path.join(tmp,'settings.json'),JSON.stringify({enabledPlugins:{'claude-code-zh-cn@claude-code-zh-cn':false}}));
-  fs.writeFileSync(path.join(tmp,'plugins/installed_plugins.json'),JSON.stringify({plugins:{'claude-code-zh-cn@claude-code-zh-cn':[{scope:'user',installPath:'/old/plugin'}]}}));
+  fs.writeFileSync(path.join(tmp,'settings.json'),JSON.stringify({enabledPlugins:{'cc-zh-cn@claude-code-zh-cn':false}}));
+  fs.writeFileSync(path.join(tmp,'plugins/installed_plugins.json'),JSON.stringify({plugins:{'cc-zh-cn@claude-code-zh-cn':[{scope:'user',installPath:'/old/plugin'}]}}));
   const result=spawnSync(process.execPath,[path.join(repo,'plugin/scripts/resolve-runtime.js')],{env:{...process.env,CLAUDE_CONFIG_DIR:tmp,CLAUDE_PLUGIN_ROOT:''},encoding:'utf8'});
   assert.equal(result.status,0);
   assert.equal(result.stdout,legacy);

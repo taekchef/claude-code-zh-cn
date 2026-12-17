@@ -40,24 +40,24 @@ fi
 if [ "\${1:-}" = "plugin" ] && [ "\${2:-}" = "list" ]; then
   if [ "$ZH_CN_FAKE_CLAUDE_MODE" = "uninstall-success" ]; then
     if [ -f "$ZH_CN_FAKE_CLAUDE_STATE_DIR/plugin-removed" ]; then printf '%s\\n' '[]';
-    else printf '[{"id":"claude-code-zh-cn@claude-code-zh-cn","scope":"user","enabled":true,"version":"%s"}]\\n' "$ZH_CN_FAKE_PLUGIN_VERSION"; fi
+    else printf '[{"id":"cc-zh-cn@claude-code-zh-cn","scope":"user","enabled":true,"version":"%s"}]\\n' "$ZH_CN_FAKE_PLUGIN_VERSION"; fi
     exit 0
   fi
   if [ "$ZH_CN_FAKE_CLAUDE_MODE" = "reinstall-update" ]; then
     if [ -f "$ZH_CN_FAKE_CLAUDE_STATE_DIR/plugin-installed" ]; then
       version=$(cat "$ZH_CN_FAKE_CLAUDE_STATE_DIR/plugin-version")
-      printf '[{"id":"claude-code-zh-cn@claude-code-zh-cn","scope":"user","enabled":true,"version":"%s"}]\\n' "$version"
+      printf '[{"id":"cc-zh-cn@claude-code-zh-cn","scope":"user","enabled":true,"version":"%s"}]\\n' "$version"
     else
       printf '%s\\n' '[]'
     fi
     exit 0
   fi
   if [ "$ZH_CN_FAKE_CLAUDE_MODE" = "disabled-installed" ]; then
-    printf '[{"id":"claude-code-zh-cn@claude-code-zh-cn","scope":"user","enabled":false,"version":"%s"}]\\n' "$ZH_CN_FAKE_PLUGIN_VERSION"
+    printf '[{"id":"cc-zh-cn@claude-code-zh-cn","scope":"user","enabled":false,"version":"%s"}]\\n' "$ZH_CN_FAKE_PLUGIN_VERSION"
     exit 0
   fi
   if [ "$ZH_CN_FAKE_CLAUDE_MODE" = "success" ]; then
-    printf '[{"id":"claude-code-zh-cn@claude-code-zh-cn","scope":"user","enabled":true,"version":"%s"}]\\n' "$ZH_CN_FAKE_PLUGIN_VERSION"
+    printf '[{"id":"cc-zh-cn@claude-code-zh-cn","scope":"user","enabled":true,"version":"%s"}]\\n' "$ZH_CN_FAKE_PLUGIN_VERSION"
     exit 0
   fi
   exit 1
@@ -246,7 +246,7 @@ test("install registers and verifies the official user plugin without duplicate 
   assert.equal(result.status, 0, output);
   const calls = fs.readFileSync(context.fake.log, "utf8");
   assert.match(calls, new RegExp(`plugin marketplace add --scope user ${context.source.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
-  assert.match(calls, /plugin install claude-code-zh-cn@claude-code-zh-cn --scope user/);
+  assert.match(calls, /plugin install cc-zh-cn@claude-code-zh-cn --scope user/);
   assert.match(calls, /plugin marketplace list --json/);
   assert.match(calls, /plugin list --json/);
   assert.match(output, /官方插件注册已验证/);
@@ -269,7 +269,7 @@ test("install registers and verifies the official user plugin without duplicate 
 test("install replaces a stale enabled record with standalone hooks when official loading cannot be verified", { skip: unixShellRequired }, () => {
   const context = createInstallContext("install-fails");
   const before = JSON.parse(fs.readFileSync(context.settingsFile, "utf8"));
-  before.enabledPlugins = { "claude-code-zh-cn@claude-code-zh-cn": true };
+  before.enabledPlugins = { "cc-zh-cn@claude-code-zh-cn": true };
   writeJson(context.settingsFile, before);
 
   const result = runInstall(context);
@@ -278,7 +278,7 @@ test("install replaces a stale enabled record with standalone hooks when officia
   assert.match(output, /将停用未确认的官方入口.*启用一套独立备用 Hook/);
 
   const settings = JSON.parse(fs.readFileSync(context.settingsFile, "utf8"));
-  assert.equal(settings.enabledPlugins["claude-code-zh-cn@claude-code-zh-cn"], false);
+  assert.equal(settings.enabledPlugins["cc-zh-cn@claude-code-zh-cn"], false);
   assert.equal(standaloneHooks(settings, context.pluginRoot).length, 2);
   assert.equal(fs.existsSync(path.join(context.pluginRoot, ".official-fallback-disabled")), true);
 });
@@ -287,7 +287,7 @@ test("standalone fallback preserves a symlinked settings file and its target mod
   const context = createInstallContext("install-fails");
   const realSettingsFile = path.join(context.home, "settings-target.json");
   const before = JSON.parse(fs.readFileSync(context.settingsFile, "utf8"));
-  before.enabledPlugins = { "claude-code-zh-cn@claude-code-zh-cn": true };
+  before.enabledPlugins = { "cc-zh-cn@claude-code-zh-cn": true };
   writeJson(realSettingsFile, before);
   fs.chmodSync(realSettingsFile, 0o600);
   fs.unlinkSync(context.settingsFile);
@@ -300,7 +300,7 @@ test("standalone fallback preserves a symlinked settings file and its target mod
   assert.equal(fs.lstatSync(context.settingsFile).isSymbolicLink(), true);
   assert.equal(fs.statSync(realSettingsFile).mode & 0o777, 0o600);
   const settings = JSON.parse(fs.readFileSync(realSettingsFile, "utf8"));
-  assert.equal(settings.enabledPlugins["claude-code-zh-cn@claude-code-zh-cn"], false);
+  assert.equal(settings.enabledPlugins["cc-zh-cn@claude-code-zh-cn"], false);
   assert.equal(standaloneHooks(settings, context.pluginRoot).length, 2);
 });
 
@@ -317,7 +317,7 @@ test("reinstall retries official registration after a temporary fallback and rem
   assert.match(output, /官方插件注册已验证/);
 
   const settings = JSON.parse(fs.readFileSync(context.settingsFile, "utf8"));
-  assert.equal(settings.enabledPlugins["claude-code-zh-cn@claude-code-zh-cn"], true);
+  assert.equal(settings.enabledPlugins["cc-zh-cn@claude-code-zh-cn"], true);
   assert.equal(standaloneHooks(settings, context.pluginRoot).length, 0);
   assert.equal(fs.existsSync(path.join(context.pluginRoot, ".official-fallback-disabled")), false);
 });
@@ -325,7 +325,7 @@ test("reinstall retries official registration after a temporary fallback and rem
 test("install respects an explicitly disabled official plugin without enabling fallback hooks", { skip: unixShellRequired }, () => {
   const context = createInstallContext("disabled-installed");
   const before = JSON.parse(fs.readFileSync(context.settingsFile, "utf8"));
-  before.enabledPlugins = { "claude-code-zh-cn@claude-code-zh-cn": false };
+  before.enabledPlugins = { "cc-zh-cn@claude-code-zh-cn": false };
   writeJson(context.settingsFile, before);
 
   const result = runInstall(context);
@@ -334,11 +334,11 @@ test("install respects an explicitly disabled official plugin without enabling f
   assert.match(output, /已明确停用.*不加载备用 Hook/);
 
   const settings = JSON.parse(fs.readFileSync(context.settingsFile, "utf8"));
-  assert.equal(settings.enabledPlugins["claude-code-zh-cn@claude-code-zh-cn"], false);
+  assert.equal(settings.enabledPlugins["cc-zh-cn@claude-code-zh-cn"], false);
   assert.equal(standaloneHooks(settings, context.pluginRoot).length, 0);
   const calls = fs.readFileSync(context.fake.log, "utf8");
-  assert.doesNotMatch(calls, /plugin install claude-code-zh-cn@claude-code-zh-cn/);
-  assert.match(calls, /plugin update claude-code-zh-cn@claude-code-zh-cn --scope user/);
+  assert.doesNotMatch(calls, /plugin install cc-zh-cn@claude-code-zh-cn/);
+  assert.match(calls, /plugin update cc-zh-cn@claude-code-zh-cn --scope user/);
 });
 
 test("install falls back to one standalone hook set when official plugin installation fails", { skip: unixShellRequired }, () => {
@@ -387,8 +387,8 @@ test("reinstall updates an existing user plugin when repeated install returns no
   assert.equal(fs.existsSync(path.join(context.tmp, "plugin-updated")), true);
 
   const calls = fs.readFileSync(context.fake.log, "utf8");
-  assert.equal((calls.match(/plugin install claude-code-zh-cn@claude-code-zh-cn --scope user/g) || []).length, 2);
-  assert.match(calls, /plugin update claude-code-zh-cn@claude-code-zh-cn --scope user/);
+  assert.equal((calls.match(/plugin install cc-zh-cn@claude-code-zh-cn --scope user/g) || []).length, 2);
+  assert.match(calls, /plugin update cc-zh-cn@claude-code-zh-cn --scope user/);
 
   const settings = JSON.parse(fs.readFileSync(context.settingsFile, "utf8"));
   assert.equal(standaloneHooks(settings, context.pluginRoot).length, 0);
@@ -429,7 +429,7 @@ test("update-only refreshes an existing official plugin when staging omits the r
 
   const calls = fs.readFileSync(context.fake.log, "utf8");
   assert.match(calls, /plugin marketplace update claude-code-zh-cn/);
-  assert.match(calls, /plugin update claude-code-zh-cn@claude-code-zh-cn --scope user/);
+  assert.match(calls, /plugin update cc-zh-cn@claude-code-zh-cn --scope user/);
   const settings = JSON.parse(fs.readFileSync(context.settingsFile, "utf8"));
   assert.equal(standaloneHooks(settings, context.pluginRoot).length, 0);
 });
@@ -441,7 +441,7 @@ test("uninstall removes only this official plugin, marketplace, and fallback hoo
   writeJson(context.settingsFile, {
     model: "keep-me",
     enabledPlugins: {
-      "claude-code-zh-cn@claude-code-zh-cn": true,
+      "cc-zh-cn@claude-code-zh-cn": true,
       "claude-code-zh-cn@local-zh-cn": true,
       "other-plugin@example": true,
     },
@@ -484,7 +484,7 @@ test("uninstall removes only this official plugin, marketplace, and fallback hoo
 
   assert.equal(result.status, 0, output);
   const calls = fs.readFileSync(context.fake.log, "utf8");
-  assert.match(calls, /plugin uninstall claude-code-zh-cn@claude-code-zh-cn --scope user/);
+  assert.match(calls, /plugin uninstall cc-zh-cn@claude-code-zh-cn --scope user/);
   assert.match(calls, /plugin marketplace remove --scope user claude-code-zh-cn/);
   assert.match(calls, /plugin list --json/);
   assert.match(calls, /plugin marketplace list --json/);
@@ -514,7 +514,7 @@ test("uninstall keeps another plugin's generic CLAUDE_PLUGIN_ROOT hook without l
   fs.mkdirSync(context.pluginRoot, { recursive: true });
   writeJson(context.settingsFile, {
     enabledPlugins: {
-      "claude-code-zh-cn@claude-code-zh-cn": true,
+      "cc-zh-cn@claude-code-zh-cn": true,
       "other-plugin@example": true,
     },
     extraKnownMarketplaces: {
@@ -553,7 +553,7 @@ test("Windows install and uninstall scripts mirror the verified official-plugin 
   const install = fs.readFileSync(path.join(repoRoot, "install.ps1"), "utf8");
   const uninstall = fs.readFileSync(path.join(repoRoot, "uninstall.ps1"), "utf8");
 
-  assert.match(install, /\$OfficialPluginId = "claude-code-zh-cn@claude-code-zh-cn"/);
+  assert.match(install, /\$OfficialPluginId = "cc-zh-cn@claude-code-zh-cn"/);
   assert.match(install, /function register-official-plugin \{/);
   assert.match(install, /plugin marketplace add --scope user \$marketplaceSource/);
   assert.match(install, /plugin install \$OfficialPluginId --scope user/);
@@ -573,11 +573,11 @@ test("Windows install and uninstall scripts mirror the verified official-plugin 
   assert.match(install, /path\.join\(pluginRoot,"hooks","notification\.js"\)/);
   assert.match(install, /sync-plugin[\s\S]+register-official-plugin[\s\S]+merge-settings[\s\S]+reconcile-standalone-hooks/);
 
-  assert.match(uninstall, /\$OfficialPluginId = "claude-code-zh-cn@claude-code-zh-cn"/);
+  assert.match(uninstall, /\$OfficialPluginId = "cc-zh-cn@claude-code-zh-cn"/);
   assert.match(uninstall, /plugin uninstall \$OfficialPluginId --scope user/);
   assert.match(uninstall, /plugin marketplace remove --scope user \$OfficialMarketplaceName/);
   assert.match(uninstall, /plugin marketplace list --json/);
   assert.match(uninstall, /plugin list --json/);
-  assert.match(uninstall, /claude-code-zh-cn@claude-code-zh-cn/);
+  assert.match(uninstall, /cc-zh-cn@claude-code-zh-cn/);
   assert.match(uninstall, /--standalone/);
 });

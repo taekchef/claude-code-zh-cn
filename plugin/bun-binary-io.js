@@ -319,10 +319,41 @@ function extractFromPE(LIEF, binaryPath) {
   throw new Error("Bun section not found in PE binary");
 }
 
+// 新版 Bun 将 AOT 镜像分成连续的数据、代码、数据三段；外层仍是
+// 一个带 8 字节长度和 Bun trailer 的完整容器。只接受已知的连续布局。
+const AOT_OFFSET = 0x4000 - 8;
+function isAot(bunData) {
+  return bunData.toString("latin1", AOT_OFFSET, AOT_OFFSET + 8) === "BUNAOT01";
+}
+
+function readSplitAot(binary, binaryPath) {
+  if (typeof binary.sections !== "function") return null;
+  const names = binary.format === "MachO" ? ["__bun_data", "__bun_code"] : [".bundata", ".buncode"];
+  const parts = [...binary.sections()].filter(s => names.includes(s.name));
+  if (!parts.length) return null;
+  const [first, code, last] = parts;
+  if (parts.length !== 3 || first.name !== names[0] || code.name !== names[1] || last.name !== names[0] ||
+      Number(first.offset) + Number(first.size) !== Number(code.offset) ||
+      Number(code.offset) + Number(code.size) !== Number(last.offset)) {
+    throw new Error("Unexpected split Bun section layout");
+  }
+  const begin = Number(first.offset), end = Number(last.offset) + Number(last.size);
+  const data = fs.readFileSync(binaryPath).subarray(begin, end);
+  const size = Number(data.readBigUInt64LE(0));
+  if (size + 8 > data.length || size + 8 <= Number(last.offset) - begin) throw new Error("Invalid Bun payload length");
+  const parsed = extractBunDataFromSection(data.subarray(0, size + 8));
+  if (!isAot(parsed.bunData) || parsed.sectionHeaderSize !== 8) throw new Error("Unknown split Bun container");
+  return { ...parsed, format: binary.format, binary, section: first };
+}
+
 function extractNativeBun(LIEF, binaryPath) {
   LIEF.logging.disable();
   const binary = LIEF.parse(binaryPath);
 
+  if (binary.format === "MachO" || binary.format === "PE") {
+    const split = readSplitAot(binary, binaryPath);
+    if (split) return split;
+  }
   switch (binary.format) {
     case "MachO": {
       const bunSegment = binary.getSegment("__BUN");
@@ -363,6 +394,7 @@ function findClaudeModule(bunData, bunOffsets, moduleStructSize) {
       return {
         module: mod,
         moduleName,
+        aot: isAot(bunData) && i === bunOffsets.entryPointId,
         contents: getStringPointerContent(bunData, mod.contents),
       };
     }
@@ -376,6 +408,7 @@ function findClaudeModule(bunData, bunOffsets, moduleStructSize) {
 // 必须在写盘前拒绝。判据只看「带 Bun 横幅但体量远小于任何真实 bundle」，
 // 不能看横幅本身——横幅在可正常 patch 的历史版本里同样存在。
 function claudeBytecodeGuardReason(found) {
+  if (found.aot) return "Bun AOT image without bundled JS source";
   const head = found.contents.subarray(0, 32).toString("utf-8").trimStart();
   if (!head.startsWith(BYTECODE_STUB_MARKER)) return "";
   if (found.contents.length >= BYTECODE_STUB_MAX_BYTES) return "";
@@ -875,7 +908,7 @@ function cmdProbe() {
     LIEF.logging.disable();
     const { bunData, bunOffsets, moduleStructSize } = extractNativeBun(LIEF, binaryPath);
     const found = findClaudeModule(bunData, bunOffsets, moduleStructSize);
-    if (!found || found.contents.length === 0) {
+    if (!found || (!found.aot && found.contents.length === 0)) {
       process.stdout.write("unknown");
       return;
     }
@@ -933,7 +966,7 @@ function cmdHash() {
 // CLI 入口
 // ============================================================================
 
-module.exports = { loadNodeLief, extractNativeBun, findClaudeModule, claudeBytecodeGuardReason, signAndVerifyMachO, readExecutableVersion, withWindowsFileRetry };
+module.exports = { AOT_OFFSET, isAot, loadNodeLief, extractNativeBun, findClaudeModule, claudeBytecodeGuardReason, signAndVerifyMachO, readExecutableVersion, withWindowsFileRetry };
 
 if (require.main === module) {
 const command = process.argv[2];

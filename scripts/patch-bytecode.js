@@ -285,6 +285,9 @@ function patchStringPool(buffer, translations, { mainTableOnly = false } = {}) {
       if (!protectedText.has(en) && !PROTOCOL_FRAGMENTS.has(en) && !LOGIC_CONSUMED_FRAGMENTS.has(en)) table.set(en, zh);
     }
   }
+  if (io.isAot(buffer)) {
+    return require("./patch-aot.js").patchAot(buffer.subarray(io.AOT_OFFSET), table);
+  }
   const lengths = new Set([...table.keys()].map(en => en.length));
   const found = new Set();
   let patched = 0, tooLong = 0;

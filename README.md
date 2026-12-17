@@ -107,8 +107,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1
 
 ```bash
 claude plugin marketplace add --scope user https://github.com/taekchef/claude-code-zh-cn
-claude plugin install claude-code-zh-cn@claude-code-zh-cn --scope user
+claude plugin install cc-zh-cn@claude-code-zh-cn --scope user
 ```
+
+从旧版升级时，请先用上面的安装脚本更新一次。Claude Code 为官方插件保留了 `claude-` 前缀，因此 2.24.0 起插件标识改为 `cc-zh-cn`，市场和仓库仍叫 `claude-code-zh-cn`。脚本会迁移用户级安装记录、配置和启停状态。如果只刷新了市场，发现已启用的插件从列表消失，也可以用同一脚本修复。原来停用的用户请勿直接执行新装命令，否则会重新启用插件。
 
 装好后**重启一次 Claude Code**，看到“光合作用中”或“思考中”即表示大功告成！
 

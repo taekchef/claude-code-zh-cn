@@ -5,12 +5,15 @@ repo="$(cd "$(dirname "$0")/.." && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 platform="$(node -p 'process.platform+"-"+process.arch')"
+export npm_config_cache="$work/cache"
 version="$(npm view @anthropic-ai/claude-code version)"
 mkdir "$work/old" "$work/new"
 for pair in "old:2.1.265" "new:$version"; do
     dir="${pair%%:*}"
     file="$(npm pack "@anthropic-ai/claude-code-${platform}@${pair#*:}" --pack-destination "$work/$dir" --silent)"
     tar -xzf "$work/$dir/$file" -C "$work/$dir"
+    rm -f "$work/$dir/$file"
+    rm -rf "$work/cache"
 done
 binary=claude
 [ "$platform" != "win32-x64" ] || binary=claude.exe

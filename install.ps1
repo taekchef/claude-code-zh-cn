@@ -33,7 +33,7 @@ $SupportMatrixUrl = "https://github.com/taekchef/claude-code-zh-cn/blob/main/doc
 
 $CliPatchStatusSummary = "已跳过（未执行 CLI Patch）"
 $CliPatchStatusOk = $false
-$OfficialPluginId = "claude-code-zh-cn@claude-code-zh-cn"
+$OfficialPluginId = "cc-zh-cn@claude-code-zh-cn"
 $OfficialMarketplaceName = "claude-code-zh-cn"
 $OfficialFallbackMarker = "$PluginDst\.official-fallback-disabled"
 $PluginRuntimeMode = "standalone"
@@ -124,7 +124,7 @@ function run-install-json-helper {
 $JS_BACKUP_PRUNE = "var fs=require('fs'),path=require('path');var dir=process.env.ZH_CN_SETTINGS_DIR;try{var all=fs.readdirSync(dir).filter(function(n){return n.indexOf('settings.json.zh-cn-backup.')===0}).sort();var stale=all.slice(0,Math.max(0,all.length-5));for(var i=0;i<stale.length;i++){fs.unlinkSync(path.join(dir,stale[i]))}}catch(e){}"
 $JS_BUILD_OVERLAY_FILES = "var fs=require('fs');function r(f){return JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''))}var base=r(process.argv[2]);var verbs=r(process.argv[3]);var tips=r(process.argv[4]);base.spinnerVerbs=verbs;base.spinnerTipsOverride={excludeDefault:true,tips:(tips.tips||[]).map(function(t){return t.text})};process.stdout.write(JSON.stringify(base))"
 $JS_DEEP_MERGE_FILES = "var fs=require('fs');function r(f){return JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''))}var sf=process.argv[2];var of=process.argv[3];function po(v){return v&&typeof v==='object'&&!Array.isArray(v)}function dm(b,o){var out={};var k;for(k in b){if(Object.prototype.hasOwnProperty.call(b,k))out[k]=b[k]}for(k in o){if(!Object.prototype.hasOwnProperty.call(o,k))continue;if(po(out[k])&&po(o[k]))out[k]=dm(out[k],o[k]);else out[k]=o[k]}return out}fs.writeFileSync(sf,JSON.stringify(dm(r(sf),r(of)),null,2)+'\n');process.stdout.write('ok')"
-$JS_PATCH_REVISION = "var crypto=require('crypto'),fs=require('fs'),path=require('path');var root=process.argv[2];var files=['patch-cli.sh','patch-cli.js','cli-translations.json','bun-binary-io.js','compute-patch-revision.sh','scripts/patch-bytecode.js'];var hash=crypto.createHash('sha256');for(var i=0;i<files.length;i++){var f=files[i];var t=path.join(root,f);if(!fs.existsSync(t))continue;hash.update(f);hash.update('\0');hash.update(fs.readFileSync(t));hash.update('\0')}process.stdout.write(hash.digest('hex').slice(0,16))"
+$JS_PATCH_REVISION = "var crypto=require('crypto'),fs=require('fs'),path=require('path');var root=process.argv[2];var files=['patch-cli.sh','patch-cli.js','cli-translations.json','bun-binary-io.js','compute-patch-revision.sh','scripts/patch-bytecode.js','scripts/patch-aot.js','scripts/native-repair.js'];var hash=crypto.createHash('sha256');for(var i=0;i<files.length;i++){var f=files[i];var t=path.join(root,f);if(!fs.existsSync(t))continue;hash.update(f);hash.update('\0');hash.update(fs.readFileSync(t));hash.update('\0')}process.stdout.write(hash.digest('hex').slice(0,16))"
 $JS_CCSWITCH_STATUS = "var fs=require('fs');function r(f,d){var s=fs.readFileSync(f,'utf8').replace(/^\uFEFF/,'');return s.trim()?JSON.parse(s):d}function po(v){return v&&typeof v==='object'&&!Array.isArray(v)}function vc(v){if(Array.isArray(v))return v.length;if(!po(v))return 0;if(Array.isArray(v.verbs))return v.verbs.length;return Object.keys(v).length}function tc(v){if(Array.isArray(v))return v.length;if(!po(v))return 0;if(Array.isArray(v.tips))return v.tips.length;return 0}try{var c=r(process.argv[2],{});r(process.argv[3],{});if(!po(c)){process.stdout.write('invalid');process.exit(0)}var ok=c.language==='Chinese'&&c.spinnerTipsEnabled===true&&vc(c.spinnerVerbs)>=100&&tc(c.spinnerTipsOverride)>=40;process.stdout.write(ok?'ok':'needs-sync')}catch(e){process.stdout.write('invalid')}"
 $JS_CCSWITCH_MERGE = "var fs=require('fs');function r(f,d){var s=fs.readFileSync(f,'utf8').replace(/^\uFEFF/,'');return s.trim()?JSON.parse(s):d}function po(v){return v&&typeof v==='object'&&!Array.isArray(v)}function dm(b,o){var out={},k;for(k in b){if(Object.prototype.hasOwnProperty.call(b,k))out[k]=b[k]}for(k in o){if(!Object.prototype.hasOwnProperty.call(o,k))continue;if(po(out[k])&&po(o[k]))out[k]=dm(out[k],o[k]);else out[k]=o[k]}return out}var c=r(process.argv[2],{}),o=r(process.argv[3],{});if(!po(c)||!po(o))process.exit(2);fs.writeFileSync(process.argv[4],JSON.stringify(dm(c,o),null,2)+'\n')"
 $JS_CCSWITCH_PROVIDER_SQL = @'
@@ -481,11 +481,14 @@ function register-official-plugin {
     }
 
     if (-not (Test-Path "$ScriptDir\.claude-plugin\marketplace.json")) {
-        if (-not (official-user-plugin-installed $claudeCli)) {
+        if (-not (official-user-plugin-installed $claudeCli) -and $initialSettingsState -ne "enabled") {
             select-safe-plugin-fallback "安装包缺少插件市场清单，且未检测到已安装的官方插件"
             return
         }
         try { & $claudeCli plugin marketplace update $OfficialMarketplaceName *> $null } catch {}
+        if (-not (official-user-plugin-installed $claudeCli)) {
+            try { & $claudeCli plugin install $OfficialPluginId --scope user *> $null } catch {}
+        }
         try { & $claudeCli plugin update $OfficialPluginId --scope user *> $null } catch {}
         if (verify-official-plugin-registration $claudeCli) {
             mark-official-plugin-verified
@@ -1305,6 +1308,8 @@ function Main {
     banner
     check-deps
     sync-plugin
+    & node "$PluginDst\scripts\migrate-plugin-id.js" $SettingsFile
+    if ($LASTEXITCODE -ne 0) { throw "迁移插件标识失败，已停止安装" }
     register-official-plugin
     install-launcher
     $languageModeFile = Join-Path $PluginDst ".language-mode"

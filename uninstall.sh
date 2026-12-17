@@ -11,7 +11,7 @@ LAUNCHER_FILE="$LAUNCHER_BIN_DIR/claude"
 PROFILE_FILES_OVERRIDE="${ZH_CN_PROFILE_FILES:-}"
 PROFILE_MARKER_START="# >>> claude-code-zh-cn launcher >>>"
 PROFILE_MARKER_END="# <<< claude-code-zh-cn launcher <<<"
-OFFICIAL_PLUGIN_ID="claude-code-zh-cn@claude-code-zh-cn"
+OFFICIAL_PLUGIN_ID="cc-zh-cn@claude-code-zh-cn"
 OFFICIAL_MARKETPLACE_NAME="claude-code-zh-cn"
 
 RED='\033[0;31m'
@@ -134,7 +134,7 @@ const marketplaces = parse(process.env.ZH_CN_MARKETPLACE_JSON);
 const plugins = parse(process.env.ZH_CN_PLUGIN_JSON);
 const marketplaceExists = marketplaces.some((entry) => entry && entry.name === process.env.ZH_CN_MARKETPLACE_NAME);
 const pluginExists = plugins.some((entry) =>
-  entry && entry.id === process.env.ZH_CN_PLUGIN_ID && entry.scope === "user"
+  entry && [process.env.ZH_CN_PLUGIN_ID, "claude-code-zh-cn@claude-code-zh-cn"].includes(entry.id) && entry.scope === "user"
 );
 process.exit(!marketplaceExists && !pluginExists ? 0 : 1);
 NODE
@@ -145,6 +145,7 @@ remove_official_plugin_registration() {
     claude_cli="$(find_real_claude_for_plugin)"
     [ -n "$claude_cli" ] || return 0
 
+    "$claude_cli" plugin uninstall "claude-code-zh-cn@claude-code-zh-cn" --scope user >/dev/null 2>&1 || true
     "$claude_cli" plugin uninstall "$OFFICIAL_PLUGIN_ID" --scope user >/dev/null 2>&1 || true
     "$claude_cli" plugin marketplace remove --scope user "$OFFICIAL_MARKETPLACE_NAME" >/dev/null 2>&1 || true
 
@@ -194,7 +195,7 @@ for (const key of ['language', 'spinnerTipsEnabled', 'spinnerTipsOverride', 'spi
 }
 
 if (isObject(settings.enabledPlugins)) {
-  for (const pluginId of ['claude-code-zh-cn@claude-code-zh-cn', 'claude-code-zh-cn@local-zh-cn']) {
+  for (const pluginId of ['cc-zh-cn@claude-code-zh-cn', 'claude-code-zh-cn@claude-code-zh-cn', 'claude-code-zh-cn@local-zh-cn']) {
     if (Object.prototype.hasOwnProperty.call(settings.enabledPlugins, pluginId)) {
       delete settings.enabledPlugins[pluginId];
       changed = true;
@@ -326,7 +327,7 @@ def clean_hook_entry($legacyLocalRegistration):
  ((.extraKnownMarketplaces | type) == "object" and (.extraKnownMarketplaces | has("local-zh-cn")))) as $legacyLocalRegistration
 | del(.language, .spinnerTipsEnabled, .spinnerTipsOverride, .spinnerVerbs)
 | if (.enabledPlugins | type) == "object" then
-    .enabledPlugins |= del(."claude-code-zh-cn@claude-code-zh-cn", ."claude-code-zh-cn@local-zh-cn")
+    .enabledPlugins |= del(."cc-zh-cn@claude-code-zh-cn", ."claude-code-zh-cn@claude-code-zh-cn", ."claude-code-zh-cn@local-zh-cn")
     | if (.enabledPlugins | length) == 0 then del(.enabledPlugins) else . end
   else . end
 | if (.extraKnownMarketplaces | type) == "object" then

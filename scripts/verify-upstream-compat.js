@@ -364,7 +364,7 @@ function downloadPackage(packageName, version, packagesDir) {
   }
 
   fs.mkdirSync(versionRoot, { recursive: true });
-  const tarball = execFile("npm", ["pack", `${packageName}@${version}`, "--silent"], {
+  const tarball = execFile("npm", ["pack", `${packageName}@${version}`, "--silent", "--cache", path.join(versionRoot, ".npm")], {
     cwd: versionRoot,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
@@ -375,6 +375,8 @@ function downloadPackage(packageName, version, packagesDir) {
     stdio: ["ignore", "ignore", "pipe"],
   });
 
+  fs.rmSync(path.join(versionRoot, tarball), { force: true });
+  fs.rmSync(path.join(versionRoot, ".npm"), { recursive: true, force: true });
   if (!fs.existsSync(packageDir)) {
     fail(`Downloaded package ${packageName}@${version} did not unpack to package/`);
   }
@@ -419,14 +421,13 @@ function resolvePackageDir(config, args, version) {
     return findFixturePackage(args.fixturesDir, version);
   }
 
-  const packagesDir = args.packagesDir || path.join(os.tmpdir(), "claude-code-zh-cn-upstream-cache");
+  const packagesDir = args.packagesDir || path.join(args.workDir, "packages");
   ensurePrivatePackagesDir(packagesDir);
   return downloadPackage(resolvePackageName(config, args, version), version, packagesDir);
 }
 
 function runPatch(cliSource, version, args) {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "cczh-upstream-compat-"));
-  const cliFile = path.join(tmpDir, `${version}.cli.js`);
+  const cliFile = path.join(args.workDir, `${version}.cli.js`);
   fs.copyFileSync(cliSource, cliFile);
   const output = execFile("node", [patchCliPath, cliFile, args.translations || translationsPath], {
     cwd: repoRoot,
@@ -538,7 +539,7 @@ function runNativeVerification(config, args, version, packageDir, kind) {
   const binaryPath = args.nativeWindowsX64
     ? (fs.existsSync(windowsRootBinary) ? windowsRootBinary : path.join(packageDir, "bin", "claude.exe"))
     : path.join(packageDir, "claude");
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "cczh-native-compat-"));
+  const tmpDir = args.workDir;
   const extractedJs = path.join(tmpDir, "extracted.js");
   const patchedBinary = path.join(tmpDir, args.nativeWindowsX64 ? "claude-patched.exe" : "claude-patched");
 
@@ -913,9 +914,16 @@ function runDisplayAudit(config, runtime) {
     return null;
   }
 
-  const issues = [];
-  const commands = [];
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "cczh-display-audit-"));
+  try {
+    return auditCommands(audit, runtime, tmpDir);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 3 });
+  }
+}
+
+function auditCommands(audit, runtime, tmpDir) {
+  const commands = [], issues = [];
   const env = isolatedRuntimeEnv(tmpDir);
 
   for (const command of audit.commands) {
@@ -1037,6 +1045,15 @@ function assessCompatibility(residue, missingRequired, displayAudit, extraHardFa
 }
 
 function evaluateVersion(config, args, version) {
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "cczh-upstream-compat-"));
+  try {
+    return verifyPackage(config, { ...args, workDir }, version);
+  } finally {
+    fs.rmSync(workDir, { recursive: true, force: true, maxRetries: 3 });
+  }
+}
+
+function verifyPackage(config, args, version) {
   const packageDir = resolvePackageDir(config, args, version);
   const kind = classifyPackage(packageDir);
 

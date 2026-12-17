@@ -15,6 +15,7 @@ const PATCH_REVISION_FILES = [
   "bun-binary-io.js",
   "compute-patch-revision.sh",
   "scripts/patch-bytecode.js",
+  "scripts/patch-aot.js",
   "scripts/native-repair.js",
 ];
 
