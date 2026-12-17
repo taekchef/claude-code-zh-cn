@@ -458,7 +458,7 @@ pre code { font: inherit; }
   .detail { font-size: clamp(14px, 4vw, 16px); padding-left: 0; margin-top: 8px; }
   #choices { gap: 5px; }
   .choice { gap: 8px; min-height: 46px; padding: .32em .5em; }
-  .choice b { font-size: 15px; flex-basis: 6.8em; }
+  .choice b { font-size: 15px; flex-basis: 12.25ch; }
   footer { font-size: 16px; }
   .keys { gap: 16px; }
   .keys span { display: none; }
@@ -491,7 +491,7 @@ pre code { font: inherit; }
   .install-methods { font-size: 12px; gap: 0; }
   .install-methods button { padding-inline: 4px; }
   #unix { word-spacing: -.25em; }
-  .choice b { font-size: 14px; flex-basis: 6em; }
+  .choice b { font-size: 14px; flex-basis: 12.25ch; }
 }
 @media (max-width: 359px) {
   .choice { gap: 5px; font-size: 16px; }
