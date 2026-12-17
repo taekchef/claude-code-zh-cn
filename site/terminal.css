@@ -100,18 +100,17 @@ nav a span[aria-hidden] { font: 20px/1 var(--mono); margin-left: .3em; }
 #mascot svg { display: block; width: 100%; overflow: visible; }
 .speech {
   position: absolute;
-  bottom: 146%;
+  bottom: 139%;
   right: 78%;
   background: var(--cream);
   color: var(--ink);
   font-size: clamp(16px, 1.38vw, 24px);
   line-height: 1.2;
-  white-space: nowrap;
   box-shadow: 3px 3px 0 #932b184d;
   pointer-events: auto;
 }
 .speech::after { content: ""; position: absolute; right: 8%; bottom: -6px; border: 6px solid transparent; border-right-color: var(--cream); }
-.speech > * { display: block; padding: .44em .6em; }
+.speech > * { display: block; padding: .44em .6em; white-space: pre; }
 .robe, .eyes, .head, .sleeve, .fan, .ribbon { transform-box: fill-box; transform-origin: center; }
 .sleeve.right { transform-origin: 14% 22%; }
 .eyes { animation: blink-eyes 4.4s steps(1) infinite; }
@@ -278,6 +277,9 @@ pre code { font: inherit; }
   .speech { right: 110%; bottom: 6%; }
   .speech::after { right: -6px; bottom: 25%; border: 5px solid transparent; border-left-color: var(--cream); }
 }
+@media (min-width: 421px) and (max-width: 1150px), (min-width: 360px) and (max-width: 420px) and (max-height: 620px) {
+  .speech > * { white-space: nowrap; }
+}
 @media (min-width: 681px) and (max-width: 1150px) {
   .splash, .active .splash { padding-bottom: 78px; }
 }
@@ -339,6 +341,10 @@ pre code { font: inherit; }
   nav a:last-child { font-size: 0; gap: 0; }
   .project { font-size: 12px; }
   nav { gap: 10px; }
+}
+@media (max-width: 420px) and (max-height: 800px) {
+  .speech { font-size: 14px; line-height: 1.12; }
+  .speech > * { padding-block: .26em; }
 }
 @media (max-width: 359px) {
   .choice b { font-size: 14px; flex-basis: 6em; }
