@@ -8,32 +8,32 @@ const outfits = { hanfu: '汉服', tang: '唐装' };
 
 // The third field changes the costume for the following lines.
 const dialogue = [
-  ['fan', '东风一吹，\n满屏英文败退！'],
-  ['bow', '这礼敬你。\nAnt，别往前凑。'],
-  ['star', '夜观天象，\n讨颗 ⭐ 可好？'],
-  ['jump', '唐装一穿，\nAnt 靠边站！', 'tang'],
+  ['fan', 'Dario 忙着造神，\n我给神打补丁。'],
+  ['bow', '劳驾 Ant 让让，\n挡着中文了。'],
+  ['star', '夜观天象，\n给补丁添颗 ⭐？'],
+  ['jump', '我都穿唐装了，\nAnt 还在喊 Hi。', 'tang'],
   ['wave', 'Ant 又更新？\n抬我的补丁来！'],
-  ['bow', '阁下受礼，\nAnt 受教。'],
-  ['wave', '长城守北疆，\n我守中文菜单。'],
-  ['jump', '羽扇归位，\n军师上线！', 'hanfu'],
+  ['bow', '谢 Ant 赐题，\n英译汉两千多道。'],
+  ['wave', 'Ant 家的中文，\n传模型不传菜单。'],
+  ['jump', 'Dario，扇子还我。\n你已经够会吹了。', 'hanfu'],
 
-  ['fan', '草船借箭，\n借来一船 =>'],
-  ['bow', '军机不可泄，\n密钥也一样。'],
-  ['fan', 'Ant，跟我念，\n「确认」「取消」。'],
-  ['jump', '收扇，换装，\n去长城巡个逻。', 'tang'],
-  ['wave', '盘扣得成双，\n括号也一样。'],
-  ['star', '长城上看星星，\n一起点颗 ⭐？'],
-  ['bow', '您只管敲字，\n英文我来收拾。'],
-  ['jump', '披上鹤氅，\n再摆个八卦阵。', 'hanfu'],
+  ['fan', '三顾 Ant？\n一行命令足矣。'],
+  ['bow', '敢问 Ant 大人，\n中文也要审批？'],
+  ['fan', 'Dario，AGI 之前\n先翻个 Cancel？'],
+  ['jump', 'Ant 的更新日志，\n我的加班通知。', 'tang'],
+  ['wave', 'Ant 那身傲气，\n补丁卸不掉。'],
+  ['star', '饼留给 Dario，\n⭐ 给补丁可好？'],
+  ['bow', 'Ant 按量收费，\n补丁按字白送。'],
+  ['jump', 'Ant 的中文包，\n好一出空城计。', 'hanfu'],
 
-  ['fan', '空城计我会，\n空提交可不行。'],
-  ['bow', '三顾茅庐？\n点我一次就来。'],
-  ['fan', '烽火台急报，\n少了个分号！'],
-  ['jump', '宽袖碍打字，\n换身利落的！', 'tang'],
-  ['wave', 'Ant 写的提示，\n我来讲人话。'],
-  ['star', '若是合你意，\n请点一颗 ⭐'],
-  ['bow', '代码归你，\n排场我来撑。'],
-  ['jump', '借东风去了，\n看好你的帽子！', 'hanfu'],
+  ['fan', '187 种等法，\n等 Ant 汉化最久。'],
+  ['bow', 'Ant 事事请示，\n唯独语言替我选。'],
+  ['fan', 'Dario 千算万算，\n算漏了中文菜单。'],
+  ['jump', '想看 Ant 原形？\n敲 /english。', 'tang'],
+  ['wave', '敲个 /zh，\nAnt 也得说中文。'],
+  ['star', '补丁若合心意，\n可否赏颗 ⭐？'],
+  ['bow', 'Dario 的未来，\n支持简体中文吗？'],
+  ['jump', '掐指一算，\nAnt 还得靠补丁。', 'hanfu'],
 ];
 
 let lineIndex = 0;
@@ -70,12 +70,12 @@ function dress(outfit) {
 }
 
 function wave() {
-  if (clawd.dataset.outfit === 'hanfu') greet('fan', '军师在此，\n有何妙计？');
-  else greet('wave', '少侠来啦！\n城楼上请。');
+  if (clawd.dataset.outfit === 'hanfu') greet('fan', '军师在此，\nAnt 又出何难题？');
+  else greet('wave', '补丁来报到，\nAnt 请靠边。');
 }
 
 mascot.onclick = nextLine;
-starLink.onclick = () => greet('bow', '多谢捧场！\n这颗星真亮。');
+starLink.onclick = () => greet('bow', '替补丁谢过！\nAnt 别来领功啊。');
 
 speech.onpointerenter = event => {
   if (event.pointerType === 'mouse') {

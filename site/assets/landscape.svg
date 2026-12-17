@@ -1,74 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 416 114" fill="#fffbe0" shape-rendering="crispEdges">
   <defs>
     <path id="star" d="M3 0h1v2h1v1h2v1H5v1H4v2H3V5H2V4H0V3h2V2h1z"/>
-    <path id="spark" d="M1 0h1v1h1v1H1zM0 1h3v1H0zM1 2h1v1H1z"/>
-    <path id="cloud" fill-rule="evenodd" d="M0 9h3V7h3V6h4V3h2V1h3V0h8v1h3v2h2v3h2V5h5v1h2v2h2v1h4v1h2v2H0zm2 2h41v-1h-5V9h-2V7h-2V6h-3v1h-4V4h-2V2h-3V1h-6v1h-3v2h-2v3H7v1H4v2H2zM6 14h7v1H6zm11 0h3v1h-3zm20-1h4v1h-4z"/>
-    <pattern id="dither" width="4" height="4" patternUnits="userSpaceOnUse">
-      <path d="M0 0h1v1H0zm2 2h1v1H2z"/>
-    </pattern>
-    <pattern id="brick" width="8" height="4" patternUnits="userSpaceOnUse">
-      <path d="M0 0h3v1H0zm5 2h2v1H5z"/>
-    </pattern>
-    <g id="watchtower">
-      <path d="M0 0h2v2h2V0h2v2h2V0h2v2h2V0h2v4h-1v6h1v3H0v-3h1V4H0z"/>
-      <path fill="#db5937" d="M2 4h10v1H2zm1 2h2v3H3zm5 0h2v3H8zM2 11h3v1H2zm8-1h3v2h-3z"/>
-    </g>
-    <g id="pine">
-      <path d="M3 0h1v2h1v1h1v1H5v1h1v1h1v1H4v2H3V7H0V6h1V5h1V4H1V3h1V2h1z"/>
-    </g>
+    <path id="spark" d="M1 0h1v1h1v1H2v1H1V2H0V1h1z"/>
   </defs>
-  <!-- Sky above the pass -->
-  <use href="#star" x="34" y="43"/><use href="#star" x="283" y="30"/>
-  <use href="#star" x="384" y="54"/><use href="#spark" x="106" y="22"/>
-  <use href="#spark" x="122" y="55"/><use href="#spark" x="303" y="66"/>
-  <use href="#spark" x="360" y="12"/><use href="#spark" x="143" y="35"/>
-  <path d="M11 26h1v1h-1zm52-5h1v1h-1zm27 31h1v1h-1zm40 9h1v1h-1zm11 30h1v1h-1zm155-44h1v1h-1zm24-36h1v1h-1zm45 59h1v1h-1zm34-37h1v1h-1z"/>
-  <use href="#cloud" x="79" y="29"/>
-  <use href="#cloud" transform="translate(380 19) scale(.62)"/>
+  <use href="#star" x="31" y="43"/>
+  <use href="#star" x="283" y="32"/>
+  <use href="#star" x="384" y="59"/>
+  <use href="#spark" x="62" y="24"/>
+  <use href="#spark" x="128" y="61"/>
+  <use href="#spark" x="296" y="78"/>
+  <use href="#spark" x="366" y="19"/>
+  <path d="M15 26h1v1h-1zm100 0h1v1h-1zm182 24h1v1h-1zm24-36h1v1h-1zm73 22h1v1h-1z"/>
+  <path fill-rule="evenodd" transform="translate(77 40)" d="M0 10h4V8h4V6h4V3h2V1h3V0h7v1h3v2h2v3h5v2h4v2h4v2H0zm4 1h34v-1h-2V9h-4V7h-5V4h-2V2h-3V1h-4v1h-3v2h-2v3H9v2H6v1H4zM8 14h11v1H8zm16 0h3v1h-3z"/>
+  <g transform="translate(0 13) scale(.875)">
+    <!-- The distant pass and the lower line of the rampart. -->
+    <path d="M76 82h5v-2h4v5h4v-2h4v5h4v-2h4v3h5v-3h3v-3h3v-3h3v-3h3v-2h9v4h3v4h3v4h3v4h4v3h5v3h6v2h6v2H76z"/>
+    <path d="M112 67h3v2h3v-2h3v2h3v-2h3v4h-1v9h-13v-9h-1z"/>
+    <path fill="#db5937" d="M116 73h2v4h-2zm5 0h2v4h-2zM78 87h6v3h8v3h15v-3h4v-4h3v-3h3v-3h9v2h-8v3h-3v3h-3v4h-4v3H91v-3h-8v-3h-5z"/>
 
-  <!-- Distant foothills -->
-  <g fill="url(#dither)" opacity=".42">
-    <path d="M0 61h6v2h5v3h4v2h6v3h5v2h4v-1h4v-3h5v-3h6v-2h5v3h7v3h8v7h10v22H0z"/>
-    <path d="M74 68h7v3h6v3h4v-3h5v-3h4v-3h5v-3h8v3h4v2h5v3h5v2h5v4h7v3h5v3h4v3h6v4h6v3h6v3h7v5H74z"/>
-    <path d="M263 101v-3h8v-2h5v-2h4v-3h6v-2h5v-3h7v2h4v2h5v3h4v2h6v3h7v3zm92 0v-5h7v-4h6v-4h4v-5h5v-3h4v-4h6v-3h6v3h5v3h4v-4h6v-4h4v-2h4v32z"/>
-  </g>
-  <path opacity=".66" d="M0 60h6v2h5v3h4v2h6v2h-7v-3h-4v-3H5v-2H0zm86 13h5v-3h5v-3h4v-3h5v-3h8v2h-9v2h-3v3h-4v3h-5v3h-6zm27-10h4v3h5v3h5v2h5v4h6v2h-7v-5h-5v-2h-5v-3h-5v-3h-3z"/>
-
-  <!-- The wall dips into the valley and rises to a smaller beacon tower. -->
-  <path fill="#db5937" d="M0 81h8v-3h7v-4h8v3h7v3h6v2h8v-3h6v-3h7v-3h22v4h7v4h6v4h6v2h8v-2h5v-4h5v-3h10v5h7v3h5v5h6v3h5v3h6v4H0z"/>
-  <path fill="url(#brick)" opacity=".36" d="M0 81h20v-4h9v5h10v3h9v-4h9v-5h20v4h10v5h7v4h17v-5h16v3h7v4h6v4h7v3h11v3H0z"/>
-  <path d="M0 78h3v2h3v-3h3v-2h3v2h2v-4h4v2h4v-2h3v3h4v-1h3v4h3v-1h3v3h4v-2h3v-3h3v2h2v-5h3v2h3v-5h3v5h-3v3h-5v3h-5v3H34v-2h-4v-2h-4v-2H14v2H9v3H4v2H0z"/>
-  <path d="M0 87h6v-3h5v-2h6v-1h8v2h4v2h5v2h11v-2h5v-2h5v-3h5v2h-4v3h-5v2h-5v2H33v-2h-5v-2h-5v-2h-6v1h-5v2H7v3H0z"/>
-  <path d="M80 72h3v2h3v-1h2v4h3v-1h2v4h2v-1h2v4h3v-1h2v3h3v-1h2v-2h3v-2h2v-3h3v-1h3v4h-3v3h-4v2h-3v3H98v-2h-4v-3h-4v-3h-4v-2h-6z"/>
-  <path d="M81 79h4v2h4v3h4v3h4v2h12v-2h3v-2h4v2h-3v2h-3v2H96v-2h-4v-3h-4v-3h-4v-2h-3z"/>
-  <use href="#watchtower" x="113" y="72"/>
-  <path d="M126 79h3v2h3v-1h2v4h3v2h2v-1h2v4h3v2h3v2h3v2h5v1h-6v-2h-4v-2h-3v-2h-4v-2h-4v-2h-3v-2h-5zm1 8h4v2h4v2h3v2h4v2h-5v-3h-4v-2h-6z"/>
-
-  <!-- Main pass: stepped tiled roof, arrow slits, stone courses and gate. -->
-  <g transform="translate(56 47)">
-    <path d="M12 6V0h2v1h7v1h4v1h-3v2h-8v2z"/>
-    <path d="M4 10h3V9h3V7h2V6h5v2h3v1h3v1h3V8h2v4H2V8h2z"/>
-    <path d="M6 13h18v5H6zM1 17h3v2h3v-2h3v2h3v-2h3v2h3v-2h3v2h3v-2h3v5H1z"/>
-    <path fill="#db5937" d="M8 14h3v3H8zm5 0h3v3h-3zm5 0h3v3h-3z"/>
-    <path d="M3 23h23v13h1v5h1v3H1v-3h1v-5h1z"/>
-    <path fill="#db5937" d="M3 31h23v2H3zm2-6h3v4H5zm6 0h3v4h-3zm6 0h3v4h-3zm6 0h2v4h-2zM9 44v-7h1v-2h2v-1h3v1h2v2h1v7z"/>
-    <path fill="#db5937" d="M4 35h3v1H4zm2 3h2v1H6zm-2 3h4v1H4zm17-6h3v1h-3zm-1 3h2v1h-2zm3 2h3v1h-3zm-4 2h3v1h-3z"/>
+    <!-- Foreground pass, with a pennant and three arched windows. -->
+    <path d="M0 89h5v3h5v-3h5v3h5v-6h5v3h5v-6h5v3h5v-6h5v3h6v-6h5v24H0z"/>
+    <path fill="#db5937" d="M0 95h21v-3h10v-3h10v-3h12v2H42v3H32v3H22v3H0z"/>
+    <path d="M65 57h2v1h7v2h7v1h-2v2h2v1h-8v-1h-6v10h-2z"/>
+    <path d="M52 70h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v6h-2v10h1v6h1v5h1v4H51v-4h1v-5h1v-6h1V76h-2z"/>
+    <path fill="#db5937" d="M57 78h1v-1h2v1h1v4h-4zm7 0h1v-1h2v1h1v4h-4zm7 0h1v-1h2v1h1v4h-4zM54 84h24v1H54zm7 17V91h1v-1h1v-1h6v1h1v1h1v10z"/>
   </g>
 
-  <!-- The far ridge returns on the right. -->
-  <path d="M365 101v-3h5v-2h4v-2h4v-3h4v-3h3v-3h4v-3h4v-2h3v-1h4v2h3v-2h3v4h4v-1h3v2h3v4h-6v-2h-5v-2h-4v-1h-6v2h-5v3h-3v3h-4v3h-4v3h-4v2h-4v2z"/>
-  <path d="M380 101v-3h4v-2h4v-3h3v-2h3v-3h9v2h5v2h8v1h-9v-2h-5v-1h-7v2h-3v2h-3v3h-4v2h-4v2z"/>
-  <use href="#watchtower" x="389" y="72"/>
-  <path fill="url(#brick)" opacity=".38" d="M387 96h7v-4h9v2h13v7h-31z"/>
-
-  <!-- Foreground rock and pines -->
-  <path fill="#db5937" d="M0 96h15v2h7v-2h6v-2h7v1h7v-2h5v-2h6v-2h9v3h7v-2h11v-2h7v3h6v4h10v2h8v-2h9v-3h8v3h5v2h9v2h12v2H0z"/>
-  <path d="M0 95h12v1H0zm19 5h6v-3h8v-1h4v1h-3v1h-7v2h-2v1h-6zm19-5h6v-3h6v-2h6v-2h7v2h-6v2h-6v2h-6v2h-7zm27-2h7v-3h9v-3h5v2h-4v2h-9v3h-8zm20-2h6v3h5v1h-6v-3h-5zm16 6h8v1h-8zm12-1h5v-3h5v-2h5v2h-4v1h-5v3h-6z"/>
-  <use href="#pine" x="10" y="91"/><use href="#pine" x="34" y="90"/>
-  <use href="#pine" x="48" y="91"/><use href="#pine" x="85" y="90"/>
-  <use href="#pine" x="126" y="92"/><use href="#pine" x="292" y="92"/>
-  <use href="#pine" x="298" y="90"/><use href="#pine" x="376" y="92"/>
   <path d="M0 101h416v1H0z"/>
-  <path fill="url(#dither)" opacity=".7" d="M0 102h416v3h-14v3h-8v-2h-22v4h-31v-3h-16v-2H202v2h-4v-2H69v2H37v3H13v-2H0z"/>
-  <path d="M7 105h8v1H7zm13 3h23v1H20zm6 3h1v1h-1zm23-5h4v1h-4zm11 1h21v1H60zm13 4h2v1h-2zm18-6h8v1h-8zm21 2h9v1h-9zm15-2h2v1h-2zm28 1h4v1h-4zm62-1h8v1h-8zm24 2h3v1h-3zm36-2h13v1h-13zm9 4h2v1h-2zm26-3h8v1h-8zm13 2h4v1h-4zm7-3h23v1h-23zm16 4h3v1h-3zm12-2h9v1h-9zm26 2h15v1h-15zm10-3h5v1h-5zm10-1h4v1h-4z"/>
+  <path d="M22 105h13v1H22zm30 2h5v1h-5zm23-2h19v1H75zm25 0h3v1h-3zm178 0h8v1h-8zm39 1h4v1h-4zm8 0h14v1h-14zm51-1h11v1h-11z"/>
 </svg>

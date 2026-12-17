@@ -119,8 +119,8 @@ nav a span[aria-hidden] { font: 20px/1 var(--mono); margin-left: .3em; }
   --x: calc(100% - var(--u));
   --y: calc(100% - var(--v));
   display: block;
-  min-width: 9.6em;
-  padding: .52em .85em;
+  min-width: 9.8em;
+  padding: .52em .62em;
   background: var(--cream);
   white-space: pre;
   clip-path: polygon(
@@ -334,7 +334,7 @@ pre code { font: inherit; }
     font-size: clamp(14px, 4vw, 18px);
     line-height: 1.22;
   }
-  .speech > * { min-width: 9.2em; padding: .38em .58em; }
+  .speech > * { min-width: 9.6em; padding: .38em .52em; }
   .speech::after {
     top: 58%;
     left: calc(100% - 3px);
