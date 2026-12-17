@@ -153,8 +153,9 @@ function runRemoteScript(scriptName, env, args = []) {
   });
 }
 
-test('release asset placeholder replacement leaves no embedded placeholders', { skip: unixOnly }, () => {
+test('rendered release scripts use the embedded commit without resolving latest', { skip: unixOnly }, t => {
   const baseDir = tempDir('placeholders');
+  t.after(() => fs.rmSync(baseDir, { recursive: true, force: true }));
   const replacements = {
     __CCZH_RELEASE_TAG__: 'v9.9.9',
     __CCZH_RELEASE_COMMIT__: fakeCommit,
@@ -172,6 +173,20 @@ test('release asset placeholder replacement leaves no embedded placeholders', { 
 
     const syntax = spawnSync('bash', ['-n', renderedScript], { encoding: 'utf8' });
     assert.equal(syntax.status, 0, syntax.stderr || syntax.stdout);
+
+    const kind = scriptName.split('-')[0];
+    const dir = path.join(baseDir, kind);
+    const env = makeEnv(dir, makeSingleRootTarball(dir, kind), {
+      CCZH_REF: '',
+      CLAUDE_PLUGIN_ROOT: path.join(dir, 'plugin'),
+    });
+    const result = spawnSync('bash', [renderedScript], { cwd: dir, env, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    assert.equal(fs.readFileSync(env.FAKE_CURL_LOG, 'utf8').trim(),
+      `https://api.github.com/repos/local/fake-repo/tarball/${fakeCommit}`);
+    if (kind === 'install') {
+      assert.equal(fs.readFileSync(path.join(env.CLAUDE_PLUGIN_ROOT, '.installed-ref'), 'utf8').trim(), 'v9.9.9');
+    }
   }
 });
 

@@ -90,12 +90,13 @@ urlencode_ref() {
   printf '%s' "$value" | sed 's/%/%25/g; s#/#%2F#g; s/ /%20/g'
 }
 
+# Release packaging replaces the full tokens everywhere, including in comparisons.
 has_embedded_ref() {
-  [ -n "${EMBEDDED_REF:-}" ] && [ "$EMBEDDED_REF" != "__CCZH_RELEASE_TAG__" ]
+  [[ -n "${EMBEDDED_REF:-}" && "$EMBEDDED_REF" != __CCZH_* ]]
 }
 
 has_embedded_commit() {
-  [ -n "${EMBEDDED_COMMIT:-}" ] && [ "$EMBEDDED_COMMIT" != "__CCZH_RELEASE_COMMIT__" ]
+  [[ -n "${EMBEDDED_COMMIT:-}" && "$EMBEDDED_COMMIT" != __CCZH_* ]]
 }
 
 resolve_commit_sha() {
