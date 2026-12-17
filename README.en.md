@@ -98,6 +98,8 @@ cd claude-code-zh-cn
 powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1
 ```
 
+If you use ClawGod on Windows, run `Get-Command claude -All` in PowerShell to check which launcher runs. ClawGod's `claude.cmd` starts a separate copy that the official CLI patch cannot translate. To translate the official CLI, follow ClawGod's uninstall instructions to restore the original launcher, check the path in a new PowerShell session, then rerun `install.ps1`. No downgrade is needed.
+
 ### Option B: Via Official Claude Code Plugin Marketplace
 
 If you already use the native Claude Code plugin ecosystem:

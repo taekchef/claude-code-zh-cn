@@ -442,6 +442,10 @@ function register-official-plugin {
         select-safe-plugin-fallback "未找到可用的 claude CLI"
         return
     }
+    if ($claudeCli -like "*.cmd" -and (detect-install $claudeCli) -like "clawgod:*") {
+        select-safe-plugin-fallback "当前 claude 命令指向 ClawGod，已跳过官方插件注册"
+        return
+    }
 
     $initialSettingsState = official-plugin-settings-state
     if ($initialSettingsState -eq "disabled" -and (Test-Path $OfficialFallbackMarker)) {
@@ -629,7 +633,7 @@ function detect-launcher-install {
     }
 
     $nativeInfo = (& node "$PluginDst/bun-binary-io.js" detect $realPath 2>$null | Out-String).Trim()
-    if ($nativeInfo.StartsWith("native-bun:")) { return $nativeInfo }
+    if ($nativeInfo.StartsWith("native-bun:") -or $nativeInfo.StartsWith("clawgod:")) { return $nativeInfo }
     $claudeDir = Split-Path -Parent $realPath
     $candidates = @(
         (Join-Path $claudeDir "..\lib\node_modules\@anthropic-ai\claude-code\cli.js"),
@@ -991,8 +995,8 @@ function install-launcher {
 
     if ($kind -ne "npm" -and $kind -ne "native-bun") {
         remove-launcher-artifacts
-        if (-not $SkipBanner) {
-            Write-CN "当前安装方式不是 npm cli.js，已跳过 launcher PATH 注入" Yellow
+        if (-not $SkipBanner -and $kind -ne "clawgod") {
+            Write-CN "未识别到支持的 Claude Code 入口，已跳过启动器安装" Yellow
         }
         return
     }
@@ -1272,6 +1276,10 @@ function initial-patch {
                 ensure-node-lief
                 patch-native-bun $target
             }
+        }
+        "clawgod" {
+            $script:CliPatchStatusSummary = "已跳过界面补丁。$target 指向 ClawGod 的独立副本。请恢复官方 Claude Code 入口，用 Get-Command claude -All 确认后重跑 install.ps1"
+            Write-CN $script:CliPatchStatusSummary Yellow
         }
         "unknown" {
             Write-CN "当前安装方式暂不支持 CLI Patch，已跳过此步骤" Yellow

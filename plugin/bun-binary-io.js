@@ -6,7 +6,7 @@
  * 支持 macOS (Mach-O)、Linux (ELF) 与 Windows (PE)，仍按平台版本窗口开放。
  *
  * CLI 子命令：
- *   detect <claude-cmd>     → 输出 "npm:<path>" 或 "native-bun:<path>" 或 "unknown"
+ *   detect <claude-cmd>     → 输出 npm:、native-bun:、clawgod: 加路径，或 unknown
  *   extract <binary> <out>  → 提取内嵌 JS 到 <out>
  *   repack <binary> <js>    → 将修改后的 JS 写回二进制（macOS 含 codesign）
  *   version <binary>        → 输出二进制内嵌的版本号
@@ -51,7 +51,7 @@ function loadNodeLief() {
   try { return require("node-lief"); } catch {}
   // 2. npm root -g
   try {
-    const globalRoot = execSync("npm root -g", { encoding: "utf8" }).trim();
+    const globalRoot = execSync("npm root -g", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
     return require(path.join(globalRoot, "node-lief"));
   } catch {}
   return null;
@@ -124,6 +124,15 @@ function detectInstallation(claudeCmd) {
   let realPath;
   try { realPath = fs.realpathSync(claudeCmd); } catch { return "unknown"; }
 
+  // ClawGod 的 Windows 启动脚本运行自己的副本，PATH 附近的 npm 安装并非实际入口。
+  if (/\.cmd$/i.test(realPath)) {
+    try {
+      if (/[\\/]\.clawgod[\\/]cli\.cjs\b/i.test(fs.readFileSync(realPath, "utf8"))) {
+        return "clawgod:" + realPath;
+      }
+    } catch { return "unknown"; }
+  }
+
   // 2. 先判真实目标本身是不是 Bun 二进制（Codex 二审 #1）
   const format = detectBinaryFormat(realPath);
   if ((format === "MachO64" || format === "MachO32" || format === "ELF" || format === "PE") && hasBunTrailer(realPath)) {
@@ -151,7 +160,7 @@ function detectInstallation(claudeCmd) {
 
   // 5. npm root -g 兜底
   try {
-    const globalRoot = execSync("npm root -g", { encoding: "utf8" }).trim();
+    const globalRoot = execSync("npm root -g", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
 
     const npmCli2 = path.join(globalRoot, "@anthropic-ai/claude-code/cli.js");
     if (fs.existsSync(npmCli2)) return "npm:" + npmCli2;

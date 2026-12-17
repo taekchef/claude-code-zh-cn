@@ -508,7 +508,7 @@ test("native transactions validate a candidate before touching the original", ()
   assert.match(script, /hash\(target\) !== currentHash/);
 });
 
-test("install.ps1 gates launcher injection to Windows old npm cli.js installs", () => {
+test("install.ps1 gates launcher injection to npm and native Claude Code installs", () => {
   const script = fs.readFileSync(path.join(repoRoot, "install.ps1"), "utf8");
   const launcherDetectorStart = script.indexOf("function detect-launcher-install");
   const launcherDetectorEnd = script.indexOf("# ======== Settings 操作 ========");
@@ -516,11 +516,11 @@ test("install.ps1 gates launcher injection to Windows old npm cli.js installs", 
 
   assert.ok(launcherDetectorStart >= 0, "install.ps1 should have a launcher-only detector");
   assert.match(script, /function remove-launcher-artifacts \{/);
-  assert.match(script, /当前安装方式不是 npm cli\.js/);
+  assert.match(script, /未识别到支持的 Claude Code 入口，已跳过启动器安装/);
   assert.match(script, /remove-launcher-artifacts/);
   assert.match(script, /launcher 目录还有其他文件，未移除 PATH/);
   assert.match(script, /detect-launcher-install \$realClaude/);
-  assert.match(script, /\$kind -ne "npm"/);
+  assert.match(script, /\$kind -ne "npm" -and \$kind -ne "native-bun"/);
   assert.doesNotMatch(launcherDetector, /npm root -g/, "launcher gating must not use global npm fallback");
 });
 
@@ -682,6 +682,28 @@ test(
     assert.equal(afterUserPath, beforeUserPath, "smoke must not mutate persistent Windows user PATH");
   }
 );
+
+test("install.ps1 never invokes a ClawGod shim or patches an adjacent npm installation", {
+  skip: windowsPowerShellRequired,
+}, (t) => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cczh-install-ps-clawgod-"));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  const { cliFile, fakeClaude } = createWindowsNpmInstall(tmp, "2.1.112");
+  const original = fs.readFileSync(cliFile);
+  const called = path.join(tmp, "called");
+  fs.writeFileSync(fakeClaude, '@echo off\r\nset "CLI=%USERPROFILE%\\.clawgod\\cli.cjs"\r\necho invoked > "%TEST_CALLED%"\r\n');
+  const env = createWindowsInstallEnv(tmp, { ZH_CN_REAL_CLAUDE: fakeClaude, TEST_CALLED: called });
+  const result = runWindowsPowerShell(locateWindowsPowerShell(),
+    ["-File", path.join(repoRoot, "install.ps1"), "-SkipBanner"], { env });
+  const output = result.stdout + result.stderr;
+  assert.equal(result.status, 0, output);
+  assert.match(output, /ClawGod/);
+  assert.match(output, /Get-Command claude -All/);
+  assert.equal(fs.existsSync(called), false);
+  assert.equal(fs.existsSync(path.join(env.ZH_CN_LAUNCHER_BIN_DIR, "claude.cmd")), false);
+  assert.equal(fs.existsSync(path.join(env.CLAUDE_PLUGIN_ROOT, ".patched-version")), false);
+  assert.deepEqual(fs.readFileSync(cliFile), original);
+});
 
 test(
   "install.ps1 skips Windows native exe instead of pretending CLI Patch succeeded",

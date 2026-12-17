@@ -41,6 +41,28 @@ function entry(text, wide = false) {
   return Buffer.concat([header, Buffer.from(text, wide ? "utf16le" : "latin1")]);
 }
 
+test("only a constrained slot may use a short translation, without crossing its boundary", () => {
+  const item = { en: "Add dir", zh: "添加工作目录", shortZh: "加目录" };
+  for (const wide of [true, false]) {
+    const expected = wide ? item.zh : item.shortZh;
+    const original = entry(item.en, wide);
+    const next = entry("Following");
+    const pool = Buffer.concat([original, next]);
+    assert.equal(patchStringPool(pool, [item], { mainTableOnly: true }).patched, 1);
+    assert.equal(pool.readUInt32LE(0), expected.length);
+    assert.equal(pool.toString("utf16le", 8, 8 + 2 * expected.length), expected);
+    assert.ok(pool.subarray(8 + 2 * expected.length, original.length).every(byte => byte === 0));
+    assert.deepEqual(pool.subarray(original.length), next);
+  }
+  for (const override of [{ shortZh: "添加目录" }, { skipPatch: true }]) {
+    const narrow = entry(item.en);
+    const result = patchStringPool(narrow, [{ ...item, ...override }], { mainTableOnly: true });
+    assert.equal(result.patched, 0);
+    assert.equal(result.tooLong, override.skipPatch ? 0 : 1);
+    assert.deepEqual(narrow, entry(item.en));
+  }
+});
+
 test("identity translations preserve narrow entries without false capacity failures", () => {
   const pool = entry("Enter");
   const original = Buffer.from(pool);

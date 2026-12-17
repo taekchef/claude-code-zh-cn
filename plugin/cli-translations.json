@@ -21,7 +21,8 @@
   },
   {
     "en": " (ctrl+o to expand)",
-    "zh": " (ctrl+o 展开)"
+    "zh": " (ctrl+o 展开)",
+    "shortZh": " Ctrl+O展开"
   },
   {
     "en": " (installed)",
@@ -29,7 +30,8 @@
   },
   {
     "en": " (mine + shared)",
-    "zh": "（我的 + 共享）"
+    "zh": "（我的 + 共享）",
+    "shortZh": "（含共享）"
   },
   {
     "en": " (p to expand)",
@@ -53,7 +55,8 @@
   },
   {
     "en": " Accept  ",
-    "zh": " 接受  "
+    "zh": " 接受  ",
+    "shortZh": "接受 "
   },
   {
     "en": " Cancel",
@@ -77,7 +80,8 @@
   },
   {
     "en": " Reopen URL  ",
-    "zh": " 重新打开 URL "
+    "zh": " 重新打开 URL ",
+    "shortZh": "重开网址 "
   },
   {
     "en": " Rules ",
@@ -105,7 +109,8 @@
   },
   {
     "en": " back",
-    "zh": " 返回"
+    "zh": " 返回",
+    "shortZh": "返回"
   },
   {
     "en": " done, ",
@@ -262,7 +267,8 @@
   },
   {
     "en": " · Run /reload-plugins to apply",
-    "zh": " · 运行 /reload-plugins 以生效"
+    "zh": " · 运行 /reload-plugins 以生效",
+    "shortZh": "·重载插件生效"
   },
   {
     "en": " · done ",
@@ -442,7 +448,8 @@
   },
   {
     "en": "/keybindings to customize",
-    "zh": "/keybindings 进行自定义"
+    "zh": "/keybindings 进行自定义",
+    "shortZh": "自定义键位"
   },
   {
     "en": "/plan to preview",
@@ -454,7 +461,8 @@
   },
   {
     "en": "/rename to add a name",
-    "zh": "/rename 添加名称"
+    "zh": "/rename 添加名称",
+    "shortZh": "/rename命名"
   },
   {
     "en": "/usage is only available for subscription plans.",
@@ -502,11 +510,13 @@
   },
   {
     "en": "API Usage Billing",
-    "zh": "API 用量与计费"
+    "zh": "API 用量与计费",
+    "shortZh": "API 计费"
   },
   {
     "en": "API key",
-    "zh": "API 密钥"
+    "zh": "API 密钥",
+    "shortZh": "密钥"
   },
   {
     "en": "API usage billing",
@@ -566,7 +576,8 @@
   },
   {
     "en": "Add Claude Code GitHub Workflow",
-    "zh": "添加 Claude Code GitHub 工作流"
+    "zh": "添加 Claude Code GitHub 工作流",
+    "shortZh": "添加 GitHub 工作流"
   },
   {
     "en": "Add Marketplace",
@@ -638,7 +649,8 @@
   },
   {
     "en": "Afternoon (12-18)",
-    "zh": "下午（12-18）"
+    "zh": "下午（12-18）",
+    "shortZh": "下午"
   },
   {
     "en": "Agent MCP",
@@ -646,7 +658,8 @@
   },
   {
     "en": "Agent MCPs",
-    "zh": "Agent MCP"
+    "zh": "Agent MCP",
+    "shortZh": "代理MCP"
   },
   {
     "en": "Agent Parse Errors",
@@ -666,7 +679,8 @@
   },
   {
     "en": "Agents view",
-    "zh": "Agent 视图"
+    "zh": "Agent 视图",
+    "shortZh": "代理视图"
   },
   {
     "en": "Agents: ",
@@ -694,7 +708,8 @@
   },
   {
     "en": "Allow external CLAUDE.md file imports?",
-    "zh": "允许外部 CLAUDE.md 文件导入？"
+    "zh": "允许外部 CLAUDE.md 文件导入？",
+    "shortZh": "允许导入外部 Markdown"
   },
   {
     "en": "Allow possible downgrade to stable version",
@@ -734,7 +749,8 @@
   },
   {
     "en": "Also try: ",
-    "zh": "还可以试试："
+    "zh": "还可以试试：",
+    "shortZh": "试试："
   },
   {
     "en": "Always copy full response",
@@ -742,7 +758,8 @@
   },
   {
     "en": "Amazon Bedrock (Mantle) base URL",
-    "zh": "Amazon Bedrock (Mantle) 基础 URL"
+    "zh": "Amazon Bedrock (Mantle) 基础 URL",
+    "shortZh": "Bedrock地址"
   },
   {
     "en": "Amazon Bedrock, Microsoft Foundry, or Vertex AI",
@@ -762,7 +779,8 @@
   },
   {
     "en": "Another Claude session sent a message",
-    "zh": "另一个 Claude 会话发来了一条消息"
+    "zh": "另一个 Claude 会话发来了一条消息",
+    "shortZh": "另一会话来消息"
   },
   {
     "en": "Another Claude session sent a message while you were working:",
@@ -782,7 +800,8 @@
   },
   {
     "en": "Anthropic base URL",
-    "zh": "Anthropic 基础 URL"
+    "zh": "Anthropic 基础 URL",
+    "shortZh": "API地址"
   },
   {
     "en": "Anthropic's agentic coding tool",
@@ -790,7 +809,8 @@
   },
   {
     "en": "Any Bash command",
-    "zh": "任意 Bash 命令"
+    "zh": "任意 Bash 命令",
+    "shortZh": "任意命令"
   },
   {
     "en": "Any key closes this panel.",
@@ -838,7 +858,8 @@
   },
   {
     "en": "Auth token",
-    "zh": "认证令牌（Auth token）"
+    "zh": "认证令牌（Auth token）",
+    "shortZh": "令牌"
   },
   {
     "en": "Auth: ",
@@ -850,7 +871,8 @@
   },
   {
     "en": "Authenticate with an MCP server (HTTP, SSE, or claude.ai connector)",
-    "zh": "向 MCP 服务器进行身份验证（HTTP、SSE 或 claude.ai connector）"
+    "zh": "向 MCP 服务器进行身份验证（HTTP、SSE 或 claude.ai connector）",
+    "shortZh": "向 MCP 服务器认证（HTTP、SSE 或 connector）"
   },
   {
     "en": "Authenticating with",
@@ -894,7 +916,8 @@
   },
   {
     "en": "Auto-compact",
-    "zh": "自动压缩（Auto-compact）"
+    "zh": "自动压缩（Auto-compact）",
+    "shortZh": "自动压缩"
   },
   {
     "en": "Auto-compact is currently disabled (see /config)",
@@ -926,7 +949,8 @@
   },
   {
     "en": "Auto-registered claude-cli:// deep link protocol handler",
-    "zh": "已自动注册 claude-cli:// 深度链接协议处理程序"
+    "zh": "已自动注册 claude-cli:// 深度链接协议处理程序",
+    "shortZh": "已注册 claude-cli:// 处理器"
   },
   {
     "en": "Auto-update channel",
@@ -958,7 +982,8 @@
   },
   {
     "en": "Autofix PR",
-    "zh": "自动修复 PR"
+    "zh": "自动修复 PR",
+    "shortZh": "修复 PR"
   },
   {
     "en": "Automates your Chrome browser to interact with web pages - clicking elements, filling forms, capturing screenshots, reading console logs, and navigating sites. Opens pages in new tabs within your existing Chrome session. Requires site-level permissions before executing (configured in the extension).",
@@ -1034,7 +1059,8 @@
   },
   {
     "en": "Bedrock API key (bearer token)",
-    "zh": "Bedrock API 密钥（Bearer 令牌）"
+    "zh": "Bedrock API 密钥（Bearer 令牌）",
+    "shortZh": "Bedrock API 密钥"
   },
   {
     "en": "Bedrock base URL",
@@ -1050,7 +1076,8 @@
   },
   {
     "en": "Beta headers to include in API requests (API key users only)",
-    "zh": "要包含在 API 请求中的 Beta header（仅 API 密钥用户）"
+    "zh": "要包含在 API 请求中的 Beta header（仅 API 密钥用户）",
+    "shortZh": "API 请求 Beta header（仅密钥用户）"
   },
   {
     "en": "Binary file",
@@ -1058,11 +1085,13 @@
   },
   {
     "en": "Binary file - cannot display diff",
-    "zh": "二进制文件 - 无法显示 diff"
+    "zh": "二进制文件 - 无法显示 diff",
+    "shortZh": "二进制无diff"
   },
   {
     "en": "Blocked by hook",
-    "zh": "被 Hook 拦截"
+    "zh": "被 Hook 拦截",
+    "shortZh": "Hook拦截"
   },
   {
     "en": "Brewed for ",
@@ -1366,7 +1395,8 @@
   },
   {
     "en": "Claude Code Browser Extension Native Host",
-    "zh": "Claude Code 浏览器扩展本地宿主"
+    "zh": "Claude Code 浏览器扩展本地宿主",
+    "shortZh": "浏览器扩展宿主"
   },
   {
     "en": "Claude Code Review - Automated code review on new PRs",
@@ -1378,7 +1408,8 @@
   },
   {
     "en": "Claude Code installation failed",
-    "zh": "Claude Code 安装失败"
+    "zh": "Claude Code 安装失败",
+    "shortZh": "安装失败"
   },
   {
     "en": "Claude Code is an agentic coding CLI based on the Anthropic API.",
@@ -1390,7 +1421,8 @@
   },
   {
     "en": "Claude Code needs your input",
-    "zh": "Claude Code 需要您的输入"
+    "zh": "Claude Code 需要您的输入",
+    "shortZh": "Claude 等待输入"
   },
   {
     "en": "Claude Code on the web drafts a plan you can edit and approve",
@@ -1422,7 +1454,8 @@
   },
   {
     "en": "Claude Code will restart to apply.",
-    "zh": "Claude Code 将重启以生效。"
+    "zh": "Claude Code 将重启以生效。",
+    "shortZh": "重启后生效。"
   },
   {
     "en": "Claude account with subscription ·",
@@ -1446,7 +1479,8 @@
   },
   {
     "en": "Claude has context of ",
-    "zh": "Claude 的上下文包含 "
+    "zh": "Claude 的上下文包含 ",
+    "shortZh": "上下文有 "
   },
   {
     "en": "Claude in Chrome (Beta) settings",
@@ -1458,7 +1492,8 @@
   },
   {
     "en": "Claude in Chrome enabled by default",
-    "zh": "默认启用 Chrome 中的 Claude"
+    "zh": "默认启用 Chrome 中的 Claude",
+    "shortZh": "默认启用 Claude 浏览器扩展"
   },
   {
     "en": "Claude in Chrome is not supported in WSL at this time.",
@@ -1466,7 +1501,8 @@
   },
   {
     "en": "Claude in Chrome requires a claude.ai subscription",
-    "zh": "Claude in Chrome 需要 claude.ai 订阅"
+    "zh": "Claude in Chrome 需要 claude.ai 订阅",
+    "shortZh": "Chrome 版 Claude"
   },
   {
     "en": "Claude in Chrome requires a claude.ai subscription.",
@@ -1638,7 +1674,8 @@
   },
   {
     "en": "Commit, push, and open a PR",
-    "zh": "提交 commit、推送分支并打开 PR"
+    "zh": "提交 commit、推送分支并打开 PR",
+    "shortZh": "提交推送开PR"
   },
   {
     "en": "Compact buffer",
@@ -1906,7 +1943,8 @@
   },
   {
     "en": "Cost of the Claude Code session",
-    "zh": "Claude Code 会话费用"
+    "zh": "Claude Code 会话费用",
+    "shortZh": "会话费用"
   },
   {
     "en": "Couldn't share the transcript.",
@@ -1934,7 +1972,8 @@
   },
   {
     "en": "Create a git commit",
-    "zh": "创建 git commit"
+    "zh": "创建 git commit",
+    "shortZh": "创建 commit"
   },
   {
     "en": "Create a long-lived token with your Claude subscription",
@@ -1994,7 +2033,8 @@
   },
   {
     "en": "Create skills in .claude/skills/ or ~/.claude/skills/",
-    "zh": "在 .claude/skills/ 或 ~/.claude/skills/ 中创建技能"
+    "zh": "在 .claude/skills/ 或 ~/.claude/skills/ 中创建技能",
+    "shortZh": "技能放 .claude/skills/ 下"
   },
   {
     "en": "Create type stub file(s) for import",
@@ -2014,7 +2054,8 @@
   },
   {
     "en": "Creating a long-lived token for GitHub Actions",
-    "zh": "正在为 GitHub Actions 创建长期令牌"
+    "zh": "正在为 GitHub Actions 创建长期令牌",
+    "shortZh": "创建 GitHub 工作流"
   },
   {
     "en": "Creating workflow file",
@@ -2082,7 +2123,8 @@
   },
   {
     "en": "Custom agents",
-    "zh": "自定义 Agent"
+    "zh": "自定义 Agent",
+    "shortZh": "自定代理"
   },
   {
     "en": "Custom model",
@@ -2098,7 +2140,8 @@
   },
   {
     "en": "Dark mode (ANSI colors only)",
-    "zh": "深色模式（仅 ANSI 颜色）"
+    "zh": "深色模式（仅 ANSI 颜色）",
+    "shortZh": "深色（ANSI）"
   },
   {
     "en": "Dark mode (colorblind-friendly)",
@@ -2218,7 +2261,8 @@
   },
   {
     "en": "Diff tool",
-    "zh": "Diff 工具"
+    "zh": "Diff 工具",
+    "shortZh": "差异工具"
   },
   {
     "en": "Directory that contains virtual environments",
@@ -2450,7 +2494,8 @@
   },
   {
     "en": "Effort",
-    "zh": "思考强度"
+    "zh": "思考强度",
+    "shortZh": "强度"
   },
   {
     "en": "Effort level for the current session (",
@@ -2586,11 +2631,13 @@
   },
   {
     "en": "Enable with latest channel",
-    "zh": "使用 latest 频道启用"
+    "zh": "使用 latest 频道启用",
+    "shortZh": "启用 latest 渠道"
   },
   {
     "en": "Enable with stable channel",
-    "zh": "使用 stable 频道启用"
+    "zh": "使用 stable 频道启用",
+    "shortZh": "启用 stable 渠道"
   },
   {
     "en": "Enabled plan mode",
@@ -2754,7 +2801,8 @@
   },
   {
     "en": "Esc again to clear",
-    "zh": "再次按 Esc 清除"
+    "zh": "再次按 Esc 清除",
+    "shortZh": "再按Esc清空"
   },
   {
     "en": "Esc to cancel",
@@ -2782,7 +2830,8 @@
   },
   {
     "en": "Evening (18-24)",
-    "zh": "晚上（18-24）"
+    "zh": "晚上（18-24）",
+    "shortZh": "晚间"
   },
   {
     "en": "Evidence of sandbox-caused failures includes:",
@@ -3091,7 +3140,8 @@
   },
   {
     "en": "GCP project",
-    "zh": "GCP 项目"
+    "zh": "GCP 项目",
+    "shortZh": "GCP项目"
   },
   {
     "en": "Generate a one-line session recap now",
@@ -3119,7 +3169,8 @@
   },
   {
     "en": "Get AI feedback on your custom auto mode rules",
-    "zh": "获取 AI 对你自定义 auto mode 规则的反馈"
+    "zh": "获取 AI 对你自定义 auto mode 规则的反馈",
+    "shortZh": "AI 评估你的 auto mode 规则"
   },
   {
     "en": "Get details about an MCP server. Note: The workspace trust dialog is skipped and stdio servers from .mcp.json are spawned for health checks. Only use this command in directories you trust.",
@@ -3191,7 +3242,8 @@
   },
   {
     "en": "Here is Claude's plan:",
-    "zh": "以下是 Claude 的计划："
+    "zh": "以下是 Claude 的计划：",
+    "shortZh": "Claude计划："
   },
   {
     "en": "Hide stdout from transcript",
@@ -3316,7 +3368,8 @@
   },
   {
     "en": "Import MCP servers from Claude Desktop (Mac and WSL only)",
-    "zh": "从 Claude Desktop 导入 MCP 服务器（仅 Mac 和 WSL）"
+    "zh": "从 Claude Desktop 导入 MCP 服务器（仅 Mac 和 WSL）",
+    "shortZh": "从 Desktop 导入 MCP（仅 Mac/WSL）"
   },
   {
     "en": "Import config from another AI coding agent",
@@ -3452,7 +3505,8 @@
   },
   {
     "en": "Install it2 now",
-    "zh": "立即安装 it2"
+    "zh": "立即安装 it2",
+    "shortZh": "安装 it2"
   },
   {
     "en": "Install plugins",
@@ -3512,7 +3566,8 @@
   },
   {
     "en": "Invalid response body, expected a web ReadableStream",
-    "zh": "无效的响应体，期望 Web ReadableStream"
+    "zh": "无效的响应体，期望 Web ReadableStream",
+    "shortZh": "响应体无效：需 ReadableStream"
   },
   {
     "en": "JSON Schema for structured output validation. Example: {\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"}},\"required\":[\"name\"]}",
@@ -3536,11 +3591,13 @@
   },
   {
     "en": "Keep worktree",
-    "zh": "保留 worktree"
+    "zh": "保留 worktree",
+    "shortZh": "保留工作树"
   },
   {
     "en": "Keep worktree and tmux session",
-    "zh": "保留 worktree 和 tmux 会话"
+    "zh": "保留 worktree 和 tmux 会话",
+    "shortZh": "保留工作树和 tmux 会话"
   },
   {
     "en": "Keep worktree, kill tmux session",
@@ -3584,7 +3641,8 @@
   },
   {
     "en": "Large file - diff exceeds 1 MB limit",
-    "zh": "大文件 - diff 超过 1 MB 限制"
+    "zh": "大文件 - diff 超过 1 MB 限制",
+    "shortZh": "diff超1MB"
   },
   {
     "en": "Large file modified",
@@ -3648,7 +3706,8 @@
   },
   {
     "en": "Light mode (ANSI colors only)",
-    "zh": "浅色模式（仅 ANSI 颜色）"
+    "zh": "浅色模式（仅 ANSI 颜色）",
+    "shortZh": "浅色（ANSI）"
   },
   {
     "en": "Light mode (colorblind-friendly)",
@@ -3804,7 +3863,8 @@
   },
   {
     "en": "Local MCPs",
-    "zh": "本地 MCP"
+    "zh": "本地 MCP",
+    "shortZh": "本地MCP"
   },
   {
     "en": "Local agents",
@@ -3896,7 +3956,8 @@
   },
   {
     "en": "MCP servers",
-    "zh": "MCP 服务器"
+    "zh": "MCP 服务器",
+    "shortZh": "MCP服务"
   },
   {
     "en": "MCP tool returned an error",
@@ -3912,7 +3973,8 @@
   },
   {
     "en": "Make auto mode your default permission mode?",
-    "zh": "要将 auto mode 设为默认权限模式吗？"
+    "zh": "要将 auto mode 设为默认权限模式吗？",
+    "shortZh": "auto mode 设为默认权限？"
   },
   {
     "en": "Make bypass-permissions mode available to dispatched sessions without defaulting to it",
@@ -3920,11 +3982,13 @@
   },
   {
     "en": "Manage Claude Code marketplaces",
-    "zh": "管理 Claude Code 插件市场"
+    "zh": "管理 Claude Code 插件市场",
+    "shortZh": "管理 Claude 插件市场"
   },
   {
     "en": "Manage Claude Code plugins",
-    "zh": "管理 Claude Code 插件"
+    "zh": "管理 Claude Code 插件",
+    "shortZh": "管理插件"
   },
   {
     "en": "Manage Claude Code project state",
@@ -3936,7 +4000,8 @@
   },
   {
     "en": "Manage MCP servers",
-    "zh": "管理 MCP 服务器"
+    "zh": "管理 MCP 服务器",
+    "shortZh": "管理MCP服务"
   },
   {
     "en": "Manage agent configurations",
@@ -3948,7 +4013,8 @@
   },
   {
     "en": "Manage allow and deny tool permission rules",
-    "zh": "管理工具权限的 allow / deny 规则"
+    "zh": "管理工具权限的 allow / deny 规则",
+    "shortZh": "管理允许和拒绝工具权限规则"
   },
   {
     "en": "Manage authentication",
@@ -4052,11 +4118,13 @@
   },
   {
     "en": "Microsoft Foundry base URL",
-    "zh": "Microsoft Foundry 基础 URL"
+    "zh": "Microsoft Foundry 基础 URL",
+    "shortZh": "Foundry 地址"
   },
   {
     "en": "Microsoft Foundry resource",
-    "zh": "Microsoft Foundry 资源"
+    "zh": "Microsoft Foundry 资源",
+    "shortZh": "Foundry 资源"
   },
   {
     "en": "Minimal mode: skip hooks (those defined in settings and by installed plugins; features built into Claude Code are unaffected), LSP, plugin sync, attribution, auto-memory, background prefetches, keychain reads, and CLAUDE.md auto-discovery. Sets CLAUDE_CODE_SIMPLE=1. Anthropic auth is strictly ANTHROPIC_API_KEY or apiKeyHelper via --settings (OAuth and keychain are never read). 3P providers (Bedrock/Vertex/Foundry) use their own credentials. Skills still resolve via /skill-name. Explicitly provide context via: --system-prompt[-file], --append-system-prompt[-file], --add-dir (CLAUDE.md dirs), --mcp-config, --settings, --agents, --plugin-dir.",
@@ -4108,7 +4176,8 @@
   },
   {
     "en": "Morning (6-12)",
-    "zh": "上午（6-12）"
+    "zh": "上午（6-12）",
+    "shortZh": "上午"
   },
   {
     "en": "Most active day:",
@@ -4120,7 +4189,8 @@
   },
   {
     "en": "Move per-machine sections (cwd, env info, memory paths, git status) from the system prompt into the first user message. Improves cross-user prompt-cache reuse. Only applies with the default system prompt (ignored with --system-prompt).",
-    "zh": "将每台机器不同的信息段（cwd、env 信息、memory 路径、git 状态）从系统提示词移到第一条用户消息中。这样可提高跨用户 prompt cache 复用。仅适用于默认系统提示词（使用 --system-prompt 时忽略）。"
+    "zh": "将每台机器不同的信息段（cwd、env 信息、memory 路径、git 状态）从系统提示词移到第一条用户消息中。这样可提高跨用户 prompt cache 复用。仅适用于默认系统提示词（使用 --system-prompt 时忽略）。",
+    "shortZh": "把每机信息段（cwd、env、memory 路径、git 状态）从系统提示移到首条用户消息，提高跨用户缓存复用。仅默认系统提示有效（用 --system-prompt 等时无效）"
   },
   {
     "en": "Move per-machine sections (cwd, env info, memory paths, git status) from the system prompt into the first user message. Improves cross-user prompt-cache reuse. Only applies with the default system prompt (ignored with --system-prompt). (default: false)",
@@ -4188,11 +4258,13 @@
   },
   {
     "en": "Next: Run ",
-    "zh": "下一步：运行 "
+    "zh": "下一步：运行 ",
+    "shortZh": "下一步："
   },
   {
     "en": "Night (0-6)",
-    "zh": "深夜（0-6）"
+    "zh": "深夜（0-6）",
+    "shortZh": "深夜"
   },
   {
     "en": "No Claude Code sessions found",
@@ -4224,7 +4296,8 @@
   },
   {
     "en": "No cells found in notebook",
-    "zh": "Notebook 中未找到单元格"
+    "zh": "Notebook 中未找到单元格",
+    "shortZh": "无单元格"
   },
   {
     "en": "No changed files",
@@ -4380,7 +4453,8 @@
   },
   {
     "en": "No, maybe later with /terminal-setup",
-    "zh": "不了，以后用 /terminal-setup"
+    "zh": "不了，以后用 /terminal-setup",
+    "shortZh": "以后再说"
   },
   {
     "en": "No, not now",
@@ -4416,7 +4490,8 @@
   },
   {
     "en": "Not now",
-    "zh": "以后再说"
+    "zh": "以后再说",
+    "shortZh": "稍后"
   },
   {
     "en": "Not working",
@@ -4492,23 +4567,28 @@
   },
   {
     "en": "Number of git commits created",
-    "zh": "创建的 git commit 数"
+    "zh": "创建的 git commit 数",
+    "shortZh": "提交次数"
   },
   {
     "en": "Number of pull requests created",
-    "zh": "创建的 Pull Request 数"
+    "zh": "创建的 Pull Request 数",
+    "shortZh": "PR 数量"
   },
   {
     "en": "Number of tokens used",
-    "zh": "使用的 token 数"
+    "zh": "使用的 token 数",
+    "shortZh": "Token 用量"
   },
   {
     "en": "OAuth error:",
-    "zh": "OAuth 错误："
+    "zh": "OAuth 错误：",
+    "shortZh": "授权失败："
   },
   {
     "en": "OAuth token",
-    "zh": "OAuth 令牌"
+    "zh": "OAuth 令牌",
+    "shortZh": "授权令牌"
   },
   {
     "en": "October 8, 2025",
@@ -4532,11 +4612,13 @@
   },
   {
     "en": "Only use MCP servers from --mcp-config, ignoring all other MCP configurations",
-    "zh": "仅使用 --mcp-config 中的 MCP 服务器，忽略其他所有 MCP 配置"
+    "zh": "仅使用 --mcp-config 中的 MCP 服务器，忽略其他所有 MCP 配置",
+    "shortZh": "仅使用 --mcp-config 指定的 MCP 服务，忽略其他配置"
   },
   {
     "en": "Open Claude in Chrome settings",
-    "zh": "打开 Claude 的 Chrome 设置"
+    "zh": "打开 Claude 的 Chrome 设置",
+    "shortZh": "打开 Claude 扩展设置"
   },
   {
     "en": "Open System Settings → Accessibility",
@@ -4640,7 +4722,8 @@
   },
   {
     "en": "Opens a secure connection to claude.ai.",
-    "zh": "建立到 claude.ai 的安全连接。"
+    "zh": "建立到 claude.ai 的安全连接。",
+    "shortZh": "安全连接到 claude.ai。"
   },
   {
     "en": "Opens teammates in a separate tmux session",
@@ -4664,11 +4747,13 @@
   },
   {
     "en": "Opus (1M context)",
-    "zh": "Opus（1M 上下文）"
+    "zh": "Opus（1M 上下文）",
+    "shortZh": "Opus（1M）"
   },
   {
     "en": "Opus Plan Mode",
-    "zh": "Opus 计划模式"
+    "zh": "Opus 计划模式",
+    "shortZh": "Opus 计划"
   },
   {
     "en": "Order Claude Code stickers",
@@ -4942,7 +5027,8 @@
   },
   {
     "en": "Plugin skill",
-    "zh": "插件 Skill"
+    "zh": "插件 Skill",
+    "shortZh": "插件技能"
   },
   {
     "en": "Pre-approve safe read-only commands based on your usage",
@@ -5066,7 +5152,8 @@
   },
   {
     "en": "Print the default auto mode environment, allow, soft_deny, and hard_deny rules as JSON",
-    "zh": "以 JSON 打印默认 auto mode 环境、allow、soft_deny 和 hard_deny 规则"
+    "zh": "以 JSON 打印默认 auto mode 环境、allow、soft_deny 和 hard_deny 规则",
+    "shortZh": "以 JSON 打印默认 auto mode 环境、允许规则和拒绝规则"
   },
   {
     "en": "Print the effective auto mode config as JSON: your settings where set, defaults otherwise",
@@ -5074,7 +5161,8 @@
   },
   {
     "en": "Print the raw bugs.json payload instead of formatted findings",
-    "zh": "打印原始 bugs.json payload，而不是格式化后的 findings"
+    "zh": "打印原始 bugs.json payload，而不是格式化后的 findings",
+    "shortZh": "打印原始 bugs.json，非格式化结果"
   },
   {
     "en": "Print the version this session is running (not what autoupdate downloaded)",
@@ -5170,7 +5258,8 @@
   },
   {
     "en": "Ready to code?",
-    "zh": "准备好写代码了吗？"
+    "zh": "准备好写代码了吗？",
+    "shortZh": "开始编程？"
   },
   {
     "en": "Ready to submit your answers?",
@@ -5234,7 +5323,8 @@
   },
   {
     "en": "Reduce motion",
-    "zh": "减少动画（Reduce motion）"
+    "zh": "减少动画（Reduce motion）",
+    "shortZh": "减少动效"
   },
   {
     "en": "Reference for the Claude API / Anthropic SDK \\u2014 model ids, pricing, params, streaming, tool use, MCP, agents, caching, token counting, model migration.",
@@ -5318,11 +5408,13 @@
   },
   {
     "en": "Remove worktree",
-    "zh": "移除 worktree"
+    "zh": "移除 worktree",
+    "shortZh": "删除工作树"
   },
   {
     "en": "Remove worktree and tmux session",
-    "zh": "移除 worktree 和 tmux 会话"
+    "zh": "移除 worktree 和 tmux 会话",
+    "shortZh": "删除工作树和 tmux 会话"
   },
   {
     "en": "Removed empty socket directory",
@@ -5338,7 +5430,8 @@
   },
   {
     "en": "Removed worktree",
-    "zh": "已移除 worktree"
+    "zh": "已移除 worktree",
+    "shortZh": "工作树已移除"
   },
   {
     "en": "Removing worktree…",
@@ -5354,7 +5447,8 @@
   },
   {
     "en": "Renamed to /usage-credits",
-    "zh": "已重命名为 /usage-credits"
+    "zh": "已重命名为 /usage-credits",
+    "shortZh": "已重命名"
   },
   {
     "en": "Render screen-reader friendly output",
@@ -5422,7 +5516,8 @@
   },
   {
     "en": "Respect .gitignore in file picker",
-    "zh": "文件选择器遵循 .gitignore"
+    "zh": "文件选择器遵循 .gitignore",
+    "shortZh": "遵循gitignore"
   },
   {
     "en": "Restarting Claude Code to apply the new model…",
@@ -5598,7 +5693,8 @@
   },
   {
     "en": "Run Setup and SessionStart:startup hooks, then exit",
-    "zh": "运行 Setup 和 SessionStart:startup Hook，然后退出"
+    "zh": "运行 Setup 和 SessionStart:startup Hook，然后退出",
+    "shortZh": "跑 Setup+SessionStart 后退出"
   },
   {
     "en": "Run Setup hooks with init trigger, then continue",
@@ -5634,7 +5730,8 @@
   },
   {
     "en": "Run claude --teleport from a checkout of ",
-    "zh": "从检出目录运行 claude --teleport "
+    "zh": "从检出目录运行 claude --teleport ",
+    "shortZh": "从检出目录跑 --teleport "
   },
   {
     "en": "Run eval cases (evals/**/case.yaml or evals/**/prompt.md + graders/*.md) against a plugin and report scored results.",
@@ -5739,11 +5836,13 @@
   },
   {
     "en": "Scaffold a new plugin at ~/.claude/skills/<name>/ (auto-loads next session as <name>@skills-dir)",
-    "zh": "在 ~/.claude/skills/<name>/ 初始化新插件（下次会话自动按 <name>@skills-dir 加载）"
+    "zh": "在 ~/.claude/skills/<name>/ 初始化新插件（下次会话自动按 <name>@skills-dir 加载）",
+    "shortZh": "在 ~/.claude/skills/<name>/ 建新插件"
   },
   {
     "en": "Scan your transcripts for common read-only Bash and MCP tool calls, then add a prioritized allowlist to project .claude/settings.json to reduce permission prompts.",
-    "zh": "扫描你的 transcripts 中常见的只读 Bash 和 MCP 工具调用，然后把优先 allowlist 写入项目 .claude/settings.json，减少权限确认。"
+    "zh": "扫描你的 transcripts 中常见的只读 Bash 和 MCP 工具调用，然后把优先 allowlist 写入项目 .claude/settings.json，减少权限确认。",
+    "shortZh": "扫描常用只读调用，写入项目允许列表，减少确认。"
   },
   {
     "en": "Scanning local sessions…",
@@ -5799,11 +5898,13 @@
   },
   {
     "en": "See https://code.claude.com/docs/en/network-config",
-    "zh": "参见 https://code.claude.com/docs/en/network-config"
+    "zh": "参见 https://code.claude.com/docs/en/network-config",
+    "shortZh": "网络配置见官方文档"
   },
   {
     "en": "See ya!",
-    "zh": "回头见！"
+    "zh": "回头见！",
+    "shortZh": "再见！"
   },
   {
     "en": "Select GitHub repository",
@@ -5931,11 +6032,13 @@
   },
   {
     "en": "Session ID",
-    "zh": "会话 ID（Session ID）"
+    "zh": "会话 ID（Session ID）",
+    "shortZh": "会话 ID"
   },
   {
     "en": "Session URL",
-    "zh": "会话 URL"
+    "zh": "会话 URL",
+    "shortZh": "会话网址"
   },
   {
     "en": "Session complete!",
@@ -5947,7 +6050,8 @@
   },
   {
     "en": "Session name",
-    "zh": "会话名称（Session name）"
+    "zh": "会话名称（Session name）",
+    "shortZh": "会话名称"
   },
   {
     "en": "Session paused",
@@ -6007,7 +6111,8 @@
   },
   {
     "en": "Set the AI model for Claude Code",
-    "zh": "设置 Claude Code 使用的 AI 模型"
+    "zh": "设置 Claude Code 使用的 AI 模型",
+    "shortZh": "设置模型"
   },
   {
     "en": "Set the AI model for Claude Code (currently ",
@@ -6051,7 +6156,8 @@
   },
   {
     "en": "Setting sources",
-    "zh": "设置来源（Setting sources）"
+    "zh": "设置来源（Setting sources）",
+    "shortZh": "设置来源"
   },
   {
     "en": "Setting up launcher and shell integration...",
@@ -6063,7 +6169,8 @@
   },
   {
     "en": "Settings file or JSON string to apply to the agent view and dispatched sessions",
-    "zh": "应用到 Agent 视图和分派会话的 settings 文件或 JSON 字符串"
+    "zh": "应用到 Agent 视图和分派会话的 settings 文件或 JSON 字符串",
+    "shortZh": "用于 Agent 视图和分派会话的 settings 或 JSON"
   },
   {
     "en": "Settings files that fail validation are silently ignored in this mode (no error dialog is shown).",
@@ -6115,7 +6222,8 @@
   },
   {
     "en": "Show Claude logo watermark (default: true)",
-    "zh": "显示 Claude 标志水印（默认：true）"
+    "zh": "显示 Claude 标志水印（默认：true）",
+    "shortZh": "显示水印（默认 true）"
   },
   {
     "en": "Show PR status footer",
@@ -6207,7 +6315,8 @@
   },
   {
     "en": "Show tips",
-    "zh": "显示提示（Show tips）"
+    "zh": "显示提示（Show tips）",
+    "shortZh": "显示提示"
   },
   {
     "en": "Show turn duration",
@@ -6235,11 +6344,13 @@
   },
   {
     "en": "Sign in to your Anthropic account",
-    "zh": "登录你的 Anthropic 账号"
+    "zh": "登录你的 Anthropic 账号",
+    "shortZh": "登录Anthropic"
   },
   {
     "en": "Sign in with your Anthropic account",
-    "zh": "使用你的 Anthropic 账号登录"
+    "zh": "使用你的 Anthropic 账号登录",
+    "shortZh": "用 Anthropic 账号登录"
   },
   {
     "en": "Sign out from your Anthropic account",
@@ -6343,7 +6454,8 @@
   },
   {
     "en": "Start the Claude Code MCP server",
-    "zh": "启动 Claude Code MCP 服务器"
+    "zh": "启动 Claude Code MCP 服务器",
+    "shortZh": "启动 MCP 服务"
   },
   {
     "en": "Start the session as a background agent and return immediately (manage with `claude agents`)",
@@ -6403,11 +6515,13 @@
   },
   {
     "en": "Stop hook feedback",
-    "zh": "Stop hook 反馈"
+    "zh": "Stop hook 反馈",
+    "shortZh": "Stop 反馈"
   },
   {
     "en": "Stop this background session; transcript and worktree are kept",
-    "zh": "停止这个后台会话；保留 transcript 和 worktree"
+    "zh": "停止这个后台会话；保留 transcript 和 worktree",
+    "shortZh": "停此后台会话；记录和目录保留"
   },
   {
     "en": "Stop ultraplan",
@@ -6495,7 +6609,8 @@
   },
   {
     "en": "Switch Anthropic accounts",
-    "zh": "切换 Anthropic 账号"
+    "zh": "切换 Anthropic 账号",
+    "shortZh": "切换账号"
   },
   {
     "en": "Switch models when a message is flagged",
@@ -6539,7 +6654,8 @@
   },
   {
     "en": "Tab created",
-    "zh": "标签页已创建"
+    "zh": "标签页已创建",
+    "shortZh": "标签已创建"
   },
   {
     "en": "Tab to switch focus",
@@ -6551,7 +6667,8 @@
   },
   {
     "en": "Tabs read",
-    "zh": "已读取标签页"
+    "zh": "已读取标签页",
+    "shortZh": "已读页签"
   },
   {
     "en": "Tap to answer",
@@ -6563,7 +6680,8 @@
   },
   {
     "en": "Task #",
-    "zh": "任务 #"
+    "zh": "任务 #",
+    "shortZh": "任务#"
   },
   {
     "en": "Task is still running…",
@@ -6859,7 +6977,8 @@
   },
   {
     "en": "Toggle brief-only mode",
-    "zh": "切换 brief-only 模式"
+    "zh": "切换 brief-only 模式",
+    "shortZh": "切简要模式"
   },
   {
     "en": "Toggle fast mode (${im} only)",
@@ -7151,7 +7270,8 @@
   },
   {
     "en": "Use Claude Code's terminal setup?",
-    "zh": "使用 Claude Code 的终端配置？"
+    "zh": "使用 Claude Code 的终端配置？",
+    "shortZh": "使用 Claude 终端配置？"
   },
   {
     "en": "Use Claude subscription (default)",
@@ -7179,7 +7299,8 @@
   },
   {
     "en": "Use this MCP server",
-    "zh": "使用此 MCP 服务器"
+    "zh": "使用此 MCP 服务器",
+    "shortZh": "用此MCP服务"
   },
   {
     "en": "Use this skill to configure the Claude Code harness via settings.json.",
@@ -7191,7 +7312,8 @@
   },
   {
     "en": "Use this token by setting: export CLAUDE_CODE_OAUTH_TOKEN=<token>",
-    "zh": "使用此令牌：export CLAUDE_CODE_OAUTH_TOKEN=<令牌>"
+    "zh": "使用此令牌：export CLAUDE_CODE_OAUTH_TOKEN=<令牌>",
+    "shortZh": "设置环境变量后使用"
   },
   {
     "en": "Use tmux instead",
@@ -7416,11 +7538,13 @@
   },
   {
     "en": "Viewing leader",
-    "zh": "正在查看 leader"
+    "zh": "正在查看 leader",
+    "shortZh": "查看组长"
   },
   {
     "en": "Viewing teammate",
-    "zh": "正在查看 teammate"
+    "zh": "正在查看 teammate",
+    "shortZh": "查看队友"
   },
   {
     "en": "Visualize current context usage as a colored grid",
@@ -7516,7 +7640,8 @@
   },
   {
     "en": "Welcome to Claude Code",
-    "zh": "欢迎使用 Claude Code"
+    "zh": "欢迎使用 Claude Code",
+    "shortZh": "欢迎使用"
   },
   {
     "en": "Welcome to Opus 4.7 xhigh!",
@@ -7564,7 +7689,8 @@
   },
   {
     "en": "When resuming, create a new session ID instead of reusing the original (use with --resume or --continue)",
-    "zh": "恢复会话时创建新的 session ID，而不是复用原 session ID（与 --resume 或 --continue 搭配使用）"
+    "zh": "恢复会话时创建新的 session ID，而不是复用原 session ID（与 --resume 或 --continue 搭配使用）",
+    "shortZh": "resume 时新建会话 ID（配 --resume/--continue）"
   },
   {
     "en": "When should Claude use this agent?",
@@ -7784,7 +7910,8 @@
   },
   {
     "en": "You can close this tab and return to Claude Code.",
-    "zh": "您可以关闭此标签页并返回 Claude Code。"
+    "zh": "您可以关闭此标签页并返回 Claude Code。",
+    "shortZh": "可关闭此页返回 CC。"
   },
   {
     "en": "You can continue to work while the plan is generated remotely.",
@@ -7804,7 +7931,8 @@
   },
   {
     "en": "You can share details with /feedback instead.",
-    "zh": "你可以改用 /feedback 分享详细信息。"
+    "zh": "你可以改用 /feedback 分享详细信息。",
+    "shortZh": "可改用 /feedback 分享。"
   },
   {
     "en": "You can try installing manually:",
@@ -7942,7 +8070,8 @@
   },
   {
     "en": "[Image]",
-    "zh": "[图片]"
+    "zh": "[图片]",
+    "shortZh": "[图]"
   },
   {
     "en": "[Thinking...]",
@@ -8024,7 +8153,8 @@
   },
   {
     "en": "and tell Claude what to do next",
-    "zh": "并告诉 Claude 接下来做什么"
+    "zh": "并告诉 Claude 接下来做什么",
+    "shortZh": "再告诉Claude做什么"
   },
   {
     "en": "apply changes",
@@ -8220,11 +8350,13 @@
   },
   {
     "en": "mTLS client cert",
-    "zh": "mTLS 客户端证书"
+    "zh": "mTLS 客户端证书",
+    "shortZh": "mTLS 证书"
   },
   {
     "en": "mTLS client key",
-    "zh": "mTLS 客户端密钥"
+    "zh": "mTLS 客户端密钥",
+    "shortZh": "mTLS 密钥"
   },
   {
     "en": "mark done",
@@ -8340,7 +8472,8 @@
   },
   {
     "en": "running workflow at any time with /workflows, or disable dynamic workflows in /config.",
-    "zh": "正在运行的工作流：用 /workflows；也可以在 /config 中禁用动态工作流。"
+    "zh": "正在运行的工作流：用 /workflows；也可以在 /config 中禁用动态工作流。",
+    "shortZh": "随时用 /workflows 管理工作流，或在 /config 禁用。"
   },
   {
     "en": "sandbox disabled",
@@ -8356,7 +8489,8 @@
   },
   {
     "en": "shell mode",
-    "zh": "shell 模式"
+    "zh": "shell 模式",
+    "shortZh": "命令行"
   },
   {
     "en": "shell still running",
@@ -8384,7 +8518,8 @@
   },
   {
     "en": "stop all agents",
-    "zh": "停止所有 Agent"
+    "zh": "停止所有 Agent",
+    "shortZh": "停止所有代理"
   },
   {
     "en": "subagents in parallel \\u2014 which counts against your usage limit. Stop a",
@@ -8528,7 +8663,8 @@
   },
   {
     "en": "· Run in another terminal: security unlock-keychain",
-    "zh": "· 在另一个终端运行：security unlock-keychain"
+    "zh": "· 在另一个终端运行：security unlock-keychain",
+    "shortZh": "· 另开终端：unlock-keychain"
   },
   {
     "en": "· StatusLine will not be displayed",
@@ -8816,7 +8952,8 @@
   },
   {
     "en": " /plugin stats - Show skill usage and context costs",
-    "zh": " /plugin stats - 查看技能用量和上下文开销"
+    "zh": " /plugin stats - 查看技能用量和上下文开销",
+    "shortZh": " /plugin stats - 技能用量开销"
   },
   {
     "en": " installed · restart to apply",
@@ -8852,7 +8989,8 @@
   },
   {
     "en": "Which agent to import from (codex, gemini, cursor)",
-    "zh": "要导入哪个工具的会话（codex、gemini、cursor）"
+    "zh": "要导入哪个工具的会话（codex、gemini、cursor）",
+    "shortZh": "导入自哪个工具"
   },
   {
     "en": "Show what would be imported without writing anything",
@@ -8908,7 +9046,8 @@
   },
   {
     "en": "1 teammate shut down",
-    "zh": "已停止 1 个协作 Agent"
+    "zh": "已停止 1 个协作 Agent",
+    "shortZh": "队友已停止"
   },
   {
     "en": "Stop ultrareview?",
@@ -8932,7 +9071,8 @@
   },
   {
     "en": "Add the marketplace of this name that claude.ai hosts for you, by its listed name or its local name (see: claude plugin marketplace list)",
-    "zh": "按列出的名称或本地名称，添加 claude.ai 为你托管的同名插件市场（见：claude plugin marketplace list）"
+    "zh": "按列出的名称或本地名称，添加 claude.ai 为你托管的同名插件市场（见：claude plugin marketplace list）",
+    "shortZh": "添加 claude.ai 托管的同名市场"
   },
   {
     "en": "Assert that you trust this plugin's code and eval suite, and skip the first-run trust prompt (for CI; like --dangerously-skip-permissions, only pass it for plugins you would run yourself). Does not imply --scaffold, --allow-tools or --mocks off",
@@ -8940,7 +9080,8 @@
   },
   {
     "en": "Configuration scope (local, user, or project)",
-    "zh": "配置范围（local、user 或 project）"
+    "zh": "配置范围（local、user 或 project）",
+    "shortZh": "配置范围"
   },
   {
     "en": "Configuration scope (local, user, or project) - if not specified, removes from whichever scope it exists in",
@@ -8952,7 +9093,8 @@
   },
   {
     "en": "Directory for aggregate-result.json (default: ./<eval dir>/results/<timestamp>/)",
-    "zh": "aggregate-result.json 所在目录（默认：./<eval dir>/results/<timestamp>/）"
+    "zh": "aggregate-result.json 所在目录（默认：./<eval dir>/results/<timestamp>/）",
+    "shortZh": "结果目录（默认 ./results/<timestamp>/）"
   },
   {
     "en": "Directory name (below the plugin) that holds the eval cases; results go to <plugin>/<dir>/results/ — for an installed-plugin target, ./<dir>/results/ with this flag, else ./evals/results/ (default dir: the manifest's experimental.evals value, else evals/)",
@@ -8968,7 +9110,8 @@
   },
   {
     "en": "Explicitly skip scaffold_script",
-    "zh": "跳过 scaffold_script"
+    "zh": "跳过 scaffold_script",
+    "shortZh": "跳过脚手架"
   },
   {
     "en": "Filter cases by name glob",
@@ -9036,7 +9179,8 @@
   },
   {
     "en": "Override LLM-grader model (default: haiku)",
-    "zh": "指定模型评分器使用的模型（默认 haiku）"
+    "zh": "指定模型评分器使用的模型（默认 haiku）",
+    "shortZh": "评分模型（默认 haiku）"
   },
   {
     "en": "Override model for all cases",
@@ -9044,7 +9188,8 @@
   },
   {
     "en": "Override per-case runs (default: case.runs ?? 3)",
-    "zh": "指定每个用例的运行次数（默认：case.runs ?? 3）"
+    "zh": "指定每个用例的运行次数（默认：case.runs ?? 3）",
+    "shortZh": "用例次数（默认 case.runs ?? 3）"
   },
   {
     "en": "Preserve scaffold dirs for debugging",
@@ -9076,7 +9221,8 @@
   },
   {
     "en": "Prompt for OAuth client secret (or set MCP_CLIENT_SECRET env var)",
-    "zh": "询问 OAuth 客户端密钥，或设置 MCP_CLIENT_SECRET 环境变量"
+    "zh": "询问 OAuth 客户端密钥，或设置 MCP_CLIENT_SECRET 环境变量",
+    "shortZh": "输入 OAuth 密钥或设 MCP_CLIENT_SECRET"
   },
   {
     "en": "Purge state for every project (mutually exclusive with [path])",
@@ -9092,7 +9238,8 @@
   },
   {
     "en": "Remote to push to with --push",
-    "zh": "配合 --push 使用的远端"
+    "zh": "配合 --push 使用的远端",
+    "shortZh": "--push 的目标远端"
   },
   {
     "en": "Run a no-plugin baseline arm and report the score delta (none | with-without; default: with-without whenever a plugin resolves — by name, or from the target path — and none when nothing does; under with-without, graders marked with-only, incl. `tool_used: Skill`, are a plugin-fired indicator rather than part of the score)",
@@ -9144,11 +9291,13 @@
   },
   {
     "en": "Use Anthropic Console (API usage billing) instead of Claude subscription",
-    "zh": "使用 Anthropic Console 的 API 用量计费，而非 Claude 订阅"
+    "zh": "使用 Anthropic Console 的 API 用量计费，而非 Claude 订阅",
+    "shortZh": "用 Console API 计费，不用订阅"
   },
   {
     "en": "Where to declare the marketplace: user (default), project, or local",
-    "zh": "声明插件市场的范围：user（默认）、project 或 local"
+    "zh": "声明插件市场的范围：user（默认）、project 或 local",
+    "shortZh": "市场范围：user（默认）/project/local"
   },
   {
     "en": "With --mocks record: also start the plugin's REAL MCP server processes for servers that have no mock (they run as you, outside the OS sandbox that confines shell tools; use only on plugins you trust)",
@@ -9168,7 +9317,8 @@
   },
   {
     "en": "/permissions to update rules",
-    "zh": "用 /permissions 更新规则"
+    "zh": "用 /permissions 更新规则",
+    "shortZh": "更新权限规则"
   },
   {
     "en": "Add a marketplace from a URL, path, or GitHub repo",
@@ -9196,7 +9346,8 @@
   },
   {
     "en": "tell Claude what to do next",
-    "zh": "并告诉 Claude 接下来做什么"
+    "zh": "并告诉 Claude 接下来做什么",
+    "shortZh": "告诉Claude下一步"
   },
   {
     "en": "tell Claude what to do differently",
@@ -9212,7 +9363,8 @@
   },
   {
     "en": "Runs every *.test.ts and *.test.tsx under dir, each file in a child of this",
-    "zh": "运行 dir 下全部 *.test.ts 和 *.test.tsx，每个文件各用本程序的子进程。"
+    "zh": "运行 dir 下全部 *.test.ts 和 *.test.tsx，每个文件各用本程序的子进程。",
+    "shortZh": "跑 dir 下全部 *.test.ts(x)，各用子进程。"
   },
   {
     "en": "binary, in an environment like the one the mod's hooks run in. A test file",
@@ -9220,7 +9372,8 @@
   },
   {
     "en": "imports its kit from 'claude-code/testing'. Exits 1 when a test fails.",
-    "zh": "从 claude-code/testing 导入测试工具；任一测试失败时以状态码 1 退出。"
+    "zh": "从 claude-code/testing 导入测试工具；任一测试失败时以状态码 1 退出。",
+    "shortZh": "工具来自 claude-code/testing；失败退出 1。"
   },
   {
     "en": "Print the background session's recent terminal output.",
@@ -9304,7 +9457,8 @@
   },
   {
     "en": "JSON Schema for structured output validation (only works with --print). Example: {\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"}},\"required\":[\"name\"]}",
-    "zh": "用于验证结构化输出的 JSON Schema（仅限 --print）。示例 {\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"}},\"required\":[\"name\"]}"
+    "zh": "用于验证结构化输出的 JSON Schema（仅限 --print）。示例 {\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"}},\"required\":[\"name\"]}",
+    "shortZh": "JSON Schema 校验结构化输出（仅 --print）。示例：{\"type\":\"object\",…}"
   },
   {
     "en": "Models to fall back to when the main model is busy or unavailable (comma-separated, in order). The main model is tried again at the start of each turn.",
@@ -9360,7 +9514,8 @@
   },
   {
     "en": "Files to download at startup. Format: file_id:relative_path (e.g., --file file_abc:doc.txt file_def:img.png)",
-    "zh": "启动时下载的文件。格式为 file_id:relative_path（如 --file file_abc:doc.txt file_def:img.png）"
+    "zh": "启动时下载的文件。格式为 file_id:relative_path（如 --file file_abc:doc.txt file_def:img.png）",
+    "shortZh": "启动时下载的文件。格式 file_id:relative_path（例 --file a:doc.txt）"
   },
   {
     "en": "Install the Claude Code native build. Use [target] to pick a version (stable, latest, or a version number)",
@@ -9416,7 +9571,8 @@
   },
   {
     "en": "Auto-compact window size (auto, or at least 100k tokens)",
-    "zh": "自动压缩的上下文窗口大小（auto 或至少 100k 个 token）"
+    "zh": "自动压缩的上下文窗口大小（auto 或至少 100k 个 token）",
+    "shortZh": "自动压缩窗口（auto 或至少 100k tokens）"
   },
   {
     "en": "Settings file or JSON string to load more settings from",
@@ -9436,7 +9592,8 @@
   },
   {
     "en": "Import MCP servers from Claude Desktop",
-    "zh": "从 Claude Desktop 导入 MCP 服务"
+    "zh": "从 Claude Desktop 导入 MCP 服务",
+    "shortZh": "从Desktop导入"
   },
   {
     "en": "More directories Claude can access",
@@ -9465,5 +9622,1019 @@
   {
     "en": "Add an MCP server",
     "zh": "添加 MCP 服务"
+  },
+  {
+    "en": "Ultracode keyword trigger",
+    "zh": "Ultracode 关键词触发"
+  },
+  {
+    "en": "Dynamic workflow size",
+    "zh": "动态工作流规模"
+  },
+  {
+    "en": "Precompute compaction",
+    "zh": "预先计算压缩摘要"
+  },
+  {
+    "en": "Show message timestamps",
+    "zh": "显示消息时间戳"
+  },
+  {
+    "en": "Time format",
+    "zh": "时间格式"
+  },
+  {
+    "en": "Worktree base ref",
+    "zh": "Worktree 基准引用"
+  },
+  {
+    "en": "Skip the /copy picker",
+    "zh": "跳过 /copy 选择器"
+  },
+  {
+    "en": "Question auto-continue timeout",
+    "zh": "等待回答后自动继续的超时时间"
+  },
+  {
+    "en": "Claude-proposed goals",
+    "zh": "Claude 建议的目标"
+  },
+  {
+    "en": "Auto (match terminal)",
+    "zh": "自动（跟随终端）"
+  },
+  {
+    "en": "Auto-compact window size",
+    "zh": "自动压缩窗口大小"
+  },
+  {
+    "en": "Auto-compact window",
+    "zh": "自动压缩窗口"
+  },
+  {
+    "en": "Synced project memory (this directory; applies next session)",
+    "zh": "同步项目记忆（当前目录，下次会话生效）"
+  },
+  {
+    "en": "Synced project memory writes (this directory; applies next session)",
+    "zh": "写入同步项目记忆（当前目录，下次会话生效）"
+  },
+  {
+    "en": "Synced project memory writes (enable reads first)",
+    "zh": "写入同步项目记忆（请先启用读取）"
+  },
+  {
+    "en": "ANTHROPIC_API_KEY already exists in repository secrets",
+    "zh": "仓库机密中已有 ANTHROPIC_API_KEY"
+  },
+  {
+    "en": "Accept terms · Help improve our AI models: OFF (for emails with your domain)",
+    "zh": "接受条款 · 帮助改进我们的 AI 模型：关闭（适用于你所在域名的邮箱）"
+  },
+  {
+    "en": "Active days",
+    "zh": "活跃天数"
+  },
+  {
+    "en": "Add a marketplace in the Marketplaces tab.",
+    "zh": "请先在插件市场标签页中添加一个插件市场。"
+  },
+  {
+    "en": "Add a working directory",
+    "zh": "添加工作目录"
+  },
+  {
+    "en": "Add marketplace",
+    "zh": "添加插件市场"
+  },
+  {
+    "en": "Adding marketplace…",
+    "zh": "正在添加插件市场…"
+  },
+  {
+    "en": "Agent transcripts: ",
+    "zh": "Agent 记录："
+  },
+  {
+    "en": "Browse custom commands",
+    "zh": "浏览自定义命令"
+  },
+  {
+    "en": "Browse default commands",
+    "zh": "浏览内置命令"
+  },
+  {
+    "en": "Browser didn't open? Use the URL below to sign in",
+    "zh": "浏览器没有打开？请使用下方网址登录"
+  },
+  {
+    "en": "Built-in hooks",
+    "zh": "内置 Hook"
+  },
+  {
+    "en": "Check your internet connection.",
+    "zh": "请检查网络连接"
+  },
+  {
+    "en": "Checking connectivity…",
+    "zh": "正在检查连接…"
+  },
+  {
+    "en": "Checking for updates to ",
+    "zh": "正在检查更新："
+  },
+  {
+    "en": "Checking git status…",
+    "zh": "正在检查 Git 状态…",
+    "shortZh": "检查 git 状态"
+  },
+  {
+    "en": "Claude in Chrome is not supported in WSL",
+    "zh": "WSL 不支持 Claude in Chrome"
+  },
+  {
+    "en": "Computer use needs macOS permissions",
+    "zh": "计算机使用需要 macOS 权限"
+  },
+  {
+    "en": "Config location",
+    "zh": "配置位置"
+  },
+  {
+    "en": "Configuration scope (local, user, or project); if not set, removes it from whichever scope has it",
+    "zh": "配置范围（local、user 或 project）。未指定时，从实际配置所在的范围移除"
+  },
+  {
+    "en": "Connecting to ",
+    "zh": "正在连接 "
+  },
+  {
+    "en": "Context usage",
+    "zh": "上下文用量"
+  },
+  {
+    "en": "Create authentication token",
+    "zh": "创建身份验证令牌"
+  },
+  {
+    "en": "Current plan",
+    "zh": "当前计划"
+  },
+  {
+    "en": "Current setting",
+    "zh": "当前设置"
+  },
+  {
+    "en": "Current streak",
+    "zh": "当前连续天数"
+  },
+  {
+    "en": "Currently pinned",
+    "zh": "当前已固定"
+  },
+  {
+    "en": "Data privacy",
+    "zh": "数据隐私"
+  },
+  {
+    "en": "Effort level set to auto",
+    "zh": "思考强度已设为 auto"
+  },
+  {
+    "en": "Effort level: auto (currently ",
+    "zh": "思考强度：自动（当前为 "
+  },
+  {
+    "en": "Enable voice mode (hold-to-talk dictation)",
+    "zh": "启用语音模式（按住说话）"
+  },
+  {
+    "en": "Enter a marketplace source",
+    "zh": "输入插件市场来源"
+  },
+  {
+    "en": "Enterprise managed settings (",
+    "zh": "企业托管设置（"
+  },
+  {
+    "en": "Environment variable ",
+    "zh": "环境变量 "
+  },
+  {
+    "en": "Error loading code sessions: ",
+    "zh": "加载代码会话出错："
+  },
+  {
+    "en": "Excluded commands",
+    "zh": "已排除的命令"
+  },
+  {
+    "en": "Export conversation",
+    "zh": "导出对话"
+  },
+  {
+    "en": "Failed to load marketplace \"",
+    "zh": "无法加载插件市场 \""
+  },
+  {
+    "en": "Favorite model",
+    "zh": "最常用的模型"
+  },
+  {
+    "en": "For more help: ",
+    "zh": "更多帮助："
+  },
+  {
+    "en": "Free space",
+    "zh": "可用空间"
+  },
+  {
+    "en": "Full name",
+    "zh": "全名"
+  },
+  {
+    "en": "GitHub App installed",
+    "zh": "已安装 GitHub App"
+  },
+  {
+    "en": "Hover info ",
+    "zh": "悬停信息 "
+  },
+  {
+    "en": "If the redirect page shows a connection error, paste the URL from your browser's address bar",
+    "zh": "如果重定向页面显示连接错误，请从浏览器地址栏粘贴 URL："
+  },
+  {
+    "en": "Installation cancelled",
+    "zh": "安装已取消"
+  },
+  {
+    "en": "Invalid settings",
+    "zh": "无效设置"
+  },
+  {
+    "en": "Keep worktree, end tmux session",
+    "zh": "保留工作树，结束 tmux 会话"
+  },
+  {
+    "en": "Kept effort level as ",
+    "zh": "思考强度保持为 "
+  },
+  {
+    "en": "LSP plugin recommendation",
+    "zh": "LSP 插件推荐"
+  },
+  {
+    "en": "Latest available",
+    "zh": "可用的最新版本"
+  },
+  {
+    "en": "Logged in as ",
+    "zh": "登录账号："
+  },
+  {
+    "en": "Logging to ",
+    "zh": "日志写入："
+  },
+  {
+    "en": "Login successful. ",
+    "zh": "登录成功。"
+  },
+  {
+    "en": "Longest session",
+    "zh": "最长会话"
+  },
+  {
+    "en": "Longest streak",
+    "zh": "最长连续天数"
+  },
+  {
+    "en": "MCP config diagnostics",
+    "zh": "MCP 配置诊断"
+  },
+  {
+    "en": "MCP servers: ",
+    "zh": "MCP 服务器：",
+    "shortZh": "MCP："
+  },
+  {
+    "en": "Maximum capability with deepest reasoning. ",
+    "zh": "性能最强，推理最深入。"
+  },
+  {
+    "en": "Most active day",
+    "zh": "最活跃的一天"
+  },
+  {
+    "en": "New here? Run ",
+    "zh": "首次使用？运行 ",
+    "shortZh": "新用户？运行"
+  },
+  {
+    "en": "Next steps",
+    "zh": "后续步骤"
+  },
+  {
+    "en": "No marketplaces configured",
+    "zh": "尚未配置任何插件市场。"
+  },
+  {
+    "en": "No sandbox",
+    "zh": "未启用沙盒"
+  },
+  {
+    "en": "Open the background session in this terminal. ← returns to agent view, Ctrl+Z drops back to your shell. The session keeps running either way. ",
+    "zh": "在此终端打开后台会话。← 返回代理视图；Ctrl+Z 返回命令行，两种情况下会话都会继续运行。"
+  },
+  {
+    "en": "Opened changes in ",
+    "zh": "已打开更改，位置："
+  },
+  {
+    "en": "PDF too large (",
+    "zh": "PDF 过大（"
+  },
+  {
+    "en": "Plugin hooks",
+    "zh": "插件 Hook"
+  },
+  {
+    "en": "Plugin recommendation",
+    "zh": "插件推荐"
+  },
+  {
+    "en": "Press enter to continue",
+    "zh": "按 Enter 继续"
+  },
+  {
+    "en": "Print the authorization URL instead of opening a browser (for SSH or no-browser sessions — paste the redirect URL back when prompted)",
+    "zh": "输出授权网址而不打开浏览器（适用于 SSH 或无浏览器环境，按提示粘贴重定向网址）"
+  },
+  {
+    "en": "Reconnecting to ",
+    "zh": "正在重新连接 "
+  },
+  {
+    "en": "Referenced PDF ",
+    "zh": "引用的 PDF ",
+    "shortZh": "引用 PDF"
+  },
+  {
+    "en": "Removed from its marketplace",
+    "zh": "已从所属插件市场移除"
+  },
+  {
+    "en": "Reset to default configuration",
+    "zh": "重置为默认配置"
+  },
+  {
+    "en": "Restore the conversation to the point before…",
+    "zh": "将对话还原到此操作之前…"
+  },
+  {
+    "en": "Resume from summary (instant, recommended)",
+    "zh": "从摘要恢复（立即生效，推荐）"
+  },
+  {
+    "en": "Retrying ",
+    "zh": "正在重试 ",
+    "shortZh": "重试中 "
+  },
+  {
+    "en": "Returned to ",
+    "zh": "已返回 "
+  },
+  {
+    "en": "Save and close the editor to continue…",
+    "zh": "保存并关闭编辑器以继续…"
+  },
+  {
+    "en": "Sending token request to endpoint: ",
+    "zh": "正在向端点发送令牌请求："
+  },
+  {
+    "en": "Session completed",
+    "zh": "会话已完成！"
+  },
+  {
+    "en": "Session hooks",
+    "zh": "会话 Hook"
+  },
+  {
+    "en": "Set a goal — keep working until the condition is met",
+    "zh": "设置目标：持续工作直到条件满足"
+  },
+  {
+    "en": "Set the terminal UI renderer (classic | fullscreen)",
+    "zh": "设置终端界面渲染方式（classic 或 fullscreen）",
+    "shortZh": "设渲染器（classic|fullscreen）"
+  },
+  {
+    "en": "Setting up launcher and shell integration…",
+    "zh": "正在设置启动器和 Shell 集成…"
+  },
+  {
+    "en": "Showing detailed transcript",
+    "zh": "显示详细对话记录 · "
+  },
+  {
+    "en": "Shutting down ",
+    "zh": "正在关闭 "
+  },
+  {
+    "en": "Stashing changes…",
+    "zh": "正在暂存更改…"
+  },
+  {
+    "en": "Status message",
+    "zh": "状态消息"
+  },
+  {
+    "en": "Submit feedback / bug report",
+    "zh": "提交反馈 / 报告问题"
+  },
+  {
+    "en": "System diagnostics",
+    "zh": "系统诊断"
+  },
+  {
+    "en": "Teleport to repo",
+    "zh": "转到仓库"
+  },
+  {
+    "en": "To add hooks, edit settings.json directly or ask Claude",
+    "zh": "如需添加 Hook，可直接编辑 settings.json 或请 Claude 帮忙",
+    "shortZh": "加 Hook 见 settings.json"
+  },
+  {
+    "en": "Tokens per day",
+    "zh": "每日 Token 用量",
+    "shortZh": "日 Token"
+  },
+  {
+    "en": "Tool name",
+    "zh": "工具名"
+  },
+  {
+    "en": "Total tokens",
+    "zh": "Token 总量",
+    "shortZh": "总Token"
+  },
+  {
+    "en": "Transport type (stdio, sse, http). Defaults to stdio.",
+    "zh": "传输方式（stdio、sse、http），默认为 stdio。"
+  },
+  {
+    "en": "URL for a signed configuration document. Claude Code exits if it cannot load it, or if it has no entry for the selected model and --allow-other-models is not set. Setting CLAUDE_CODE_CLIENT_DATA_URL instead keeps the URL out of the process list",
+    "zh": "已签名配置文档的网址。如果无法加载，或配置中没有所选模型且未设置 --allow-other-models，Claude Code 将退出。改用 CLAUDE_CODE_CLIENT_DATA_URL 可避免在进程列表中显示该网址"
+  },
+  {
+    "en": "Update available · run",
+    "zh": "有可用更新 · 运行 "
+  },
+  {
+    "en": "Waiting for ",
+    "zh": "正在等待 "
+  },
+  {
+    "en": "Workflow script has a syntax error and was not launched:\n",
+    "zh": "工作流脚本有语法错误，未启动：\n"
+  },
+  {
+    "en": "Yes, install",
+    "zh": "是，安装 "
+  },
+  {
+    "en": "You've spent an estimated $5 on the Anthropic API this session.",
+    "zh": "本次会话的 Anthropic API 费用估计为 5 美元。"
+  },
+  {
+    "en": "Your Claude subscription will be used by Claude Code.",
+    "zh": "Claude Code 将使用你的 Claude 订阅。"
+  },
+  {
+    "en": "[View tab]",
+    "zh": "[查看页]"
+  },
+  {
+    "en": "for history",
+    "zh": "查看历史记录",
+    "shortZh": "查看历史"
+  },
+  {
+    "en": "no matches",
+    "zh": "没有匹配项"
+  },
+  {
+    "en": "toggle fast mode",
+    "zh": "切换快速模式"
+  },
+  {
+    "en": "  --discard-unpushed <commit>@<worktree-id>  also discard the worktree's unpushed commits (and any uncommitted changes) while it is still the same worktree at that commit — pass the value a previous 'claude rm <id>' reported\n  --force-remove-worktree <worktree-id>      delete the worktree directory even though the WorktreeRemove hook or git couldn't remove it (its repository must list it as a worktree, or have dropped it in a removal that couldn't delete it; no uncommitted changes to tracked files, submodules included; the branch is kept) — pass the value a previous 'claude rm <id>' reported\n",
+    "zh": "  --discard-unpushed <commit>@<worktree-id>  仅当工作树仍是同一工作树且还处于指定提交时，同时丢弃未推送的提交和未提交的更改。请使用上次运行 'claude rm <id>' 返回的值。\n  --force-remove-worktree <worktree-id>      即便 WorktreeRemove Hook 或 Git 移除失败，也删除工作树目录并保留分支。仓库必须仍登记该工作树，或已在移除时注销但未能删除目录。已跟踪文件（含子模块）不能有未提交的更改。请使用上次运行 'claude rm <id>' 返回的值。\n"
+  },
+  {
+    "en": "). The session keeps running either way. ",
+    "zh": ")。两种情况下会话都会继续运行。"
+  },
+  {
+    "en": "Accept the displayed marketplace-declared command without the confirmation prompt — a plugin installed by running a command, or one whose archive is fetched through a headersHelper command (required when stdin or stdout is not a TTY)",
+    "zh": "无需再次确认就接受屏幕上显示的插件市场命令。适用于通过命令安装插件或通过 headersHelper 命令获取压缩包的情况（标准输入或输出不是终端时必填）"
+  },
+  {
+    "en": "Add an MCP server to Claude Code.\n\nExamples:\n  # Add HTTP server:\n  claude mcp add --transport http sentry https://mcp.sentry.dev/mcp\n\n  # Add HTTP server with headers:\n  claude mcp add --transport http corridor https://app.corridor.dev/api/mcp --header \"Authorization: Bearer ...\"\n\n  # Add stdio server with environment variables:\n  claude mcp add my-server -e API_KEY=xxx -- node ./my-server.js\n\n  # Add stdio server with subprocess flags:\n  claude mcp add my-server -- my-command --some-flag arg1\n\n  # Add HTTP server as a claude.ai connector:\n  claude mcp add --web notion https://mcp.notion.com/mcp",
+    "zh": "向 Claude Code 添加 MCP 服务器。\n\n示例：\n  # 添加 HTTP 服务器\n  claude mcp add --transport http sentry https://mcp.sentry.dev/mcp\n\n  # 添加带请求头的 HTTP 服务器\n  claude mcp add --transport http corridor https://app.corridor.dev/api/mcp --header \"Authorization: Bearer ...\"\n\n  # 添加带环境变量的 stdio 服务器\n  claude mcp add my-server -e API_KEY=xxx -- node ./my-server.js\n\n  # 添加带子进程参数的 stdio 服务器\n  claude mcp add my-server -- my-command --some-flag arg1\n\n  # 将 HTTP 服务器添加为 claude.ai 连接器\n  claude mcp add --web notion https://mcp.notion.com/mcp"
+  },
+  {
+    "en": "Add the server to claude.ai as a connector, not to your Claude Code config (needs a claude.ai sign-in on a paid plan)",
+    "zh": "将服务器加为 claude.ai 连接器，不写入 Claude Code 配置（需使用付费方案登录 claude.ai）"
+  },
+  {
+    "en": "Also exit 1 when the plugin directory (the catalog that plugins are submitted to) would refuse a submission of the plugin on a check this command runs, such as a missing README, or when such a check could not be made: plugin.json lists more than 16 files for MCP servers or for hooks (16 of each are checked), or an MCP or hooks file is one these checks cannot use, such as one that is not valid JSON. With --strict, also fail on its warnings. The directory runs more checks.",
+    "zh": "如果本命令的某项检查会导致插件目录拒收该插件（如缺少 README），或无法完成检查，也以状态码 1 退出。无法检查的情况包括 plugin.json 为 MCP 服务器或 Hook 列出的文件超过 16 个（每类最多检查 16 个），或文件无法读取（如 JSON 无效）。使用 --strict 时，警告也会导致失败。插件目录还会执行其他检查。"
+  },
+  {
+    "en": "Also remove auto-installed dependencies that are no longer needed (requires -y in non-interactive contexts)",
+    "zh": "同时移除不再需要的自动安装依赖（非交互环境下须使用 -y）"
+  },
+  {
+    "en": "Also scaffold: ",
+    "zh": "同时创建以下组件："
+  },
+  {
+    "en": "Ask before deleting each item",
+    "zh": "每次删除项目之前询问"
+  },
+  {
+    "en": "Author email (default: git config user.email)",
+    "zh": "作者邮箱（默认取自 git config user.email）"
+  },
+  {
+    "en": "Author name (default: git config user.name)",
+    "zh": "作者姓名（默认取自 git config user.name）"
+  },
+  {
+    "en": "Built-in tools to keep from Claude in every case, even if granted (e.g. Agent TaskStop)",
+    "zh": "始终禁止 Claude 使用的内置工具，即使已获授权也不例外（如 Agent TaskStop）"
+  },
+  {
+    "en": "Delete data for every project (can't be used with [path])",
+    "zh": "删除所有项目的数据（不能与 [path] 同时使用）"
+  },
+  {
+    "en": "Delete what is set aside instead of restoring it",
+    "zh": "删除已暂存的数据，不进行还原"
+  },
+  {
+    "en": "Fill in the email address on the login page",
+    "zh": "在登录页面预填邮箱地址"
+  },
+  {
+    "en": "Install <plugin> (its bare name) from the marketplace at this source: owner/repo, a git or https URL, or a path. A marketplace not added yet is added first, in user settings, under the same checks as 'plugin marketplace add'",
+    "zh": "从指定来源的插件市场安装 <plugin>（只填插件名）。来源可以是 owner/repo、Git 或 HTTPS 网址，也可以是路径。若尚未添加该市场，将按 claude plugin marketplace add 的检查流程先将其添加到用户设置"
+  },
+  {
+    "en": "Installation scope: user, project, or local",
+    "zh": "安装范围可选 user、project 或 local"
+  },
+  {
+    "en": "Keep scaffold directories for debugging",
+    "zh": "保留生成的目录以便调试"
+  },
+  {
+    "en": "List what would be removed without removing",
+    "zh": "仅列出将被删除的内容，不实际删除"
+  },
+  {
+    "en": "Log in with SSO",
+    "zh": "使用单点登录（SSO）"
+  },
+  {
+    "en": "Manifest description",
+    "zh": "清单描述"
+  },
+  {
+    "en": "Open the background session in this terminal (",
+    "zh": "在当前终端打开后台会话 ("
+  },
+  {
+    "en": "Output as plain text",
+    "zh": "以纯文本输出"
+  },
+  {
+    "en": "Overwrite an existing .claude-plugin/ at the target",
+    "zh": "覆盖目标位置已有的 .claude-plugin/ 目录"
+  },
+  {
+    "en": "Preserve the plugin's persistent data directory (~/.claude/plugins/data/{id}/)",
+    "zh": "保留插件的持久化数据目录（~/.claude/plugins/data/{id}/）"
+  },
+  {
+    "en": "Print one machine-readable result line on stdout instead of the human message (same exit codes; not with --prune)",
+    "zh": "向标准输出写入一行机器可读的结果，不显示面向用户的消息（退出码不变，不能与 --prune 同用）"
+  },
+  {
+    "en": "Print the background session's recent terminal output. ",
+    "zh": "输出后台会话最近的终端记录。"
+  },
+  {
+    "en": "Remove a configured marketplace",
+    "zh": "移除已配置的插件市场"
+  },
+  {
+    "en": "Remove the marketplace declaration from a specific settings scope: user, project, or local. Omit to remove it from every scope.",
+    "zh": "从指定范围的设置中移除插件市场声明，可选 user、project 或 local。省略时从所有范围移除。"
+  },
+  {
+    "en": "Run these checks (comma or space-separated) and exit without starting. Available: config",
+    "zh": "运行指定检查（用逗号或空格分隔）后退出，不启动会话。可选项为 config"
+  },
+  {
+    "en": "Set a userConfig option declared in the plugin's manifest, or a bundled .mcpb server's own user_config field as <server>.<key>=<value> (a bare key works when only one bundled server declares it). Repeatable. Values are validated against the schema and stored via the same path as the interactive /plugin configure flow.",
+    "zh": "设置插件清单声明的 userConfig 选项，或以 <server>.<key>=<value> 设置内置 .mcpb 服务器的 user_config 字段。如果只有一个内置服务器声明该字段，可只写键名。可重复指定。取值会按架构校验，并按交互式 /plugin 配置流程保存。"
+  },
+  {
+    "en": "Set headers for HTTP/SSE servers, repeat for more (e.g. -H \"X-Api-Key: abc123\")",
+    "zh": "为 HTTP/SSE 服务器设置请求头，可重复使用（如 -H \"X-Api-Key: abc123\"）"
+  },
+  {
+    "en": "Skip the --prune confirmation prompt (required when input or output is piped or redirected)",
+    "zh": "跳过 --prune 确认提示（输入或输出使用管道或重定向时必填）"
+  },
+  {
+    "en": "Skip the confirmation prompt (required when input or output is piped or redirected)",
+    "zh": "跳过确认提示（输入或输出使用管道或重定向时必填）"
+  },
+  {
+    "en": "Skip the interactive picker. In non-interactive mode, pass --yes=<digest> from the `/import` preview.",
+    "zh": "跳过交互式选择。非交互模式下，请传入 /import 预览给出的 --yes=<digest>。"
+  },
+  {
+    "en": "The ceiling is checked before each run launches, so overrun is bounded to the runs in flight (one, or up to --concurrency) — when a run breaches, paid graders (llm/baseline) are skipped while free graders still score it. Runs are already bounded by max_turns and timeout_seconds — only set this when you need a strict budget",
+    "zh": "每次启动前检查上限，因此超额只可能来自正在执行的任务（1 个，或最多 --concurrency 个）。超额时跳过付费评估器（llm/baseline），免费评估器仍会评分。每次运行已有 max_turns 和 timeout_seconds 限制，只在需要严格预算时设置此项"
+  },
+  {
+    "en": "To test a folder whose name starts with a dash, put -- first, or ./ in front",
+    "zh": "要测试名称以短横线开头的目录，请先写 --，"
+  },
+  {
+    "en": "Uninstall from scope: user, project, or local",
+    "zh": "从指定范围卸载，可选 user、project 或 local"
+  },
+  {
+    "en": "Usage: claude respawn <id>|--all\n\n  Restart a background session (or all of them) so it picks up the current Claude binary.\n",
+    "zh": "用法：claude respawn <id>|--all\n\n  重启一个或全部后台会话，以使用当前的 Claude 可执行文件。\n"
+  },
+  {
+    "en": "Usage: claude rm <id> [--discard-unpushed <commit>@<worktree-id>] [--force-remove-worktree <worktree-id>]\n\n  If it's safe, remove a background session from the list and delete its worktree. Its conversation is kept: `claude --resume` lists it. Unlike `stop`, works on already-exited sessions.\n",
+    "zh": "用法：claude rm <id> [--discard-unpushed <commit>@<worktree-id>] [--force-remove-worktree <worktree-id>]\n\n  在安全的前提下，从列表中移除后台会话并删除其工作树。对话会保留，可通过 `claude --resume` 查看。与 `stop` 不同，此命令也可用于已退出的会话。\n"
+  },
+  {
+    "en": "drop back to your shell",
+    "zh": "返回 Shell"
+  },
+  {
+    "en": "return to agent view",
+    "zh": "返回 Agent 视图"
+  },
+  {
+    "en": "of it.",
+    "zh": "或者在目录名前加 ./。"
+  },
+  {
+    "en": "Usage: claude ",
+    "zh": "用法：claude "
+  },
+  {
+    "en": "Model to use",
+    "zh": "使用的模型"
+  },
+  {
+    "en": "Set the claude.ai Project for this session's usage reports",
+    "zh": "为本次会话的用量报告设置所属的 claude.ai 项目"
+  },
+  {
+    "en": "No claude.ai Project for usage reports: the cloud session service sent an invalid Project ID",
+    "zh": "用量报告未关联 claude.ai 项目，云端会话服务返回的项目 ID 无效"
+  },
+  {
+    "en": "This session names claude.ai Project ",
+    "zh": "本次会话关联的 claude.ai 项目为 "
+  },
+  {
+    "en": "This session now names claude.ai Project ",
+    "zh": "本次会话现已关联 claude.ai 项目 "
+  },
+  {
+    "en": "No claude.ai Project for usage reports: ",
+    "zh": "用量报告未关联 claude.ai 项目，原因是 "
+  },
+  {
+    "en": "This session names no claude.ai Project for usage reports.",
+    "zh": "本次会话的用量报告未关联 claude.ai 项目。"
+  },
+  {
+    "en": "This session names no claude.ai Project for usage reports (skipped ",
+    "zh": "本次会话的用量报告未关联 claude.ai 项目（已跳过 "
+  },
+  {
+    "en": "not a claude.ai Project ID",
+    "zh": "不是有效的 claude.ai 项目 ID"
+  },
+  {
+    "en": "MCP event subscriptions are for the main session only",
+    "zh": "只有主会话可以订阅 MCP 事件"
+  },
+  {
+    "en": "MCP event subscriptions need a person to approve them",
+    "zh": "订阅 MCP 事件需要用户亲自批准"
+  },
+  {
+    "en": "Claude Platform on AWS auth skipped",
+    "zh": "已跳过 Claude Platform on AWS 身份验证"
+  },
+  {
+    "en": "Claude Platform on Google Cloud auth skipped",
+    "zh": "已跳过 Claude Platform on Google Cloud 身份验证"
+  },
+  {
+    "en": "Claude Platform on Google Cloud base URL",
+    "zh": "Claude Platform on Google Cloud 基础网址"
+  },
+  {
+    "en": "connected · session token rejected",
+    "zh": "已连接 · 会话令牌被拒绝"
+  },
+  {
+    "en": "Claude wants to subscribe to ",
+    "zh": "Claude 想订阅 "
+  },
+  {
+    "en": "List the event types that connected MCP servers offer, or subscribe to one",
+    "zh": "列出已连接的 MCP 服务器提供的事件类型，或选择一种订阅"
+  },
+  {
+    "en": " Subscribe to ",
+    "zh": " 订阅 "
+  },
+  {
+    "en": "MCP event subscription that only the terminal can show in full",
+    "zh": "只有终端才能完整显示此 MCP 事件订阅"
+  },
+  {
+    "en": "code review eval: could not remove the left-over work folder ",
+    "zh": "代码审查评测未能清理残留工作目录 "
+  },
+  {
+    "en": "git failed in a code review eval",
+    "zh": "代码审查评测中的 Git 操作失败"
+  },
+  {
+    "en": "/project hadn't set a Project, so nothing changed.",
+    "zh": "此前未通过 /project 设置项目，设置未更改。"
+  },
+  {
+    "en": "Check that you can open the Project. If you can't, check its ID or ask its owner for access.",
+    "zh": "请确认你能打开该项目。如果打不开，请核对项目 ID 或联系项目所有者申请访问权限。"
+  },
+  {
+    "en": "Run /project <Project ID or claude.ai address> to set a Project, and add --save to keep it for this folder.",
+    "zh": "运行 /project <项目 ID 或 claude.ai 地址> 设置项目，加上 --save 可在此目录保留设置。"
+  },
+  {
+    "en": " Run /project clear --save to remove it.",
+    "zh": " 运行 /project clear --save 清除设置。"
+  },
+  {
+    "en": " Run /project clear to remove it.",
+    "zh": " 运行 /project clear 清除设置。"
+  },
+  {
+    "en": "Run /project <Project ID or claude.ai address> to set a Project.",
+    "zh": "运行 /project <项目 ID 或 claude.ai 地址> 设置项目。"
+  },
+  {
+    "en": ", which isn't a Project ID).",
+    "zh": "，该值不是项目 ID）。"
+  },
+  {
+    "en": "/project can't change a Project the server set. It applies until this session leaves that Project or ends.",
+    "zh": "/project 无法更改服务器指定的项目。此设置在会话离开该项目或结束前有效。"
+  },
+  {
+    "en": "Managed settings stop /project from setting a Project. Ask your administrator to change them.",
+    "zh": "托管设置禁止通过 /project 指定项目。如需更改，请联系管理员。"
+  },
+  {
+    "en": "Reload the window to choose tags here. If that doesn't help, update the extension.",
+    "zh": "请重新加载窗口以选择标签。若仍有问题，请更新扩展。"
+  },
+  {
+    "en": "To keep it for this folder, run /project ",
+    "zh": "如要在此目录保留该设置，请运行 /project "
+  },
+  {
+    "en": "No Project is saved in ",
+    "zh": "以下文件未保存项目设置："
+  },
+  {
+    "en": " Saved in ",
+    "zh": " 已保存到 "
+  },
+  {
+    "en": " until this worktree is removed",
+    "zh": "，在移除此工作树前有效"
+  },
+  {
+    "en": "To remove it, run /project clear --save.",
+    "zh": "如要清除项目设置，请运行 /project clear --save。"
+  },
+  {
+    "en": "Project not changed. ",
+    "zh": "项目未更改。"
+  },
+  {
+    "en": "Removed the Project from ",
+    "zh": "已移除以下文件中的项目设置："
+  },
+  {
+    "en": ". Check that it holds valid JSON and that you can write to it, then try again.",
+    "zh": "。请确认文件中的 JSON 有效且你有写入权限，然后重试。"
+  },
+  {
+    "en": "--save isn't available in this kind of session, so nothing changed. To change a saved Project, edit attributionProject in ",
+    "zh": "此类会话不支持 --save，设置未更改。如要更改已保存的项目，请编辑以下文件中的 attributionProject："
+  },
+  {
+    "en": ", until Claude Code restarts",
+    "zh": "，在重启 Claude Code 前有效"
+  },
+  {
+    "en": "Removed the Project set with /project.",
+    "zh": "已清除通过 /project 设置的项目。"
+  },
+  {
+    "en": " and its worktrees",
+    "zh": "及其工作树"
+  },
+  {
+    "en": "sessions across this repository",
+    "zh": "此仓库中的会话"
+  },
+  {
+    "en": " Couldn't save it in ",
+    "zh": " 未能保存到 "
+  },
+  {
+    "en": ", so new sessions in this folder won't use it. Check that it holds valid JSON and that you can write to it, then try again.",
+    "zh": "，此目录下的新会话将不会使用它。请确认文件中的 JSON 有效且你有写入权限，然后重试。"
+  },
+  {
+    "en": ". To remove it, run /project clear --save, or delete attributionProject from that file and restart Claude Code.",
+    "zh": "。如要清除，请运行 /project clear --save，或删除该文件中的 attributionProject 并重启 Claude Code。"
+  },
+  {
+    "en": "sessions in this folder and the folders below it read",
+    "zh": "此目录及其子目录中的会话会读取"
+  },
+  {
+    "en": "A one-shot claude -p run ends before any request uses the Project, so set CLAUDE_CODE_ATTRIBUTION_PROJECT for those.",
+    "zh": "单次 claude -p 运行会在请求使用此项目之前结束，请改用 CLAUDE_CODE_ATTRIBUTION_PROJECT 指定项目。"
+  },
+  {
+    "en": "Couldn't remove the Project from ",
+    "zh": "未能从以下文件移除项目设置："
+  },
+  {
+    "en": "every session in this folder reads",
+    "zh": "此目录中的所有会话都会读取"
+  },
+  {
+    "en": "To remove it, delete attributionProject from that file and restart Claude Code.",
+    "zh": "如要清除，请删除该文件中的 attributionProject 并重启 Claude Code。"
+  },
+  {
+    "en": "Session expired. Please run /login to sign in again.",
+    "zh": "会话已过期。请运行 /login 重新登录。"
+  },
+  {
+    "en": "Choose the tags for this session's usage reports",
+    "zh": "选择本次会话用量报告的标签"
+  },
+  {
+    "en": " for usage reports (",
+    "zh": "，用于统计用量（"
+  },
+  {
+    "en": "The following MCP servers require authentication before their tools can be used:\n",
+    "zh": "以下 MCP 服务器需要通过身份验证才能使用其工具：\n"
+  },
+  {
+    "en": "Claude may have read MCP events, so a save to memory or to instruction files such as CLAUDE.md needs your approval.",
+    "zh": "Claude 可能读取过 MCP 事件，因此写入记忆或 CLAUDE.md 等指令文件需要你的批准。"
+  },
+  {
+    "en": "MCP server needs authentication",
+    "zh": "MCP 服务器需要身份验证"
+  },
+  {
+    "en": " Sign in again ",
+    "zh": " 重新登录 "
+  },
+  {
+    "en": "\" needs you to sign in again",
+    "zh": "\" 需要你重新登录"
+  },
+  {
+    "en": "\" needs authentication",
+    "zh": "\" 需要身份验证"
+  },
+  {
+    "en": "Could not check this MCP server against your organization's connector settings, so the sign-in was stopped.",
+    "zh": "无法根据组织的连接器设置核对此 MCP 服务器，已停止登录。"
+  },
+  {
+    "en": "\" needs you to sign in to use this tool. Sign in now?",
+    "zh": "\" 要求先登录才能使用此工具。现在登录吗？"
+  },
+  {
+    "en": " for usage reports",
+    "zh": "，用于统计用量"
+  },
+  {
+    "en": "This session's usage may soon stop being counted under its claude.ai Project.",
+    "zh": "本次会话的用量可能很快就不再计入关联的 claude.ai 项目。"
+  },
+  {
+    "en": "This session's latest usage wasn't counted under its claude.ai Project.",
+    "zh": "本次会话最新的用量未计入关联的 claude.ai 项目。"
+  },
+  {
+    "en": "Skill usage reports are not available on this connection.",
+    "zh": "当前连接不支持查看技能用量报告。"
+  },
+  {
+    "en": "MCP events turned off",
+    "zh": "MCP 事件已关闭"
+  },
+  {
+    "en": "The MCP events permission check failed, so the call was not made.",
+    "zh": "MCP 事件权限检查失败，未发起调用。"
+  },
+  {
+    "en": "MCP events permission check failed",
+    "zh": "MCP 事件权限检查失败"
+  },
+  {
+    "en": "MCP events call that the approval dialog cannot show in full",
+    "zh": "批准对话框无法完整显示这次 MCP 事件调用"
+  },
+  {
+    "en": "Only a person can approve an MCP event subscription, and nobody can be asked in this session.",
+    "zh": "只有用户本人可以批准 MCP 事件订阅，当前会话无法请求批准。"
+  },
+  {
+    "en": "MCP event subscription in a mode that bypasses permissions",
+    "zh": "当前权限模式会跳过 MCP 事件订阅的批准步骤"
+  },
+  {
+    "en": "MCP event type not offered by a usable delivery mode",
+    "zh": "当前可用的投递方式不支持此 MCP 事件类型"
+  },
+  {
+    "en": "MCP events server on an older revision",
+    "zh": "MCP 事件服务器使用的是较早的协议版本"
+  },
+  {
+    "en": "MCP event type not found",
+    "zh": "未找到 MCP 事件类型"
+  },
+  {
+    "en": "MCP events server not found",
+    "zh": "未找到 MCP 事件服务器"
+  },
+  {
+    "en": "MCP events listing failed",
+    "zh": "无法列出 MCP 事件"
+  },
+  {
+    "en": "MCP events server denied by a permission rule",
+    "zh": "权限规则禁止访问此 MCP 事件服务器"
+  },
+  {
+    "en": "This session is limited to other tools, and cannot read MCP events.",
+    "zh": "此会话只能使用其他工具，无法读取 MCP 事件。"
+  },
+  {
+    "en": "Only the main session, which alone can subscribe, can read MCP events.",
+    "zh": "只有主会话可以订阅和读取 MCP 事件。"
+  },
+  {
+    "en": "A mod can’t sign in to this server here. Use /mcp.",
+    "zh": "此处的扩展模块无法登录该服务器。请使用 /mcp。"
+  },
+  {
+    "en": "That isn't a Project /project can use, so nothing changed. Use a claude.ai Project whose address looks like https://claude.ai/project/<ID> or https://claude.ai/code/project/<ID>, or its ID.",
+    "zh": "/project 无法使用该项目，设置未更改。请输入形如 https://claude.ai/project/<ID> 或 https://claude.ai/code/project/<ID> 的项目地址，也可以直接输入项目 ID。"
   }
 ]
