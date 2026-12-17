@@ -79,7 +79,7 @@ const commandList = [
   ['notifications', '查看当前会话通知', '没有待处理的通知。登录将要过期、MCP 需要授权时会在这里提醒。'],
   ['output-style [样式]', '选择回复风格'],
   ['passes', '分享限时体验资格', '需要符合条件的 Claude 账户才能查看可分享的体验资格。'],
-  ['plugin [list|install|enable|disable]', '管理 Claude Code 插件'],
+  ['plugin [marketplace|list|install|enable|disable]', '管理插件和插件市场'],
   ['plugin-authoring', '编写插件与扩展', '插件结构 · 清单声明插件信息，commands/ 提供命令，hooks/ 定义触发时机。'],
   ['powerup', '跟着交互示例学习操作'],
   ['privacy-settings', '查看隐私设置', '隐私偏好由 Claude 账户管理。需要登录后在受支持的账户中查看和修改。'],

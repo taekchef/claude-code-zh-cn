@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#101317">
-  <meta name="description" content="Claude Code 简体中文本地化插件。在浏览器里体验中文界面、等待提示和权限确认，获取 macOS、Linux、WSL 或 Windows 安装命令。">
+  <meta name="description" content="Claude Code 简体中文本地化插件。在浏览器里体验中文界面、等待提示和权限确认。通过 Claude Code 插件市场安装，或使用 macOS、Linux、WSL 和 Windows 安装脚本。">
   <title>Claude Code 中文 · 简体中文本地化插件</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./terminal.css">
@@ -146,9 +146,10 @@
           </p>
           <button id="copy-command" type="button" aria-live="polite">复制命令</button>
         </div>
-        <div class="platforms" role="group" aria-label="选择安装平台">
+        <div class="install-methods" role="group" aria-label="选择安装方式">
           <button type="button" id="unix">macOS / Linux / WSL</button>
           <button type="button" id="windows">Windows</button>
+          <button type="button" id="marketplace">插件市场<span> Marketplace</span></button>
         </div>
         <pre aria-label="安装命令"><code></code></pre>
         <p id="install-hint"></p>

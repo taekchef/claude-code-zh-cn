@@ -242,8 +242,9 @@ function runCommand(name, args = '') {
       panel('没有连接 MCP 服务器。可用 claude mcp add 添加服务器，再到此处管理授权和连接。', [commandButton('status')]);
       break;
     case 'plugin':
+      if (args === 'marketplace' || args === 'install') return openMarketplace();
       panel('claude-code-zh-cn　·　简体中文本地化\n/chinese 或 /zh 切换中文　/english 或 /en 切换英文',
-        [commandButton('hooks'), commandButton('chinese'), toInstall], '插件 · 中文插件示例');
+        [action('通过插件市场安装', openMarketplace), commandButton('hooks'), commandButton('chinese')], '插件 · 中文插件示例');
       break;
     case 'skills':
       panel('选择技能查看用法。', bundledSkills.map(commandButton), '内置技能');

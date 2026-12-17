@@ -205,7 +205,7 @@ const reactions = {
     ['wave', '等也得等出\n中文的花样来。'],
   ],
   install: [
-    ['bow', '补丁已备好，\n请选你的平台。'],
+    ['bow', '补丁已备好，\n挑个安装法。'],
     ['fan', '不必三顾，\n复制命令就行。'],
   ],
   windows: [
@@ -216,6 +216,10 @@ const reactions = {
     ['fan', '一行命令，\n直取中文。'],
     ['bow', '终端在手，\n补丁随行。'],
   ],
+  marketplace: [
+    ['fan', '借 Ant 的集市，\n送自家的补丁。'],
+    ['bow', '先添插件源，\n再请补丁入营。'],
+  ],
   copied: [
     ['wave', '军令已取，\n速去终端！'],
     ['bow', '锦囊到手，\n请在终端粘贴。'],
@@ -224,6 +228,10 @@ const reactions = {
   copiedWindows: [
     ['wave', '军令已取，\nPowerShell 见！'],
     ['bow', '三行齐了，\n请贴进命令行。'],
+  ],
+  copiedMarketplace: [
+    ['wave', '两道军令，\n请依次执行。'],
+    ['bow', '命令到手，\n装好记得重启。'],
   ],
   manual: [
     ['bow', '命令已选中，\n劳驾手动复制。'],

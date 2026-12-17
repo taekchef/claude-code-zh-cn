@@ -7,8 +7,6 @@ const choices = document.querySelector('#choices');
 const keys = document.querySelector('#keys');
 const installer = document.querySelector('#installer');
 const copyCommand = document.querySelector('#copy-command');
-const unix = document.querySelector('#unix');
-const windows = document.querySelector('#windows');
 const back = ['', '返回主菜单', home];
 const all = ['', '查看全部命令', () => edit('/')];
 const question = '把服务端口改成 8080';
@@ -330,36 +328,64 @@ document.addEventListener('keydown', event => {
 });
 
 const installMessage = document.querySelector('#install-message');
+const methodButtons = installer.querySelectorAll('.install-methods button');
+const installMethods = {
+  unix: {
+    command: `curl -fsSL ${repo}/releases/latest/download/install-remote.sh | bash`,
+    hint: '请先安装 Claude Code 和 Node.js。在终端运行以上命令，再重启 Claude Code。',
+    copied: 'copied',
+  },
+  windows: {
+    command: `git clone ${repo}.git\ncd claude-code-zh-cn\npowershell -NoProfile -ExecutionPolicy Bypass -File install.ps1`,
+    hint: '请先安装 Claude Code、Node.js 和 Git。在 PowerShell 运行以上命令，再重启 Claude Code。',
+    copied: 'copiedWindows',
+  },
+  marketplace: {
+    command: `claude plugin marketplace add --scope user ${repo}\nclaude plugin install claude-code-zh-cn@claude-code-zh-cn --scope user`,
+    hint: '在系统终端依次运行，为当前用户安装插件。装好后重启 Claude Code。',
+    copied: 'copiedMarketplace',
+  },
+};
+let activeMethod;
+
 function installReply(topic) {
   clearTimeout(searchTimer);
   installMessage.querySelector('svg').removeAttribute('hidden');
   installMessage.querySelector('span').textContent = reactTo(topic).replace('\n', '');
 }
 
-function setPlatform(useWindows, initial = false) {
-  unix.setAttribute('aria-pressed', !useWindows);
-  windows.setAttribute('aria-pressed', useWindows);
+function setInstallMethod(id, initial = false) {
+  activeMethod = installMethods[id];
+  for (const button of methodButtons) button.setAttribute('aria-pressed', button.id === id);
   copyCommand.textContent = '复制命令';
-  installer.querySelector('code').textContent = useWindows
-    ? `git clone ${repo}.git\ncd claude-code-zh-cn\npowershell -NoProfile -ExecutionPolicy Bypass -File install.ps1`
-    : `curl -fsSL ${repo}/releases/latest/download/install-remote.sh | bash`;
-  document.querySelector('#install-hint').textContent =
-    useWindows ? '请先安装 Claude Code、Node.js 和 Git。在 PowerShell 运行以上命令，再重启 Claude Code。' : '请先安装 Claude Code 和 Node.js。在终端运行以上命令，再重启 Claude Code。';
+  const code = installer.querySelector('code');
+  code.replaceChildren();
+  for (const command of activeMethod.command.split('\n')) {
+    const line = document.createElement('span');
+    line.textContent = command;
+    if (code.childElementCount) code.append('\n');
+    code.append(line);
+  }
+  document.querySelector('#install-hint').textContent = activeMethod.hint;
   if (!initial) {
-    installReply(useWindows ? 'windows' : 'unix');
+    installReply(id);
     installer.scrollIntoView({ block: 'nearest' });
   }
 }
 
-setPlatform(navigator.platform.startsWith('Win'), true);
+function openMarketplace() {
+  setInstallMethod('marketplace');
+  copyCommand.focus({ preventScroll: true });
+}
+
+setInstallMethod(navigator.platform.startsWith('Win') ? 'windows' : 'unix', true);
 document.querySelector('a[href="#installer"]').onclick = () => installReply('install');
-unix.onclick = () => setPlatform(false);
-windows.onclick = () => setPlatform(true);
+for (const button of methodButtons) button.onclick = () => setInstallMethod(button.id);
 copyCommand.onclick = async () => {
+  const method = activeMethod;
   const copied = await copy(installer.querySelector('code'), copyCommand);
-  if (copied === undefined) return;
-  const success = windows.getAttribute('aria-pressed') === 'true' ? 'copiedWindows' : 'copied';
-  installReply(copied ? success : 'manual');
+  if (copied === undefined || method !== activeMethod) return;
+  installReply(copied ? method.copied : 'manual');
 };
 
 async function copy(code, button) {
