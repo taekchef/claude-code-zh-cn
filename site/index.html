@@ -39,6 +39,29 @@
 
     <div class="splash">
       <div class="scenery">
+        <svg class="sky" viewBox="0 0 416 114" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+          <defs>
+            <path id="star" d="M3 0h1v2h1v1h2v1H5v1H4v2H3V5H2V4H0V3h2V2h1z"/>
+            <path id="spark" d="M1 0h1v1h1v1H2v1H1V2H0V1h1z"/>
+            <g id="cloud">
+              <path d="M0 9h3V7h3V6h4V3h2V1h3V0h8v1h3v2h2v3h2V5h5v1h2v2h2v1h4v1h2v2H0zm2 2h41v-1h-5V9h-2V7h-2V6h-3v1h-4V4h-2V2h-3V1h-6v1h-3v2h-2v3H7v1H4v2H2z" fill-rule="evenodd"/>
+              <path d="M6 9h5V8h3V7h2v2h10v1h-9v1H4v-1h2zm25 0h4v1h-4z" opacity=".5"/>
+              <path d="M7 14h7v1H7zm11 0h2v1h-2zm19-1h4v1h-4z" opacity=".8"/>
+            </g>
+          </defs>
+          <use href="#star" x="31" y="43" class="glint" style="--delay: 2s"/>
+          <use href="#star" x="283" y="32" class="glint" style="--delay: 10s"/>
+          <use href="#star" x="384" y="59" class="glint" style="--delay: 19s"/>
+          <use href="#spark" x="62" y="24"/>
+          <use href="#spark" x="128" y="61" class="glint" style="--delay: 15s"/>
+          <use href="#spark" x="296" y="78" class="glint" style="--delay: 6s"/>
+          <use href="#spark" x="355" y="10"/>
+          <path d="M15 26h1v1h-1zm100 0h1v1h-1zm182 24h1v1h-1zm24-36h1v1h-1z"/>
+          <use class="near-cloud" href="#cloud" x="67" y="40"/>
+          <g class="distant-cloud">
+            <use href="#cloud" transform="translate(379 18) scale(.6)"/>
+          </g>
+        </svg>
         <div class="clawd" data-outfit="hanfu">
           <button type="button" id="mascot" aria-label="听 Clawd 说下一句" aria-describedby="dialogue">
             <svg viewBox="0 0 36 24" fill="currentColor" aria-hidden="true" shape-rendering="crispEdges">

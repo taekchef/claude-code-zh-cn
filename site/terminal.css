@@ -86,6 +86,29 @@ nav a span[aria-hidden] { font: 20px/1 var(--mono); margin-left: .3em; }
   padding-bottom: 27.404%;
   background: center bottom / 100% 100% no-repeat url("./assets/landscape.svg");
 }
+.sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .near-cloud { animation: drift-near 24s ease-in-out -12s infinite alternate; }
+  .distant-cloud { animation: drift-far 18s ease-in-out -5s infinite alternate; }
+  .glint { animation: starlight 22s ease-in-out var(--delay) infinite both; }
+}
+@keyframes drift-near {
+  from { transform: translateX(-9px); }
+  to { transform: translateX(9px); }
+}
+@keyframes drift-far {
+  to { transform: translateX(5px); }
+}
+@keyframes starlight {
+  0%, 7%, 100% { opacity: .84; }
+  2.5% { opacity: .56; }
+  4.5% { opacity: 1; }
+}
 .clawd {
   position: absolute;
   left: 81.6%;
@@ -311,6 +334,7 @@ pre code { font: inherit; }
   .splash, .active .splash { padding-bottom: 78px; }
 }
 @media (max-width: 900px) {
+  .distant-cloud { display: none; }
   .session { width: 86%; }
   .splash { padding-top: clamp(18px, 10svh - 54px, 70px); }
   #waiting { font-size: 17px; top: 2px; }
