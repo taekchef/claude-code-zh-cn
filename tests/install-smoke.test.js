@@ -714,3 +714,30 @@ test(
     assert.equal(readUserPath(powershell), beforeUserPath, "smoke must not mutate persistent Windows user PATH");
   }
 );
+
+test("failed plugin ID migration restores both files byte for byte", t => {
+  const { migrate } = require("../plugin/scripts/migrate-plugin-id.js");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "cczh-id-rollback-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const settings = path.join(root, "settings.json");
+  const directory = path.join(root, "plugins");
+  const registry = path.join(directory, "installed_plugins.json");
+  fs.mkdirSync(directory);
+  const oldId = "claude-code-zh-cn@claude-code-zh-cn";
+  const raw = "\uFEFF" + JSON.stringify({ enabledPlugins: { [oldId]: false }, language: "中文" }) + "\r\n";
+  const installed = JSON.stringify({ version: 2, plugins: { [oldId]: [{ scope: "user" }] } });
+  fs.writeFileSync(settings, raw);
+  fs.writeFileSync(registry, installed);
+  const rename = fs.renameSync;
+  const resolved = fs.realpathSync(settings);
+  t.mock.method(fs, "renameSync", (from, to) => {
+    if (process.platform === "win32") assert.equal(fs.existsSync(to), false);
+    if (to === resolved) throw new Error("simulated settings write failure");
+    rename(from, to);
+  });
+  assert.throws(() => migrate(settings), /simulated settings write failure/);
+  assert.equal(fs.readFileSync(settings, "utf8"), raw);
+  assert.equal(fs.readFileSync(registry, "utf8"), installed);
+  assert.deepEqual(fs.readdirSync(directory), ["installed_plugins.json"]);
+  assert.deepEqual(fs.readdirSync(root).sort(), ["plugins", "settings.json"]);
+});

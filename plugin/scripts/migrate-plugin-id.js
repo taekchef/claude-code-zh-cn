@@ -17,12 +17,30 @@ function read(file) {
 function replace({ target, raw }, content) {
   const dir = fs.mkdtempSync(path.join(path.dirname(target), ".cc-zh-cn-"));
   const staged = path.join(dir, "staged");
+  const original = path.join(dir, "original");
+  const windows = process.platform === "win32";
+  let keepBackup = false;
   try {
     fs.writeFileSync(staged, content, { mode: fs.statSync(target).mode & 0o777 });
+    if (windows) fs.copyFileSync(target, original);
     if (fs.readFileSync(target, "utf8") !== raw) throw new Error("Claude Code 配置已变化，请重新运行安装脚本");
-    fs.renameSync(staged, target);
+    // NTFS 上先腾出目标路径。写入失败时只在路径仍为空时还原，否则保留备份。
+    if (windows) fs.unlinkSync(target);
+    try {
+      fs.renameSync(staged, target);
+    } catch (error) {
+      if (windows) {
+        try {
+          fs.copyFileSync(original, target, fs.constants.COPYFILE_EXCL);
+        } catch (restoreError) {
+          keepBackup = true;
+          throw new Error(`无法还原 ${target}，原文件保存在 ${original}`, { cause: restoreError });
+        }
+      }
+      throw error;
+    }
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    if (!keepBackup) fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
   }
 }
 
