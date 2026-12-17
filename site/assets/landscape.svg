@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 416 114" fill="#fffbe0" shape-rendering="crispEdges">
+  <g transform="translate(0 13) scale(.875)">
+    <!-- The distant pass and the lower line of the rampart. -->
+    <path d="M76 82h5v-2h4v5h4v-2h4v5h4v-2h4v3h5v-3h3v-3h3v-3h3v-3h3v-2h9v4h3v4h3v4h3v4h4v3h5v3h6v2h6v2H76z"/>
+    <path d="M112 67h3v2h3v-2h3v2h3v-2h3v4h-1v9h-13v-9h-1z"/>
+    <path fill="#db5937" d="M116 73h2v4h-2zm5 0h2v4h-2zM78 87h6v3h8v3h15v-3h4v-4h3v-3h3v-3h9v2h-8v3h-3v3h-3v4h-4v3H91v-3h-8v-3h-5z"/>
+
+    <!-- Foreground pass, with a pennant and three arched windows. -->
+    <path d="M0 89h5v3h5v-3h5v3h5v-6h5v3h5v-6h5v3h5v-6h5v3h6v-6h5v24H0z"/>
+    <path fill="#db5937" d="M0 95h21v-3h10v-3h10v-3h12v2H42v3H32v3H22v3H0z"/>
+    <path d="M65 57h2v1h7v2h7v1h-2v2h2v1h-8v-1h-6v10h-2z"/>
+    <path d="M52 70h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v6h-2v10h1v6h1v5h1v4H51v-4h1v-5h1v-6h1V76h-2z"/>
+    <path fill="#db5937" d="M57 78h1v-1h2v1h1v4h-4zm7 0h1v-1h2v1h1v4h-4zm7 0h1v-1h2v1h1v4h-4zM54 84h24v1H54zm7 17V91h1v-1h1v-1h6v1h1v1h1v10z"/>
+  </g>
+
+  <path d="M0 101h416v1H0z"/>
+  <path d="M22 105h13v1H22zm30 2h5v1h-5zm23-2h19v1H75zm25 0h3v1h-3zm178 0h8v1h-8zm39 1h4v1h-4zm8 0h14v1h-14zm51-1h11v1h-11z"/>
+</svg>

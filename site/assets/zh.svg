@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 322 153" fill="#fffbe0">
+  <title>中文</title>
+  <path fill-rule="evenodd" d="M60 0h15v30h60v72h-15V92H75v61H60V92H15v10H0V30h60zM15 42v38h45V42zm60 0v38h45V42z"/>
+  <path d="M228 0h15v10h10v12h-15V12h-10zm-61 30h155v12H167z"/>
+  <path id="stroke" d="M197 50h15v20h10v20h10v10h10v10h10v10h10v10h20v10h40v13h-35v-10h-20v-10h-20v-10h-10v-10h-10v-11h-10V92h-10V72h-10z"/>
+  <use href="#stroke" transform="translate(489 0) scale(-1 1)"/>
+</svg>
