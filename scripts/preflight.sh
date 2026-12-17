@@ -170,10 +170,10 @@ else
 fi
 
 step "Verify upstream compatibility"
-run node scripts/verify-upstream-compat.js
+TMP_DIR="$(mktemp -d)"
+run node scripts/verify-upstream-compat.js --packages-dir "$TMP_DIR/packages"
 
 step "Check translation sentinels"
-TMP_DIR="$(mktemp -d)"
 VERSION="$(node -e 'const config=require("./scripts/upstream-compat.config.json"); process.stdout.write(config.support.npm.stable.representatives.slice(-1)[0]);')"
 PACK_OUTPUT="$TMP_DIR/npm-pack-output.txt"
 printf '+ npm pack @anthropic-ai/claude-code@%s --silent\n' "$VERSION"
@@ -188,7 +188,7 @@ node patch-cli.js "$TMP_DIR/package/cli.js" cli-translations.json >/dev/null
 run node scripts/check-translation-sentinels.js "$TMP_DIR/package/cli.js"
 
 step "Check support matrix drift"
-run node scripts/generate-support-matrix.js
+run node scripts/generate-support-matrix.js --packages-dir "$TMP_DIR/packages"
 run git diff --exit-code docs/support-matrix.md
 
 step "Check README support window drift"

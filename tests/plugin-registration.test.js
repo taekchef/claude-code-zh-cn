@@ -581,3 +581,48 @@ test("Windows install and uninstall scripts mirror the verified official-plugin 
   assert.match(uninstall, /cc-zh-cn@claude-code-zh-cn/);
   assert.match(uninstall, /--standalone/);
 });
+
+test("a disabled legacy install migrates before the first CLI lookup and stays disabled", { skip: unixShellRequired }, t => {
+  const c = createInstallContext("disabled-installed");
+  t.after(() => fs.rmSync(c.tmp, { recursive: true, force: true }));
+  const oldId = "claude-code-zh-cn@claude-code-zh-cn";
+  const id = "cc-zh-cn@claude-code-zh-cn";
+  const registry = path.join(c.home, ".claude/plugins/installed_plugins.json");
+  const user = { scope: "user", installPath: "/original", version: "2.23.0" };
+  const project = { scope: "project", projectPath: "/other", installPath: "/other-plugin" };
+  writeJson(registry, { version: 2, plugins: { [oldId]: [project, user], other: [user] } });
+  writeJson(c.settingsFile, {
+    enabledPlugins: { [oldId]: false, other: true },
+    pluginConfigs: { [oldId]: { options: { language: "zh-CN" } }, other: { options: { keep: true } } },
+  });
+  for (const args of [[], ["--update-only"]]) {
+    const result = runInstall(c, args);
+    assert.equal(result.status, 0, result.stderr);
+    const settings = JSON.parse(fs.readFileSync(c.settingsFile));
+    assert.deepEqual(settings.enabledPlugins, { [id]: false, other: true });
+    assert.deepEqual(settings.pluginConfigs, { [id]: { options: { language: "zh-CN" } }, other: { options: { keep: true } } });
+    assert.deepEqual(JSON.parse(fs.readFileSync(registry)).plugins, { [id]: [user], [oldId]: [project], other: [user] });
+    assert.equal(standaloneHooks(settings, c.pluginRoot).length, 0);
+  }
+  const calls = fs.readFileSync(c.fake.log, "utf8");
+  assert.doesNotMatch(calls, /plugin install |plugin enable /);
+  assert.match(calls, /plugin update cc-zh-cn@claude-code-zh-cn --scope user/);
+});
+
+test("migrating twice preserves newer settings and never invents a missing user install", t => {
+  const { migrate } = require("../plugin/scripts/migrate-plugin-id.js");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "cczh-id-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const file = path.join(root, "settings.json");
+  const oldId = "claude-code-zh-cn@claude-code-zh-cn", id = "cc-zh-cn@claude-code-zh-cn";
+  writeJson(file, {
+    enabledPlugins: { [oldId]: true, [id]: false },
+    pluginConfigs: { [oldId]: { options: { a: 1, b: 2 } }, [id]: { options: { b: 3 } } },
+  });
+  migrate(file);
+  const once = fs.readFileSync(file, "utf8");
+  migrate(file);
+  assert.equal(fs.readFileSync(file, "utf8"), once);
+  assert.deepEqual(JSON.parse(once), { enabledPlugins: { [id]: false }, pluginConfigs: { [id]: { options: { a: 1, b: 3 } } } });
+  assert.equal(fs.existsSync(path.join(root, "plugins/installed_plugins.json")), false);
+});
