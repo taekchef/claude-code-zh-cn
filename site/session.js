@@ -1,6 +1,6 @@
 // Only the example conversation lives here. No credentials, shell or local filesystem.
 const session = {
-  name: '中文首页', replies: [], edited: false, permission: '询问', goal: '',
+  name: '中文终端体验', replies: [], edited: false, permission: '询问', goal: '',
   model: 'default', theme: 'auto', effort: 'auto', advisor: 'off', fast: 'off',
   'output-style': 'chinese', tui: 'classic', autocompact: 'auto',
   dir: '~/project', dirs: [], sandbox: false, focus: false, memory: true,
@@ -35,7 +35,7 @@ function runCommand(name, args = '') {
   const again = () => runCommand(name);
   const selection = key => settings[key][session[key]];
   const last = session.replies.at(-1);
-  const recap = last || '还没有对话，试试修改首页的欢迎语。';
+  const recap = last || '还没有对话，试试「' + question + '」。';
   const panel = (text, items = [all], heading = title) => {
     show('/' + name, '<p class="welcome"></p><p class="answer"></p>', [...items, back]);
     output.firstElementChild.textContent = heading;
@@ -97,8 +97,12 @@ function runCommand(name, args = '') {
         [commandButton('usage'), commandButton('resume')], '用量 · 活动统计');
       break;
     case 'chinese':
-      panel('已切换为中文。语言设置、187 个等待动词和 41 条提示已更新。重启 Claude Code 后加载中文界面。',
-        [tryDemo, commandButton('english'), toInstall], '中文插件 · /chinese 或 /zh');
+      show('/chinese', `
+        <p class="welcome">汉化前后</p>
+        <dl class="examples">正在加载翻译…</dl>
+        <p class="note">安装后输入 /chinese 或 /zh，重启 Claude Code 即可切换为中文。</p>`,
+        [action('体验中文权限确认', demo), commandButton('english'), toInstall, back]);
+      showExamples(output.querySelector('.examples'));
       break;
     case 'english':
       panel('已切换为英文。中文设置、等待动词和提示已移除。重启 Claude Code 后加载英文界面。\nWelcome back!　·　? for shortcuts',
@@ -161,7 +165,7 @@ function runCommand(name, args = '') {
       break;
     case 'rewind':
       if (!session.edited) return panel('还没有可回退的编辑。', [tryDemo]);
-      panel('修改首页欢迎语之前 · index.html', [action('还原示例文件与对话', () => {
+      panel('修改服务端口之前 · config.json', [action('还原示例文件与对话', () => {
         session.edited = false;
         session.replies = [];
         panel('已回到修改前的检查点。', [commandButton('diff'), tryDemo]);
@@ -169,13 +173,13 @@ function runCommand(name, args = '') {
       break;
     case 'diff':
       if (!session.edited) return panel('示例工作区没有改动。', [tryDemo]);
-      show('/diff', '<p class="welcome">index.html　+1 −1</p>' + diff,
+      show('/diff', '<p class="welcome">config.json　+1 −1</p>' + diff,
         [commandButton('verify'), commandButton('rewind'), back]);
       break;
     case 'code-review':
     case 'verify':
       if (name === 'code-review' && args.startsWith('ultra')) return runCommand('ultrareview');
-      panel(session.edited ? 'index.html · 标题从 Hello, world! 变为「你好，世界！」。仅预览示例改动，未连接本地项目。' :
+      panel(session.edited ? editSummary + '仅预览示例改动，未连接本地项目。' :
         '示例工作区还没有变更。', [session.edited ? commandButton('diff') : tryDemo]);
       break;
     case 'buddy':

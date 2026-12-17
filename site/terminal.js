@@ -4,14 +4,14 @@ const input = document.querySelector('#command');
 const output = document.querySelector('#output');
 const choices = document.querySelector('#choices');
 const keys = document.querySelector('#keys');
-const homeSummary = output.innerHTML;
 const installer = document.querySelector('#installer');
 const copyCommand = document.querySelector('#copy-command');
 const unix = document.querySelector('#unix');
 const windows = document.querySelector('#windows');
 const back = ['', '返回主菜单', home];
 const all = ['', '查看全部命令', () => edit('/')];
-const question = '把首页的欢迎语改成中文';
+const question = '把服务端口改成 8080';
+const editSummary = '已将示例文件 config.json 的端口从 3000 改为 8080。';
 const tryDemo = ['', question, demo];
 const toInstall = ['', '查看安装命令', () => document.querySelector('a[href="#installer"]').click()];
 const byName = new Map(commandList.map(row => [row[0].split(' ')[0], row]));
@@ -87,32 +87,35 @@ function show(command, content, items, isHome = false) {
 }
 
 function home() {
-  show('/chinese', homeSummary, [tryDemo, commandButton('help'), commandButton('model'), commandButton('english')], true);
+  show('/chinese', '', [
+    ['/chinese', '查看汉化效果', () => runCommand('chinese')],
+    commandButton('help'), commandButton('model'), commandButton('english'),
+  ], true);
 }
 
 function demo() {
   if (session.edited) {
-    show(question, '<p class="welcome">示例首页已经显示「你好，世界！」</p>', [
+    show(question, '<p class="welcome">示例服务端口已经是 8080。</p>', [
       commandButton('diff'), commandButton('rewind'), back,
     ]);
     return;
   }
   started = Date.now();
   show(question, `
-    <p>● 读取文件 index.html</p>
+    <p>● 读取示例文件 config.json</p>
     <p class="working">光合作用中…</p>
     <p class="detail">提示 · 使用 /theme 切换颜色主题</p>`,
     [['', '跳过等待', editFile], ['', '中断', cancel]]);
   pending = setTimeout(editFile, 2200);
 }
 
-const diff = '<pre class="diff">− &lt;h1&gt;Hello, world!&lt;/h1&gt;\n+ &lt;h1&gt;你好，世界！&lt;/h1&gt;</pre>';
+const diff = '<pre class="diff">− "port": 3000\n+ "port": 8080</pre>';
 
 function editFile() {
   if (session.permission === '允许') return runTest();
   if (session.permission === '拒绝') return cancel();
   show(question, `
-    <p>● 编辑文件 index.html</p>
+    <p>● 编辑示例文件 config.json</p>
     ${diff}
     <p>允许 Claude 修改这个文件吗？</p>`, [
     ['', '是，允许本次编辑', runTest],
@@ -127,9 +130,9 @@ function editFile() {
 function runTest() {
   session.edited = true;
   show(question, `
-    <p>● 已将示例欢迎语改为「你好，世界！」</p>
+    <p>● ${editSummary}</p>
     <pre>npm test</pre>
-    <p>允许运行这条命令，检查首页显示是否正常吗？</p>`, [
+    <p>允许运行这条命令，检查端口配置吗？</p>`, [
     ['', '是，运行测试', () => finish(true)],
     ['', '否，跳过测试', () => finish(false)],
     back,
@@ -138,10 +141,10 @@ function runTest() {
 
 function finish(tested) {
   const seconds = Math.max(1, Math.round((Date.now() - started) / 1000));
-  session.replies.push('已更新 index.html，首页现在显示「你好，世界！」');
+  session.replies.push(editSummary);
   show(question, `
-    <p>● 已更新 index.html，首页现在显示「你好，世界！」</p>
-    <p class="detail">${tested ? '✓ 示例标题与预期一致' : '已跳过测试'} · 琢磨了 ${seconds} 秒</p>
+    <p>● ${editSummary}</p>
+    <p class="detail">${tested ? '✓ 示例端口与预期一致' : '已跳过测试'} · 琢磨了 ${seconds} 秒</p>
     <p class="note">仅操作了示例，未修改本地文件或执行命令。</p>`, [
     commandButton('diff'), toInstall, back,
   ]);

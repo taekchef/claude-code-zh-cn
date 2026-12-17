@@ -13,7 +13,7 @@
   <script defer src="./commands.js"></script>
   <script defer src="./session.js"></script>
   <script defer src="./terminal.js"></script>
-  <script defer src="./verbs.js"></script>
+  <script defer src="./localization.js"></script>
 </head>
 <body id="top">
   <main class="screen">
@@ -119,10 +119,15 @@
     </div>
 
     <section class="session" aria-label="Claude Code 中文终端演示">
-      <button type="button" id="waiting" class="working"></button>
-      <div id="output" aria-live="polite" aria-atomic="true">
-        <p class="detail">2,314 条<span class="extra">界面</span>翻译 · 187 个<span class="extra">等待</span>动词 · 41 条<span class="extra">中文</span>提示</p>
+      <div class="overview">
+        <button type="button" id="waiting" class="working"></button>
+        <p class="coverage" hidden>
+          <span><span id="translation-count"></span><span class="unit"> 条<span class="extra">界面</span></span>翻译</span>
+          <span><span id="verb-count"></span><span class="unit"> 个<span class="extra">等待</span></span>动词</span>
+          <span><span id="tip-count"></span><span class="unit"> 条<span class="extra">中文</span></span>提示</span>
+        </p>
       </div>
+      <div id="output" aria-live="polite" aria-atomic="true"></div>
       <div id="choices" aria-label="选择操作"></div>
       <noscript><a href="https://github.com/taekchef/claude-code-zh-cn#readme">查看安装步骤和使用文档 ↗</a></noscript>
       <footer>

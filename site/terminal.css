@@ -215,6 +215,21 @@ h1 img { display: block; margin: .88em auto 0; width: 7.8em; height: auto; }
   line-height: 1.48;
 }
 #output { overflow-wrap: anywhere; }
+.overview { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.active .overview { display: none; }
+.coverage:not([hidden]) { display: flex; white-space: nowrap; }
+.coverage { font-size: 18px; opacity: .9; }
+.coverage > span + span::before { content: "·"; margin: 0 .55em; }
+.examples {
+  display: grid;
+  grid-template-columns: max-content auto;
+  min-height: calc(3lh + .24em);
+  align-content: start;
+  gap: .12em 1em;
+  margin: .45em 0;
+}
+.examples dd { margin: 0; }
+.examples dd::before { content: "→"; margin-right: 1em; }
 .welcome, #waiting { font-size: 24px; }
 .welcome::before { content: "✳"; font: bold .9em var(--mono); margin-right: .55em; }
 .detail { padding-left: 1.55em; opacity: .9; margin-top: 3px; }
@@ -284,15 +299,12 @@ kbd { font: 500 .88em/1 var(--mono); }
 .note { opacity: .9; }
 .working::before { content: "✳"; display: inline-block; margin-right: .55em; font-family: var(--mono); animation: rotate 1.6s steps(12) infinite; }
 #waiting {
-  align-self: flex-start;
   text-align: left;
-  min-width: 9em;
   margin: 0;
   white-space: nowrap;
 }
 #waiting::before { width: .75em; text-align: center; }
 #waiting:empty { visibility: hidden; }
-.active #waiting { display: none; }
 #waiting[aria-pressed=true]::before { content: "▶"; animation: none; }
 #waiting:hover { text-decoration: underline; text-underline-offset: .22em; }
 @keyframes rotate { to { transform: rotate(1turn); } }
@@ -334,6 +346,8 @@ pre code { font: inherit; }
 @media (max-width: 900px) {
   .distant-cloud { display: none; }
   .session { width: 86%; }
+  .coverage { font-size: 16px; }
+  .coverage .extra { display: none; }
   .splash { padding-top: clamp(18px, 10svh - 54px, 70px); }
   .install-heading { grid-template-columns: 1fr auto; }
   .install-heading p { grid-area: 2 / 1 / 3 / -1; font-size: clamp(15px, 4.2vw, 17px); }
@@ -385,7 +399,8 @@ pre code { font: inherit; }
   footer { font-size: 16px; }
   .keys { gap: 16px; }
   .keys span { display: none; }
-  .detail .extra { display: none; }
+  .examples { font-size: clamp(15px, 4.4vw, 18px); gap: .12em .6em; }
+  .examples dd::before { margin-right: .6em; }
   .active .splash { padding: 24px 0 max(84px, 4.6vw + 64px); }
   .active h1 { font-size: 22px; }
   .active #prompt { margin-top: 20px; }
@@ -395,6 +410,12 @@ pre code { font: inherit; }
   pre { padding: .45em .6em; }
   pre { font-size: .78em; line-height: 1.45; }
   .keys button { min-height: 36px; }
+}
+@media (max-width: 560px) {
+  #waiting { font-size: clamp(14px, 4.35vw, 20px); }
+  .coverage { gap: .6em; font-size: clamp(12px, 3.55vw, 16px); }
+  .coverage > span > :first-child { margin-right: clamp(0px, 3vw - 10px, .2em); }
+  .coverage .unit, .coverage > span + span::before { display: none; }
 }
 @media (max-width: 440px) {
   nav a:last-child { font-size: 0; gap: 0; }

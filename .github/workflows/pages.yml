@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "cli-translations.json"
+      - "tips/zh-CN.json"
       - "verbs/zh-CN.json"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
