@@ -1,7 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 416 114" fill="#fffbe0" shape-rendering="crispEdges">
+  <style>
+    @media (max-width: 900px) { #distant-cloud { display: none } }
+  </style>
   <defs>
     <path id="star" d="M3 0h1v2h1v1h2v1H5v1H4v2H3V5H2V4H0V3h2V2h1z"/>
     <path id="spark" d="M1 0h1v1h1v1H2v1H1V2H0V1h1z"/>
+    <g id="cloud">
+      <path d="M0 9h3V7h3V6h4V3h2V1h3V0h8v1h3v2h2v3h2V5h5v1h2v2h2v1h4v1h2v2H0zm2 2h41v-1h-5V9h-2V7h-2V6h-3v1h-4V4h-2V2h-3V1h-6v1h-3v2h-2v3H7v1H4v2H2z" fill-rule="evenodd"/>
+      <path d="M6 9h5V8h3V7h2v2h10v1h-9v1H4v-1h2zm25 0h4v1h-4z" opacity=".5"/>
+      <path d="M7 14h7v1H7zm11 0h2v1h-2zm19-1h4v1h-4z" opacity=".8"/>
+    </g>
   </defs>
   <use href="#star" x="31" y="43"/>
   <use href="#star" x="283" y="32"/>
@@ -9,9 +17,10 @@
   <use href="#spark" x="62" y="24"/>
   <use href="#spark" x="128" y="61"/>
   <use href="#spark" x="296" y="78"/>
-  <use href="#spark" x="366" y="19"/>
-  <path d="M15 26h1v1h-1zm100 0h1v1h-1zm182 24h1v1h-1zm24-36h1v1h-1zm73 22h1v1h-1z"/>
-  <path fill-rule="evenodd" transform="translate(77 40)" d="M0 10h4V8h4V6h4V3h2V1h3V0h7v1h3v2h2v3h5v2h4v2h4v2H0zm4 1h34v-1h-2V9h-4V7h-5V4h-2V2h-3V1h-4v1h-3v2h-2v3H9v2H6v1H4zM8 14h11v1H8zm16 0h3v1h-3z"/>
+  <use href="#spark" x="355" y="10"/>
+  <path d="M15 26h1v1h-1zm100 0h1v1h-1zm182 24h1v1h-1zm24-36h1v1h-1z"/>
+  <use href="#cloud" x="67" y="40"/>
+  <use id="distant-cloud" href="#cloud" transform="translate(379 18) scale(.6)"/>
   <g transform="translate(0 13) scale(.875)">
     <!-- The distant pass and the lower line of the rampart. -->
     <path d="M76 82h5v-2h4v5h4v-2h4v5h4v-2h4v3h5v-3h3v-3h3v-3h3v-3h3v-2h9v4h3v4h3v4h3v4h4v3h5v3h6v2h6v2H76z"/>
