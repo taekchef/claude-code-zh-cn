@@ -6,6 +6,7 @@ on:
     paths:
       - "site/**"
       - "scripts/generate-site-data.js"
+      - ".claude-plugin/marketplace.json"
       - "cli-translations.json"
       - "tips/zh-CN.json"
       - "verbs/zh-CN.json"

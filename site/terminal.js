@@ -339,7 +339,7 @@ const installMethods = {
   ],
   marketplace: [
     `claude plugin marketplace add --scope user ${repo}`,
-    'claude plugin install claude-code-zh-cn@claude-code-zh-cn --scope user',
+    `claude plugin install ${siteCatalog.pluginId} --scope user`,
   ],
 };
 

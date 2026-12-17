@@ -243,7 +243,7 @@ function runCommand(name, args = '') {
       break;
     case 'plugin':
       if (args === 'marketplace' || args === 'install') return openMarketplace();
-      panel('claude-code-zh-cn　·　简体中文本地化\n/chinese 或 /zh 切换中文　/english 或 /en 切换英文',
+      panel(siteCatalog.pluginId + '　·　简体中文本地化\n/chinese 或 /zh 切换中文　/english 或 /en 切换英文',
         [action('通过插件市场安装', openMarketplace), commandButton('hooks'), commandButton('chinese')], '插件 · 中文插件示例');
       break;
     case 'skills':
