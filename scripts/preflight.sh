@@ -177,7 +177,7 @@ TMP_DIR="$(mktemp -d)"
 VERSION="$(node -e 'const config=require("./scripts/upstream-compat.config.json"); process.stdout.write(config.support.npm.stable.representatives.slice(-1)[0]);')"
 PACK_OUTPUT="$TMP_DIR/npm-pack-output.txt"
 printf '+ npm pack @anthropic-ai/claude-code@%s --silent\n' "$VERSION"
-if ! (cd "$TMP_DIR" && npm pack @anthropic-ai/claude-code@${VERSION} --silent >"$PACK_OUTPUT"); then
+if ! (cd "$TMP_DIR" && npm pack @anthropic-ai/claude-code@${VERSION} --silent --cache "$TMP_DIR/npm-cache" >"$PACK_OUTPUT"); then
   echo "preflight: npm pack failed for @anthropic-ai/claude-code@$VERSION" >&2
   exit 1
 fi

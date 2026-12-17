@@ -71,7 +71,7 @@ jobs:
           VERSION="${{ steps.version.outputs.version }}"
           JSON_PATH="${RUNNER_TEMP}/native-latest-candidate-${VERSION}.json"
           set +e
-          node scripts/verify-upstream-compat.js --baseline "${VERSION}" --skip-latest --native-macos-arm64 --json > "$JSON_PATH"
+          node scripts/verify-upstream-compat.js --baseline "${VERSION}" --skip-latest --native-macos-arm64 --json --verify-install > "$JSON_PATH"
           STATUS=$?
           set -e
           echo "json_path=${JSON_PATH}" >> "$GITHUB_OUTPUT"
@@ -253,22 +253,11 @@ jobs:
           $Version = "${{ steps.version.outputs.version }}"
           $JsonPath = Join-Path $env:RUNNER_TEMP "windows-native-latest-candidate-$Version.json"
           $ErrorActionPreference = "Continue"
-          node scripts/verify-upstream-compat.js --baseline "$Version" --skip-latest --native-windows-x64 --json > $JsonPath
+          node scripts/verify-upstream-compat.js --baseline "$Version" --skip-latest --native-windows-x64 --json --verify-install > $JsonPath
           $Status = $LASTEXITCODE
           $ErrorActionPreference = "Stop"
           "json_path=$JsonPath" >> $env:GITHUB_OUTPUT
           exit $Status
-
-      - name: Verify Windows install lifecycle
-        shell: pwsh
-        run: |
-          $Report = Get-Content "${{ steps.verify.outputs.json_path }}" -Raw | ConvertFrom-Json
-          $Result = $Report.results[0]
-          if ($Result.nativeVerification.container -eq "bytecode") {
-            $Binary = $Result.nativeVerification.bytecodeTranslations.backup -replace '\.zh-cn-backup$', ''
-            node scripts/verify-native-install.js "$Binary"
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
 
       - name: Upload Windows native candidate JSON
         if: always()
@@ -449,7 +438,7 @@ jobs:
           VERSION="${INPUT_VERSION:-$(npm view @anthropic-ai/claude-code version)}"
           JSON_PATH="${RUNNER_TEMP}/linux-native-candidate-${VERSION}.json"
           echo "json_path=${JSON_PATH}" >> "$GITHUB_OUTPUT"
-          node scripts/verify-upstream-compat.js --baseline "$VERSION" --skip-latest --native-linux-x64 --fail-on-skip --json > "$JSON_PATH"
+          node scripts/verify-upstream-compat.js --baseline "$VERSION" --skip-latest --native-linux-x64 --fail-on-skip --json --verify-install > "$JSON_PATH"
           node scripts/promote-native-candidate.js --candidate "$JSON_PATH" --platform linux
       - name: Upload Linux native candidate JSON
         if: always()

@@ -740,6 +740,13 @@ function cmdSources() {
   if (!lief) throw new Error("node-lief dependency missing");
   const { bunData, bunOffsets, moduleStructSize } = extractNativeBun(lief, binaryPath);
   const modules = getStringPointerContent(bunData, bunOffsets.modulesPtr);
+  if (isAot(bunData)) {
+    const { collectAotStrings } = require("./scripts/patch-aot.js");
+    const literals = collectAotStrings(bunData.subarray(AOT_OFFSET));
+    if (!literals.length) throw new Error("No AOT string constants found");
+    fs.writeFileSync(outputPath, literals.map(value => JSON.stringify(value)).join("\n"));
+    return;
+  }
   const sources = [];
   for (let offset = 0; offset < modules.length; offset += moduleStructSize) {
     const mod = parseCompiledModule(modules, offset, moduleStructSize);

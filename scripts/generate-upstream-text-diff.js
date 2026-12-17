@@ -169,7 +169,7 @@ function downloadPackage(packageName, version, packagesDir) {
   }
 
   fs.mkdirSync(versionRoot, { recursive: true });
-  const tarball = execFile("npm", ["pack", `${packageName}@${version}`, "--silent"], {
+  const tarball = execFile("npm", ["pack", `${packageName}@${version}`, "--silent", "--cache", path.join(versionRoot, ".npm")], {
     cwd: versionRoot,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
@@ -179,6 +179,8 @@ function downloadPackage(packageName, version, packagesDir) {
     stdio: ["ignore", "ignore", "pipe"],
   });
 
+  fs.rmSync(path.join(versionRoot, tarball), { force: true });
+  fs.rmSync(path.join(versionRoot, ".npm"), { recursive: true, force: true });
   const shapeError = packageShapeError(packageDir);
   if (shapeError) {
     fail(`Downloaded package ${packageName}@${version} is incomplete: ${shapeError}`);
@@ -192,7 +194,7 @@ function resolvePackageDir(config, args, version) {
     return findFixturePackage(args.fixturesDir, version);
   }
 
-  const packagesDir = args.packagesDir || path.join(os.tmpdir(), "claude-code-zh-cn-text-diff-cache");
+  const packagesDir = args.packagesDir || args.workDir;
   return downloadPackage(resolvePackageName(config, args, version), version, packagesDir);
 }
 
@@ -216,6 +218,15 @@ function checkNativePlatform(args) {
 }
 
 function readPackageJs(config, args, version) {
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "cczh-text-diff-"));
+  try {
+    return readPackageSource(config, { ...args, workDir }, version);
+  } finally {
+    fs.rmSync(workDir, { recursive: true, force: true, maxRetries: 3 });
+  }
+}
+
+function readPackageSource(config, args, version) {
   const packageDir = resolvePackageDir(config, args, version);
   const legacyCli = path.join(packageDir, "cli.js");
   if (fs.existsSync(legacyCli)) {
@@ -229,8 +240,7 @@ function readPackageJs(config, args, version) {
     : path.join(packageDir, "claude");
   if (fs.existsSync(nativeBinary)) {
     checkNativePlatform(args);
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "cczh-text-diff-"));
-    const extracted = path.join(tmpDir, `${version}.js`);
+    const extracted = path.join(args.workDir, `${version}.js`);
     execFile("node", [binaryIoPath, "sources", nativeBinary, extracted], {
       cwd: repoRoot,
       stdio: ["ignore", "ignore", "pipe"],

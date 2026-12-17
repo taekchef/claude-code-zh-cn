@@ -12,7 +12,7 @@ function check(ok) {
   if (!ok) throw new Error("无法验证 Bun AOT 文字表，未改动文件");
 }
 
-function patchAot(image, table) {
+function patchAot(image, table, onString) {
   const read = offset => image.readUInt32LE(offset);
   const write = (offset, value) => image.writeUInt32LE(value, offset);
   check(image.length >= 592 && image.toString("ascii", 0, 8) === "BUNAOT01");
@@ -67,7 +67,7 @@ function patchAot(image, table) {
     let range;
     if (i < placed) {
       range = [word >>> 7, word & 127];
-    } else if (flags === 16 || flags === 18 || flags === 22) {
+    } else if ([16, 17, 18, 19, 22, 23].includes(flags)) {
       range = headerRange(index);
     } else if (flags === 56 || flags === 57) {
       const location = listedRange(index);
@@ -76,12 +76,15 @@ function patchAot(image, table) {
         check(hash < listed.size / 4);
         free.push([i, hash]);
       }
-      if (flags === 56) range = location;
+      range = location;
     }
     if (!range) continue;
     const [start, length] = range;
-    check(start >= 0 && start + length <= text.size);
-    const en = text.data.toString("latin1", start, start + length);
+    const wide = i >= placed && (flags & 1);
+    const stop = start + length * (wide ? 2 : 1);
+    check(start >= 0 && stop <= text.size);
+    const en = text.data.toString(wide ? "utf16le" : "latin1", start, stop);
+    if (onString) onString(en);
     const zh = table.get(en);
     if (zh) seen.add(en);
     if (!zh || zh === en) {
@@ -145,4 +148,11 @@ function patchAot(image, table) {
   return summary;
 }
 
-module.exports = { patchAot };
+// 审计和实际翻译共用同一套索引读取逻辑，空翻译表不会写入镜像。
+function collectAotStrings(image) {
+  const strings = new Set();
+  patchAot(image, new Map(), text => strings.add(text));
+  return [...strings];
+}
+
+module.exports = { patchAot, collectAotStrings };
