@@ -703,7 +703,9 @@ function runDoctor(options = {}) {
   const kind = installInfo.includes(":") ? installInfo.split(":")[0] : installInfo || "unknown";
   const target = installInfo.includes(":") ? installInfo.slice(installInfo.indexOf(":") + 1) : "";
 
-  if (installInfo) {
+  if (kind === "clawgod") {
+    add("install-kind", "安装形态", "warn", "ClawGod 启动脚本：" + target);
+  } else if (installInfo) {
     add("install-kind", "安装形态", "ok", installInfo);
   } else if (claudeBin) {
     add("install-kind", "安装形态", "warn", "无法识别（将跳过 CLI Patch）");
@@ -728,7 +730,7 @@ function runDoctor(options = {}) {
 
   if (cliVersion) {
     add("cli-version", "CLI 版本", "ok", cliVersion);
-  } else if (claudeBin) {
+  } else if (claudeBin && kind !== "clawgod") {
     add("cli-version", "CLI 版本", "warn", "无法读取版本号");
   }
 
@@ -744,7 +746,9 @@ function runDoctor(options = {}) {
   }
 
   const marker = parseMarker(readMarker(markerFile));
-  if (marker.version || marker.revision) {
+  if (kind === "clawgod" && (marker.version || marker.revision)) {
+    add("patch-marker", "CLI Patch 记录", "warn", "旧补丁记录不适用于当前 ClawGod 入口");
+  } else if (marker.version || marker.revision) {
     add(
       "patch-marker",
       "CLI Patch 记录",
@@ -874,6 +878,10 @@ function runDoctor(options = {}) {
       add("layer4", "Layer 4（UI 硬编码）", "warn", "支持此版本，但 patch 记录与当前版本不一致");
       recommendations.push("运行 ./install.sh 重新 patch native 二进制");
     }
+  } else if (kind === "clawgod") {
+    layer4Detail = "当前 claude 命令运行的是 ClawGod 的独立副本，无法使用官方 CLI 的界面补丁";
+    add("layer4", "Layer 4（UI 硬编码）", "warn", layer4Detail);
+    recommendations.push("如需界面汉化，请按 ClawGod 的卸载说明恢复官方 Claude Code 入口，用 Get-Command claude -All 确认后重跑 install.ps1");
   } else if (kind === "unknown" || !installInfo) {
     layer4Detail = "当前安装方式不支持 CLI Patch，仅 Layer 1–3 生效";
     add("layer4", "Layer 4（UI 硬编码）", "warn", layer4Detail);

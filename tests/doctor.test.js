@@ -198,6 +198,28 @@ test("runDoctor reports invalid plugin manifest instead of crashing", () => {
   assert.equal(result.ok, false);
 });
 
+test("ClawGod launcher takes precedence over adjacent npm files and a stale native receipt", (t) => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "cczh-doctor-cmd-"));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const pluginRoot = path.join(home, ".claude", "plugins", "claude-code-zh-cn");
+  const { claudeBin } = createFakeNpmClaudeLayout(home, ["// Version: 2.1.112"]);
+  const cmd = claudeBin + ".cmd";
+  writeJson(path.join(pluginRoot, "manifest.json"), { name: "cc-zh-cn", version: "9.9.9" });
+  fs.copyFileSync(path.join(repoRoot, "bun-binary-io.js"), path.join(pluginRoot, "bun-binary-io.js"));
+  fs.writeFileSync(path.join(pluginRoot, ".patched-version"), "native|2.1.309|hash|revision");
+  const run = () => runDoctor({ repoRoot, homeDir: home, pluginRoot, claudePath: cmd, json: true });
+  fs.writeFileSync(cmd, '@echo off\r\nnode "%USERPROFILE%\\.clawgod\\cli.cjs" %*\r\n');
+  const result = run();
+  assert.equal(result.installKind, "clawgod");
+  assert.equal(result.layer4Status, "skipped");
+  assert.match(result.layer4State.detail, /ClawGod/);
+  assert.equal(result.checks.find(item => item.id === "patch-marker").status, "warn");
+  assert.match(result.recommendations.join("\n"), /Get-Command claude -All/);
+  assert.doesNotMatch(result.recommendations.join("\n"), /2\.1\.112/);
+  fs.writeFileSync(cmd, '@echo off\r\nnode "%~dp0..\\lib\\node_modules\\@anthropic-ai\\claude-code\\cli.js" %*\r\n');
+  assert.equal(run().installKind, "npm");
+});
+
 test("runDoctor detects unpatched npm cli and stable version guidance", () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "cczh-doctor-"));
   const pluginRoot = path.join(home, ".claude", "plugins", "claude-code-zh-cn");

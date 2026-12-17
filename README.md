@@ -157,7 +157,7 @@ claude plugin install cc-zh-cn@claude-code-zh-cn --scope user
 | Spinner 动词 | 187 个 | `spinnerVerbs` |
 | Spinner 提示 | 41 条 | `spinnerTipsOverride` |
 | 系统通知 | 6 条 | Notification Hook 拦截翻译 |
-| UI 文字中文化 | 2364 条翻译，`2.1.112` 实测 1777 处有效 patch | 字符串 Token 安全 Patch |
+| UI 文字中文化 | 2615 条翻译，`2.1.112` 实测 1825 处有效 patch | 字符串 Token 安全 Patch |
 | 防崩与降级 | 全自动 | 启动前校验，失败自动回滚英文，绝不损坏 CLI |
 
 <details>
@@ -171,7 +171,7 @@ Claude Code 的 UI 文字硬编码在 13MB 的压缩文件内。我们通过分�
 4. **Layer 4 安全 Patch**：
    - 基于 Node.js 的**字符串字面量扫描器**，只改显示文本，绝不误触代码逻辑、注释或正则表达式。
    - 永远从原始纯净备份进行补丁，拒绝“补丁叠补丁”。
-   - 包含严格的语法校验和启动自检。即使遇到未适配的全新上游版本，patch 硬编码文字（2364 条翻译；代表版本 `2.1.112` 实测 1777 处有效 patch）也能安全降级为英文，保证你的 Claude Code 永远可用。
+   - 包含严格的语法校验和启动自检。即使遇到未适配的全新上游版本，patch 硬编码文字（2615 条翻译；代表版本 `2.1.112` 实测 1825 处有效 patch）也能安全降级为英文，保证你的 Claude Code 永远可用。
 
 </details>
 
@@ -216,6 +216,8 @@ macOS arm64 的 Claude Code `2.1.296` 显示模块包含 `using` 语法，界面
 
 安装脚本会自动检测安装方式，无需手动选择。
 <!-- readme-support-window:install-advice:end -->
+
+**Windows 上装过 ClawGod？** 用 PowerShell 运行 `Get-Command claude -All` 检查启动入口。ClawGod 的 `claude.cmd` 运行独立副本，官方 CLI 的界面补丁对它不生效。需要界面汉化时，请按 ClawGod 的卸载说明恢复官方入口，重新打开 PowerShell 确认路径，再运行 `install.ps1`。无需降级 Claude Code。
 
 完整已验证版本列表详见 [docs/support-matrix.md](./docs/support-matrix.md)。
 
@@ -270,7 +272,7 @@ macOS arm64 的 Claude Code `2.1.296` 显示模块包含 `using` 语法，界面
 
 ## 🌐 English Description
 
-**claude-code-zh-cn** is a Simplified Chinese localization plugin for [Claude Code CLI](https://github.com/anthropics/claude-code). It translates 187 spinner verbs, 41 spinner tips, 2364 UI translations, notification messages, and more.
+**claude-code-zh-cn** is a Simplified Chinese localization plugin for [Claude Code CLI](https://github.com/anthropics/claude-code). It translates 187 spinner verbs, 41 spinner tips, 2615 UI translations, notification messages, and more.
 
 👉 **Full English documentation is available in [README.en.md](./README.en.md).**
 

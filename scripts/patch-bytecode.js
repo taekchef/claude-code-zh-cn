@@ -294,6 +294,10 @@ function patchStringPool(buffer, translations, { mainTableOnly = false } = {}) {
     }
     return require("./patch-aot.js").patchAot(buffer.subarray(io.AOT_OFFSET), table);
   }
+  // 旧版字节码原地写入。只有已通过主表保护检查且完整译文放不下时才用短译。
+  const shortText = new Map(translations
+    .filter(item => typeof item.shortZh === "string" && item.shortZh.trim())
+    .map(item => [item.en, item.shortZh]));
   const lengths = new Set([...table.keys()].map(en => en.length));
   const found = new Set();
   let patched = 0, tooLong = 0;
@@ -319,11 +323,12 @@ function patchStringPool(buffer, translations, { mainTableOnly = false } = {}) {
       offset = start + bytes - 1;
       continue;
     }
-    const replacement = Buffer.from(zh, "utf16le");
+    const text = zh.length * 2 > bytes ? (shortText.get(en) || zh) : zh;
+    const replacement = Buffer.from(text, "utf16le");
     if (replacement.length > bytes) {
       tooLong++;
     } else {
-      buffer.writeUInt32LE(zh.length, offset + (cached ? 12 : 0)); // UTF-16 code units.
+      buffer.writeUInt32LE(text.length, offset + (cached ? 12 : 0)); // UTF-16 code units.
       if (cached) buffer[offset + 8] &= ~1;
       buffer.fill(0, start, start + bytes);
       replacement.copy(buffer, start);
