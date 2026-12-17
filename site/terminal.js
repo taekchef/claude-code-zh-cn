@@ -327,50 +327,74 @@ document.addEventListener('keydown', event => {
   event.preventDefault();
 });
 
-const installMessage = document.querySelector('#install-message');
 const methodButtons = installer.querySelectorAll('.install-methods button');
 const installMethods = {
-  unix: {
-    command: `curl -fsSL ${repo}/releases/latest/download/install-remote.sh | bash`,
-    hint: '请先安装 Claude Code 和 Node.js。在终端运行以上命令，再重启 Claude Code。',
-    copied: 'copied',
-  },
-  windows: {
-    command: `git clone ${repo}.git\ncd claude-code-zh-cn\npowershell -NoProfile -ExecutionPolicy Bypass -File install.ps1`,
-    hint: '请先安装 Claude Code、Node.js 和 Git。在 PowerShell 运行以上命令，再重启 Claude Code。',
-    copied: 'copiedWindows',
-  },
-  marketplace: {
-    command: `claude plugin marketplace add --scope user ${repo}\nclaude plugin install claude-code-zh-cn@claude-code-zh-cn --scope user`,
-    hint: '在系统终端依次运行，为当前用户安装插件。装好后重启 Claude Code。',
-    copied: 'copiedMarketplace',
-  },
+  unix: [
+    `curl -fsSL ${repo}/releases/latest/download/install-remote.sh | bash`,
+  ],
+  windows: [
+    `git clone ${repo}.git`,
+    'cd claude-code-zh-cn',
+    'powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1',
+  ],
+  marketplace: [
+    `claude plugin marketplace add --scope user ${repo}`,
+    'claude plugin install claude-code-zh-cn@claude-code-zh-cn --scope user',
+  ],
 };
-let activeMethod;
 
-function installReply(topic) {
-  clearTimeout(searchTimer);
-  installMessage.querySelector('svg').removeAttribute('hidden');
-  installMessage.querySelector('span').textContent = reactTo(topic).replace('\n', '');
+function stepCopyButton(line, index) {
+  const step = document.createElement('button');
+  step.type = 'button';
+  step.className = 'copy-step';
+  step.title = `复制第 ${index + 1} 步`;
+  step.setAttribute('aria-label', step.title);
+  let reset;
+  step.onclick = async () => {
+    clearTimeout(reset);
+    delete step.dataset.copied;
+    step.setAttribute('aria-label', step.title);
+    copyCommand.textContent = '全部复制';
+    const copied = await copy(line);
+    if (copied === false) copyCommand.textContent = '请手动复制';
+    if (!copied) return;
+    step.setAttribute('aria-label', '已复制');
+    step.dataset.copied = 'true';
+    reset = setTimeout(() => {
+      delete step.dataset.copied;
+      step.setAttribute('aria-label', step.title);
+    }, 1600);
+  };
+  return step;
 }
 
 function setInstallMethod(id, initial = false) {
-  activeMethod = installMethods[id];
+  const commands = installMethods[id];
+  const multiple = commands.length > 1;
   for (const button of methodButtons) button.setAttribute('aria-pressed', button.id === id);
-  copyCommand.textContent = '复制命令';
-  const code = installer.querySelector('code');
-  code.replaceChildren();
-  for (const command of activeMethod.command.split('\n')) {
+  const code = document.createElement('code');
+  copyCommand.textContent = multiple ? '全部复制' : '复制命令';
+  copyCommand.onclick = () => copy(code, copyCommand);
+  for (const [index, command] of commands.entries()) {
     const line = document.createElement('span');
-    line.textContent = command;
-    if (code.childElementCount) code.append('\n');
+    // On narrow screens wrap URLs at slashes and keep --scope user together.
+    // Neither the break opportunities nor the CSS step numbers change the copied text.
+    for (const part of command.split(/(--scope user|[\w.-]+\/)/)) {
+      if (part === '--scope user') {
+        const scope = document.createElement('bdi');
+        scope.textContent = part;
+        line.append(scope);
+      } else {
+        line.append(part);
+        if (part.endsWith('/')) line.append(document.createElement('wbr'));
+      }
+    }
+    if (multiple) line.append(stepCopyButton(line, index));
+    if (index) code.append('\n');
     code.append(line);
   }
-  document.querySelector('#install-hint').textContent = activeMethod.hint;
-  if (!initial) {
-    installReply(id);
-    installer.scrollIntoView({ block: 'nearest' });
-  }
+  installer.querySelector('pre').replaceChildren(code);
+  if (!initial) installer.scrollIntoView({ block: 'nearest' });
 }
 
 function openMarketplace() {
@@ -379,21 +403,14 @@ function openMarketplace() {
 }
 
 setInstallMethod(navigator.platform.startsWith('Win') ? 'windows' : 'unix', true);
-document.querySelector('a[href="#installer"]').onclick = () => installReply('install');
 for (const button of methodButtons) button.onclick = () => setInstallMethod(button.id);
-copyCommand.onclick = async () => {
-  const method = activeMethod;
-  const copied = await copy(installer.querySelector('code'), copyCommand);
-  if (copied === undefined || method !== activeMethod) return;
-  installReply(copied ? method.copied : 'manual');
-};
 
 async function copy(code, button) {
   const command = code.textContent;
   try {
     await navigator.clipboard.writeText(command);
     if (!code.isConnected || code.textContent !== command) return;
-    button.textContent = '✓ 已复制';
+    if (button) button.textContent = '✓ 已复制';
     return true;
   } catch {
     if (!code.isConnected || code.textContent !== command) return;
@@ -401,7 +418,7 @@ async function copy(code, button) {
     range.selectNodeContents(code);
     window.getSelection().removeAllRanges();
     window.getSelection().addRange(range);
-    button.textContent = '请手动复制';
+    if (button) button.textContent = '请手动复制';
     return false;
   }
 }

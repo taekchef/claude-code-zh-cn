@@ -204,39 +204,6 @@ const reactions = {
     ['jump', '放行！\n下一个动词。'],
     ['wave', '等也得等出\n中文的花样来。'],
   ],
-  install: [
-    ['bow', '补丁已备好，\n挑个安装法。'],
-    ['fan', '不必三顾，\n复制命令就行。'],
-  ],
-  windows: [
-    ['wave', '这卷军令，\nPowerShell 收。'],
-    ['fan', '选 Windows，\n记得带上 Git。'],
-  ],
-  unix: [
-    ['fan', '一行命令，\n直取中文。'],
-    ['bow', '终端在手，\n补丁随行。'],
-  ],
-  marketplace: [
-    ['fan', '借 Ant 的集市，\n送自家的补丁。'],
-    ['bow', '先添插件源，\n再请补丁入营。'],
-  ],
-  copied: [
-    ['wave', '军令已取，\n速去终端！'],
-    ['bow', '锦囊到手，\n请在终端粘贴。'],
-    ['fan', '命令已复制，\n终端见！'],
-  ],
-  copiedWindows: [
-    ['wave', '军令已取，\nPowerShell 见！'],
-    ['bow', '三行齐了，\n请贴进命令行。'],
-  ],
-  copiedMarketplace: [
-    ['wave', '两道军令，\n请依次执行。'],
-    ['bow', '命令到手，\n装好记得重启。'],
-  ],
-  manual: [
-    ['bow', '命令已选中，\n劳驾手动复制。'],
-    ['wave', '复制受阻，\n请手动取令。'],
-  ],
   plugin: [
     ['wave', '汉化补丁，\n本军师的本行。'],
     ['fan', 'Ant 留白的地方，\n我来填汉字。'],
@@ -263,7 +230,6 @@ function reactTo(topic) {
     greet(pose, words);
     followUp = topic;
   }
-  return words;
 }
 
 function resumeDialogue() {

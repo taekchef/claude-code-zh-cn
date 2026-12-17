@@ -228,7 +228,6 @@ h1 img { display: block; margin: .88em auto 0; width: 7.8em; height: auto; }
 .examples {
   margin: .35em 0;
   background: #77160920;
-  border-left: 3px solid;
   padding: .45em .9em;
 }
 .examples > div span + span { opacity: .88; }
@@ -265,10 +264,7 @@ footer { border-top: 1px solid #fffbe087; padding-top: clamp(12px, 1.8svh, 24px)
 kbd { font: 500 .88em/1 var(--mono); }
 #installer { min-height: 0; margin-top: var(--frame); padding: clamp(24px, 4vw, 56px) 0; }
 .instructions { width: min(86%, 780px); }
-.install-links { display: flex; justify-content: space-between; border-top: 1px solid #fffbe084; padding-top: 16px; margin-top: 24px; font-size: 17px; }
-.install-heading { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px 24px; }
-.install-heading p { display: flex; align-items: center; gap: .5em; font-size: 18px; min-height: 1.5em; }
-#install-message svg { width: 1.5em; height: 1.5em; flex-shrink: 0; }
+.install-heading { display: flex; justify-content: space-between; align-items: center; }
 #copy-command {
   background: var(--cream);
   color: var(--ink);
@@ -282,7 +278,7 @@ kbd { font: 500 .88em/1 var(--mono); }
   align-items: center;
   gap: .56em;
 }
-#copy-command::before {
+#copy-command::before, .copy-step::before {
   content: "";
   width: 9px;
   height: 11px;
@@ -293,21 +289,64 @@ kbd { font: 500 .88em/1 var(--mono); }
 #copy-command:hover { box-shadow: 3px 3px 0 #9f351e; }
 #copy-command:active { transform: translateY(1px); box-shadow: none; }
 #copy-command:focus-visible { outline-color: var(--cream); }
-.install-methods { display: flex; flex-wrap: wrap; gap: 0 1.6em; margin-top: 12px; font: 600 15px/1.3 var(--mono); }
-.install-methods button { padding: 7px 0; border-bottom: 2px solid transparent; }
-.install-methods button[aria-pressed=true] { border-color: currentColor; }
-.install-methods button[aria-pressed=false] { opacity: .8; }
-.install-methods button:hover { opacity: 1; }
+.install-methods { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 18px 0 14px; font: 600 15px/1.3 var(--mono); }
+.install-methods button { padding: 7px 12px; border-radius: 3px; white-space: nowrap; }
+.install-methods button[aria-pressed=true] { color: var(--ink); background: var(--cream); }
+.install-methods button[aria-pressed=false]:hover { background: #77160925; }
 #marketplace { font: 18px/1.1 var(--pixel); }
 #marketplace span { font: 600 15px/1.3 var(--mono); }
-#installer pre { font-size: 14px; margin: 16px 0; line-height: 1.7; letter-spacing: -.025em; }
-#installer code { display: block; white-space: pre; }
-#installer code span { display: inline-block; width: 100%; vertical-align: top; white-space: pre-wrap; }
-#install-hint { font-size: 18px; line-height: 1.4; }
-@media (max-width: 940px) {
-  #installer code span { padding-left: 1.5em; text-indent: -1.5em; text-wrap: balance; }
-  #installer code span + span { margin-top: .6em; }
+#installer pre {
+  --code-base: #a4341d;
+  margin: 0 -16px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  background: var(--code-base);
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: -.05em;
 }
+#installer code { display: block; white-space: pre; counter-reset: step; }
+#installer code bdi { white-space: nowrap; }
+#installer code span {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  width: 100%;
+  padding: .6em 0 .6em 2.12em;
+  white-space: pre-wrap;
+  counter-increment: step;
+}
+#installer code span::before {
+  content: "❯";
+  position: absolute;
+  left: .2em;
+  font-weight: 700;
+}
+#installer code span:not(:only-child)::before {
+  content: counter(step);
+  left: 0;
+  margin-top: .09em;
+  width: 1.4em;
+  line-height: 1.42;
+  text-align: center;
+  border-radius: 2px;
+  background: var(--cream);
+  color: var(--ink);
+}
+#installer code span:has(.copy-step) { padding-right: 38px; }
+.copy-step {
+  position: absolute;
+  right: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 100%;
+  border-radius: 3px;
+}
+.copy-step::before { box-shadow: -3px -3px var(--code-base), -5px -5px currentColor; }
+.copy-step:hover { background: #fffbe014; }
+.copy-step[data-copied]::before { content: "✓"; width: auto; height: auto; border: 0; box-shadow: none; font-size: 1.3em; margin: 0; }
 .keys button { text-underline-offset: .2em; }
 .keys button:hover { text-decoration: underline; }
 .working, .note { margin: .3em 0; }
@@ -326,7 +365,6 @@ kbd { font: 500 .88em/1 var(--mono); }
 pre {
   margin: .62em 0;
   padding: .6em 1em;
-  border-left: 3px solid;
   background: #77160920;
   font: 500 .84em/1.6 var(--mono);
   white-space: pre-wrap;
@@ -364,8 +402,6 @@ pre code { font: inherit; }
   .coverage { font-size: 16px; }
   .coverage .extra { display: none; }
   .splash { padding-top: clamp(18px, 10svh - 54px, 70px); }
-  .install-heading { grid-template-columns: 1fr auto; }
-  .install-heading p { grid-area: 2 / 1 / 3 / -1; font-size: clamp(15px, 4.2vw, 17px); }
 }
 @media (max-width: 680px) {
   header { font-size: 13px; padding: 20px 5% 0; }
@@ -399,15 +435,15 @@ pre code { font: inherit; }
   .instructions { width: 90%; }
   #copy-command { font-size: 16px; min-height: 44px; }
   .install-methods button, .languages button { min-height: 44px; }
-  .install-links a { display: flex; align-items: center; min-height: 44px; }
-  .install-links { padding-top: 6px; margin-top: 12px; }
-  #installer { padding: 18px 0 10px; }
-  .install-links { font-size: 15px; }
-  .install-methods { font-size: 13px; column-gap: clamp(8px, 4vw, 20px); }
+  #installer { padding: 20px 0; }
+  .install-methods { margin: 12px -4px; gap: 4px; font-size: 13px; }
+  .install-methods button { padding: 6px; }
   #marketplace { font-size: 16px; }
   #marketplace span { display: none; }
-  #installer pre { font-size: 13px; line-height: 1.46; letter-spacing: 0; }
-  #install-hint { font-size: 16px; }
+  #installer pre { margin-inline: -6px; padding: 4px 10px; font-size: 13px; line-height: 1.5; letter-spacing: -.02em; }
+  #installer code span { min-height: 44px; padding-block: .9em; }
+  #installer code span:has(.copy-step) { padding-right: 44px; }
+  .copy-step { width: 44px; }
   #prompt { font-size: 21px; margin-top: 1.2em; }
   #command.long { max-width: 72vw; }
   .catalog .choice:has(b) { display: grid; grid-template-columns: 12px minmax(0,1fr) 18px; gap: 0 8px; font-size: 16px; }
@@ -449,7 +485,8 @@ pre code { font: inherit; }
   .project { font-size: 12px; }
 }
 @media (max-width: 374px) {
-  .install-methods { font-size: 12px; column-gap: 8px; }
+  .install-methods { font-size: 12px; gap: 0; }
+  .install-methods button { padding-inline: 4px; }
   #unix { word-spacing: -.25em; }
   .choice b { font-size: 14px; flex-basis: 6em; }
 }
@@ -489,5 +526,5 @@ pre code { font: inherit; }
   .keys button { min-height: 30px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cursor, .working::before, .clawd *, #install-message * { animation: none !important; }
+  .cursor, .working::before, .clawd * { animation: none !important; }
 }
