@@ -66,7 +66,7 @@ $LauncherBinDir = if ($env:ZH_CN_LAUNCHER_BIN_DIR) {
 } else {
     "$env:USERPROFILE\.claude\bin"
 }
-$OfficialPluginId = "claude-code-zh-cn@claude-code-zh-cn"
+$OfficialPluginId = "cc-zh-cn@claude-code-zh-cn"
 $OfficialMarketplaceName = "claude-code-zh-cn"
 $TmpDir = "$env:TEMP\cczh-hook-$PID"
 

@@ -34,7 +34,7 @@ CLI_PATCH_STATUS_SUMMARY="已跳过（未执行 CLI Patch）"
 CLI_PATCH_STATUS_OK=false
 LAUNCHER_STATUS_SUMMARY="已跳过（未执行 launcher 安装）"
 LAUNCHER_STATUS_OK=false
-OFFICIAL_PLUGIN_ID="claude-code-zh-cn@claude-code-zh-cn"
+OFFICIAL_PLUGIN_ID="cc-zh-cn@claude-code-zh-cn"
 OFFICIAL_MARKETPLACE_NAME="claude-code-zh-cn"
 OFFICIAL_FALLBACK_MARKER="$PLUGIN_DST/.official-fallback-disabled"
 PLUGIN_RUNTIME_MODE="standalone"
@@ -447,11 +447,14 @@ register_official_plugin() {
     fi
 
     if [ ! -f "$SCRIPT_DIR/.claude-plugin/marketplace.json" ]; then
-        if ! official_user_plugin_installed "$claude_cli"; then
+        if ! official_user_plugin_installed "$claude_cli" && [ "$initial_settings_state" != "enabled" ]; then
             select_safe_plugin_fallback "安装包缺少插件市场清单，且未检测到已安装的官方插件"
             return 0
         fi
         "$claude_cli" plugin marketplace update "$OFFICIAL_MARKETPLACE_NAME" >/dev/null 2>&1 || true
+        if ! official_user_plugin_installed "$claude_cli"; then
+            "$claude_cli" plugin install "$OFFICIAL_PLUGIN_ID" --scope user >/dev/null 2>&1 || true
+        fi
         "$claude_cli" plugin update "$OFFICIAL_PLUGIN_ID" --scope user >/dev/null 2>&1 || true
         if verify_official_plugin_registration "$claude_cli"; then
             mark_official_plugin_verified
@@ -467,7 +470,7 @@ register_official_plugin() {
         plugin_was_installed=true
     fi
 
-    if [ -n "${MARKETPLACE_SOURCE_OVERRIDE:-}" ]; then
+    if [ -n "${MARKETPLACE_SOURCE_OVERRIDE:-}" ] && [ "$initial_settings_state" = absent ]; then
         "$claude_cli" plugin marketplace remove "$OFFICIAL_MARKETPLACE_NAME" >/dev/null 2>&1 || true
     fi
 
@@ -1493,6 +1496,7 @@ main() {
     detect_platform
     check_dependencies
     sync_plugin_payload
+    node "$PLUGIN_DST/scripts/migrate-plugin-id.js" "$SETTINGS_FILE"
     register_official_plugin
     install_launcher
     merge_settings

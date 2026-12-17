@@ -9,6 +9,7 @@ const officialManifestPath = path.join(repoRoot, "plugin", ".claude-plugin", "pl
 const marketplaceManifestPath = path.join(repoRoot, ".claude-plugin", "marketplace.json");
 const pairs = [
   ["scripts/patch-bytecode.js", path.join(repoRoot, "scripts", "patch-bytecode.js"), path.join(repoRoot, "plugin", "scripts", "patch-bytecode.js")],
+  ["scripts/patch-aot.js", path.join(repoRoot, "scripts", "patch-aot.js"), path.join(repoRoot, "plugin", "scripts", "patch-aot.js")],
   ["patch-cli.sh", path.join(repoRoot, "patch-cli.sh"), path.join(repoRoot, "plugin", "patch-cli.sh")],
   ["patch-cli.js", path.join(repoRoot, "patch-cli.js"), path.join(repoRoot, "plugin", "patch-cli.js")],
   ["cli-translations.json", path.join(repoRoot, "cli-translations.json"), path.join(repoRoot, "plugin", "cli-translations.json")],
@@ -30,7 +31,7 @@ test("legacy and official plugin manifests keep the same release identity", () =
   const legacyManifest = readJson(legacyManifestPath);
   const officialManifest = readJson(officialManifestPath);
 
-  assert.equal(legacyManifest.name, "claude-code-zh-cn");
+  assert.equal(legacyManifest.name, "cc-zh-cn");
   assert.match(legacyManifest.version, /^\d+\.\d+\.\d+$/);
   assert.deepEqual(
     { name: officialManifest.name, version: officialManifest.version },
@@ -47,6 +48,8 @@ test("marketplace manifest points at the bundled official plugin", () => {
 
   assert.ok(marketplacePlugin, `marketplace is missing plugin ${officialManifest.name}`);
   assert.equal(marketplacePlugin.source, "./plugin");
+  assert.equal(marketplaceManifest.name, "claude-code-zh-cn");
+  assert.equal(marketplaceManifest.renames["claude-code-zh-cn"], officialManifest.name);
 });
 
 test("plugin payload contains all patch files needed by session-start hook", () => {

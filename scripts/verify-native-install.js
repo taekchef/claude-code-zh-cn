@@ -25,6 +25,9 @@ fs.copyFileSync(source, target);
 fs.chmodSync(target, 0o755);
 const env = {
   ...process.env, HOME: home, USERPROFILE: home,
+  // The installed plugin runs outside the checkout. Let it see the verifier's
+  // local node-lief without requiring another global installation.
+  NODE_PATH: [path.join(repo, "node_modules"), process.env.NODE_PATH].filter(Boolean).join(path.delimiter),
   // Keep the machine dependency prefix while isolating user settings on Windows.
   NPM_CONFIG_PREFIX: execSync("npm prefix -g", { encoding: "utf8" }).trim(),
   CLAUDE_CONFIG_DIR: path.join(home, ".claude"),

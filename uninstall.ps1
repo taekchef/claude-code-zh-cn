@@ -22,7 +22,7 @@ $LauncherBinDir = if ($env:ZH_CN_LAUNCHER_BIN_DIR) {
 }
 $LauncherFile = "$LauncherBinDir\claude.cmd"
 $LauncherPs1File = "$LauncherBinDir\claude.ps1"
-$OfficialPluginId = "claude-code-zh-cn@claude-code-zh-cn"
+$OfficialPluginId = "cc-zh-cn@claude-code-zh-cn"
 $OfficialMarketplaceName = "claude-code-zh-cn"
 
 if (-not $SkipBanner) {
@@ -113,7 +113,7 @@ function Test-OfficialRegistrationAbsent {
             if ($marketplace -and [string]$marketplace.name -eq $OfficialMarketplaceName) { return $false }
         }
         foreach ($plugin in $plugins) {
-            if ($plugin -and [string]$plugin.id -eq $OfficialPluginId -and [string]$plugin.scope -eq "user") { return $false }
+            if ($plugin -and [string]$plugin.id -in @($OfficialPluginId, "claude-code-zh-cn@claude-code-zh-cn") -and [string]$plugin.scope -eq "user") { return $false }
         }
         return $true
     } catch {
@@ -125,6 +125,7 @@ function Remove-OfficialPluginRegistration {
     $claudeCli = Find-RealClaudeForPlugin
     if (-not $claudeCli) { return }
 
+    try { & $claudeCli plugin uninstall "claude-code-zh-cn@claude-code-zh-cn" --scope user *> $null } catch {}
     try { & $claudeCli plugin uninstall $OfficialPluginId --scope user *> $null } catch {}
     try { & $claudeCli plugin marketplace remove --scope user $OfficialMarketplaceName *> $null } catch {}
 
@@ -176,7 +177,7 @@ for(const k of ['language','spinnerTipsEnabled','spinnerTipsOverride','spinnerVe
 }
 
 if(isObject(settings.enabledPlugins)){
-  for(const pluginId of ['claude-code-zh-cn@claude-code-zh-cn','claude-code-zh-cn@local-zh-cn']){
+  for(const pluginId of ['cc-zh-cn@claude-code-zh-cn', 'claude-code-zh-cn@claude-code-zh-cn','claude-code-zh-cn@local-zh-cn']){
     if(Object.prototype.hasOwnProperty.call(settings.enabledPlugins,pluginId)){
       delete settings.enabledPlugins[pluginId];
       changed=true;
@@ -311,7 +312,7 @@ def clean_hook_entry($legacyLocalRegistration):
  ((.extraKnownMarketplaces | type) == "object" and (.extraKnownMarketplaces | has("local-zh-cn")))) as $legacyLocalRegistration
 | del(.language, .spinnerTipsEnabled, .spinnerTipsOverride, .spinnerVerbs)
 | if (.enabledPlugins | type) == "object" then
-    .enabledPlugins |= del(."claude-code-zh-cn@claude-code-zh-cn", ."claude-code-zh-cn@local-zh-cn")
+    .enabledPlugins |= del(."cc-zh-cn@claude-code-zh-cn", ."claude-code-zh-cn@claude-code-zh-cn", ."claude-code-zh-cn@local-zh-cn")
     | if (.enabledPlugins | length) == 0 then del(.enabledPlugins) else . end
   else . end
 | if (.extraKnownMarketplaces | type) == "object" then

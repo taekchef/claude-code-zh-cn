@@ -13,9 +13,9 @@ Making Claude Code in your terminal finally speak human Chinese 🇨🇳
 [![GitHub](https://img.shields.io/badge/GitHub-taekchef%2Fclaude--code--zh--cn-blue?logo=github)](https://github.com/taekchef/claude-code-zh-cn)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![npm](https://img.shields.io/badge/npm-2.1.92--2.1.112-green)](./docs/support-matrix.md)
-[![macOS native](https://img.shields.io/badge/macos%20native-2.1.113--2.1.285-green)](./docs/support-matrix.md)
-[![Linux native](https://img.shields.io/badge/linux%20native-2.1.220--2.1.285-green)](./docs/support-matrix.md)
-[![Windows native](https://img.shields.io/badge/windows%20native-2.1.113--2.1.289-green)](./docs/support-matrix.md)
+[![macOS native](https://img.shields.io/badge/macos%20native-2.1.113--2.1.351-green)](./docs/support-matrix.md)
+[![Linux native](https://img.shields.io/badge/linux%20native-2.1.220--2.1.351-green)](./docs/support-matrix.md)
+[![Windows native](https://img.shields.io/badge/windows%20native-2.1.113--2.1.351-green)](./docs/support-matrix.md)
 [![Version](https://img.shields.io/github/v/tag/taekchef/claude-code-zh-cn?label=Version&color=blue)](https://github.com/taekchef/claude-code-zh-cn/releases)
 
 **macOS · Linux · WSL · Windows**
@@ -104,8 +104,10 @@ If you already use the native Claude Code plugin ecosystem:
 
 ```bash
 claude plugin marketplace add --scope user https://github.com/taekchef/claude-code-zh-cn
-claude plugin install claude-code-zh-cn@claude-code-zh-cn --scope user
+claude plugin install cc-zh-cn@claude-code-zh-cn --scope user
 ```
+
+Upgrading from an earlier version? Run the installer above once. Claude Code reserves the `claude-` prefix for first-party plugins, so version 2.24.0 changes the plugin ID to `cc-zh-cn`. The marketplace and repository keep their names. The installer migrates user-scope registrations, settings and enabled state. It can also repair a missing registration after a marketplace refresh. A fresh install command enables the plugin, even if you disabled the old one.
 
 Restart `claude`, and when you see "光合作用中" (Photosynthesizing) or "思考中" (Thinking), you're all set!
 

@@ -16,8 +16,10 @@ function loadJson(file) {
 }
 
 function runCompatMatrix() {
+  const args = [compatScriptPath, "--json"];
+  if (process.argv[2] === "--packages-dir" && process.argv[3]) args.push("--packages-dir", process.argv[3]);
   return JSON.parse(
-    execFileSync("node", [compatScriptPath, "--json"], {
+    execFileSync("node", args, {
       cwd: repoRoot,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],

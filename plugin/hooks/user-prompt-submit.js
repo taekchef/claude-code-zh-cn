@@ -268,7 +268,7 @@ function main() {
   }
 
   const prompt = String(input.prompt || input.user_prompt || "").trim();
-  const match = /^\/(chinese|zh|english|en)(?:\s|$)/i.exec(prompt);
+  const match = /^\/(?:(?:cc-zh-cn|claude-code-zh-cn):)?(chinese|zh|english|en)(?:\s|$)/i.exec(prompt);
   if (!match) {
     process.stdout.write("{}\n");
     return;

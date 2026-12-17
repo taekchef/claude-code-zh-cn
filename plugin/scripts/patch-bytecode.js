@@ -285,6 +285,15 @@ function patchStringPool(buffer, translations, { mainTableOnly = false } = {}) {
       if (!protectedText.has(en) && !PROTOCOL_FRAGMENTS.has(en) && !LOGIC_CONSUMED_FRAGMENTS.has(en)) table.set(en, zh);
     }
   }
+  if (io.isAot(buffer)) {
+    // 新版命令帮助的展示标签包含末尾空格，不能替换同名的枚举或配置键。
+    if (!mainTableOnly) {
+      for (const [en, zh] of [["choices: ", "可选值："], ["default: ", "默认值："], ["preset: ", "预设值："], ["env: ", "环境变量："]]) {
+        if (!table.has(en) && !protectedText.has(en)) table.set(en, zh);
+      }
+    }
+    return require("./patch-aot.js").patchAot(buffer.subarray(io.AOT_OFFSET), table);
+  }
   const lengths = new Set([...table.keys()].map(en => en.length));
   const found = new Set();
   let patched = 0, tooLong = 0;

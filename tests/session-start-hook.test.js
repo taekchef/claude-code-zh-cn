@@ -771,7 +771,7 @@ printf '2.1.205 (Claude Code)\\n'
   assert.doesNotThrow(() => JSON.parse(result.stdout));
   const calls = fs.readFileSync(callsFile, "utf8");
   assert.match(calls, /plugin marketplace update claude-code-zh-cn/);
-  assert.match(calls, /plugin update claude-code-zh-cn@claude-code-zh-cn --scope user/);
+  assert.match(calls, /plugin update cc-zh-cn@claude-code-zh-cn --scope user/);
   assert.match(fs.readFileSync(path.join(pluginData, ".last-update-status"), "utf8"), /^noop marketplace /);
 });
 
