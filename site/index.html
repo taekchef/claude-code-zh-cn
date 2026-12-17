@@ -9,9 +9,12 @@
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/terminal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./terminal.css">
+  <script defer src="./clawd.js"></script>
+  <script defer src="./commands.js"></script>
+  <script defer src="./session.js"></script>
   <script defer src="./terminal.js"></script>
 </head>
-<body>
+<body id="top">
   <main class="screen">
     <header>
       <a class="project" href="./" aria-label="返回 Claude Code 中文首页">
@@ -24,7 +27,8 @@
         claude-code-zh-cn
       </a>
       <nav aria-label="项目链接">
-        <a href="https://github.com/taekchef/claude-code-zh-cn#readme" target="_blank" rel="noopener">使用文档<span aria-hidden="true">↗</span></a>
+        <a href="#installer">安装 ↓</a>
+        <a href="https://github.com/taekchef/claude-code-zh-cn#readme" target="_blank" rel="noopener"><span class="long-label">使用</span>文档<span aria-hidden="true">↗</span></a>
         <a href="https://github.com/taekchef/claude-code-zh-cn" aria-label="GitHub 仓库" target="_blank" rel="noopener">
           <svg width="19" height="19" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.53 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.87c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
           GitHub<span aria-hidden="true">↗</span>
@@ -33,8 +37,54 @@
     </header>
 
     <div class="splash">
-      <div class="scenery" aria-hidden="true">
-        <div class="clawd"></div>
+      <div class="scenery">
+        <div class="clawd" data-outfit="hanfu">
+          <button type="button" id="mascot" aria-label="和戴纶巾的像素 Clawd 打招呼">
+            <svg viewBox="0 0 36 24" fill="currentColor" aria-hidden="true" shape-rendering="crispEdges">
+              <defs>
+                <g id="cuff">
+                  <path d="M0 10h3v5H0zM3 10h4v8H3z"/>
+                  <path class="cut" d="M2 10h1v5H2zm3 0h1v7H5z"/>
+                </g>
+              </defs>
+              <path d="M7 19h2v5H7zm5 0h2v5h-2zm10 0h2v5h-2zm5 0h2v5h-2z"/>
+              <g class="robe">
+                <g class="head">
+                  <g class="hanfu">
+                    <path class="ribbon" d="M8 -3h3v3H8v2H6v3H4v2H1V5h2V2h2v-3h3z"/>
+                    <path d="M8 0v-6h2v-2h4v-2h12v1h3v2h2v5h-2v1h-4v-1h-1v1H10v1z"/>
+                    <path class="cut" d="M24 -8h4v1h1v4h-3v-2h1v1h1v-2h-3v3h-1v1h-2v-4h1v-1h1zM12 -5h1v-2h2v1h-1v2h-1v2h-1zm5-1h1v-2h2v1h-1v2h-1v3h-1z"/>
+                  </g>
+                  <path d="M5 0h26v20H5z"/>
+                  <path class="eyes cut" d="M9 4h2v5H9zm16 0h2v5h-2z"/>
+                </g>
+                <g class="hanfu cut">
+                  <path d="M6 10h5v1h2v1h2v1h2v1h2v2h-3v-1h-2v-1h-2v-1h-2v-1H6zm19 0h5v2h-4v1h-2v1h-2v1h-2v1h-2v1h-3v-1h2v-1h2v-1h2v-2h2v-1h2z"/>
+                  <path d="M7 17h13v1H7zm15 0h7v1h-7zm-2 1h2v2h-2z"/>
+                </g>
+                <g class="tang cut">
+                  <path d="M6 10h7v1h4v1h2v-1h4v-1h7v1h-6v1h-5v8h-1v-8h-6v-1H6z"/>
+                  <path d="M15 13h2v1h3v-1h2v2h-7zm0 4h2v1h3v-1h2v2h-7z"/>
+                </g>
+                <g class="sleeve left"><use href="#cuff"/></g>
+                <g class="sleeve right"><use href="#cuff" transform="translate(36 0) scale(-1 1)"/></g>
+                <g class="fan hanfu">
+                  <path d="M32 14h2v-3h2V9h3V8h2V6h2V3h-2V1h-2v-2h-3v-2h-3v2h-2v7h1v3h1v3h-1z"/>
+                  <path class="cut" d="M33 0h1v5h-1zm3 1h1v3h-1v3h-1V4h1zm3 2h1v2h-1v1h-1v1h-1V5h1V4h1zM32 9h4v1h-4z"/>
+                </g>
+                <g class="salute">
+                  <path d="M4 12h28v7H4z"/>
+                  <path class="cut" d="M4 11h9v1h3v1h4v-1h3v-1h9v1h-9v6h8v1h-9v-5h-8v5H5v-1h8v-6H4z"/>
+                </g>
+                <path class="lucky-star" d="M38 -6h2v3h1v1h4v2h-2v1h-1v4h-2V4h-2v1h-2V1h-1V0h-2v-2h4v-1h1z"/>
+              </g>
+            </svg>
+          </button>
+          <div class="speech" role="status" hidden>
+            <span></span>
+            <a href="https://github.com/taekchef/claude-code-zh-cn" target="_blank" rel="noopener" aria-label="前往 GitHub 给项目加星" hidden>求个 Star！</a>
+          </div>
+        </div>
       </div>
       <h1>Claude Code<img src="./assets/zh.svg" alt="中文" width="322" height="153"></h1>
       <form id="prompt" autocomplete="off">
@@ -53,9 +103,27 @@
       <noscript><a href="https://github.com/taekchef/claude-code-zh-cn#readme">查看安装步骤和使用文档 ↗</a></noscript>
       <footer>
         <div class="keys" id="keys"></div>
-        <span class="mode">网页演示</span>
       </footer>
     </section>
   </main>
+
+  <section id="installer" class="screen" aria-label="快速安装">
+    <div class="instructions">
+        <div class="install-heading">
+          <h2 class="welcome">快速安装</h2>
+          <button id="copy-command" type="button" aria-live="polite">复制命令</button>
+        </div>
+        <div class="platforms" role="group" aria-label="选择安装平台">
+          <button type="button" id="unix">macOS / Linux / WSL</button>
+          <button type="button" id="windows">Windows</button>
+        </div>
+        <pre aria-label="安装命令"><code></code></pre>
+        <p id="install-hint"></p>
+        <div class="install-links">
+          <a href="https://github.com/taekchef/claude-code-zh-cn/blob/main/docs/support-matrix.md" target="_blank" rel="noopener">查看已验证版本 ↗</a>
+          <a href="#top">回到终端 ↑</a>
+        </div>
+    </div>
+  </section>
 </body>
 </html>
