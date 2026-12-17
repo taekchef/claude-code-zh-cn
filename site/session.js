@@ -3,9 +3,11 @@ const session = {
   name: '中文终端体验', replies: [], edited: false, permission: '询问', goal: '',
   model: 'default', theme: 'auto', effort: 'auto', advisor: 'off', fast: 'off',
   'output-style': 'chinese', tui: 'classic', autocompact: 'auto',
-  dir: '~/project', dirs: [], sandbox: false, focus: false, memory: true,
+  dir: '~/project', dirs: [], project: '', sandbox: false, focus: false, memory: true,
 };
 const conversations = [];
+const folderProjects = new Map();
+const exampleProject = 'chan_Example';
 const bundledSkills = [
   'artifact-capabilities', 'artifact-diagramming', 'batch', 'claude-api', 'claude-approvals',
   'claude-in-chrome', 'code-review', 'dataviz', 'debug', 'design', 'design-sync', 'doctor',
@@ -25,7 +27,7 @@ const settings = {
 };
 
 function snapshot(name) {
-  return { name: name || session.name, replies: [...session.replies], goal: session.goal };
+  return { name: name || session.name, replies: [...session.replies], goal: session.goal, project: session.project, dir: session.dir };
 }
 
 function runCommand(name, args = '') {
@@ -92,9 +94,44 @@ function runCommand(name, args = '') {
         ['config', 'usage', 'mcp'].map(commandButton), '状态');
       break;
     case 'usage':
-      panel('此处没有调用模型，不产生 API 费用。请在本机终端查看套餐额度和重置时间。',
-        [commandButton('stats'), commandButton('status')], '用量 · 会话开销');
+      panel((session.project ? '用量归属 · ' + session.project + '\n' : '') +
+        '此处没有调用模型，不产生 API 费用。请在本机终端查看套餐额度和重置时间。',
+        [commandButton('project'), commandButton('stats'), commandButton('status')], '用量 · 会话开销');
       break;
+    case 'project': {
+      const parts = args ? args.split(/\s+/) : [];
+      const save = parts.includes('--save');
+      const values = parts.filter(value => value !== '--save');
+      const target = values[0] || '';
+      const address = target.match(/^https:\/\/claude\.ai\/(?:code\/)?project\/([^/?#]+)\/?(?:[?#].*)?$/i);
+      const id = address ? address[1] : target;
+      const valid = /^(?:chan_[a-zA-Z0-9_-]+|[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12})$/i.test(id);
+      const example = action('关联示例项目', () => runCommand(name, exampleProject));
+      if (args && (values.length !== 1 || parts.length > 2 || (!valid && target !== 'clear'))) {
+        return panel('请使用 claude.ai 项目地址或 ID，也可以输入 /project clear。\n加上 --save 可同步更新当前目录的设置。',
+          [example, commandButton('project')], '用量归属未更改');
+      }
+      if (target) {
+        session.project = target === 'clear' ? '' : id;
+        if (save) {
+          if (session.project) folderProjects.set(session.dir, id);
+          else folderProjects.delete(session.dir);
+        }
+      }
+      reactTo('project');
+      const saved = folderProjects.get(session.dir);
+      const option = (value, label) => [value, label, () => runCommand(name, value)];
+      const actions = session.project ? [
+        ...(saved === session.project ? [] : [action('保存到当前目录 · --save', () => runCommand(name, session.project + ' --save'))]),
+        option('clear', '清除本次关联'),
+      ] : [example];
+      if (saved) actions.push(option('clear --save', '清除目录设置'));
+      const status = session.project ? '本次会话 · ' + session.project : '本次会话未关联 claude.ai 项目。';
+      const folder = saved ? '本目录新会话 · ' + (saved === session.project ? '沿用此项目' : saved) :
+        '输入项目 ID 或地址，添加 --save 可让本目录新会话沿用。';
+      panel(status + '\n' + folder + '\n企业版功能演示 · 刷新后重置。', [...actions, commandButton('usage')], '用量归属 · /project');
+      break;
+    }
     case 'stats':
       panel('当前页面 · ' + (conversations.length + 1) + ' 个会话　当前对话 · ' + session.replies.length + ' 次回复',
         [commandButton('usage'), commandButton('resume')], '用量 · 活动统计');
@@ -138,7 +175,7 @@ function runCommand(name, args = '') {
     case 'branch':
     case 'clear':
       conversations.unshift(snapshot(name === 'clear' && args));
-      if (name === 'clear') Object.assign(session, { name: '新对话', replies: [], goal: '' });
+      if (name === 'clear') Object.assign(session, { name: '新对话', replies: [], goal: '', project: folderProjects.get(session.dir) || '' });
       else session.name = args || session.name + ' · 分支';
       panel('当前会话 · ' + session.name + '\n之前的对话可通过 /resume 恢复。', [tryDemo, commandButton('resume')]);
       break;
