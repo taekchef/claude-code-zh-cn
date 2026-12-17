@@ -116,7 +116,7 @@ nav a span[aria-hidden] { font: 20px/1 var(--mono); margin-left: .3em; }
   width: min(9.5%, 19svh);
   transform: translateX(-50%);
 }
-.clawd .cut { fill: var(--screen); }
+.cut { fill: var(--screen); }
 [data-outfit=hanfu] .tang, [data-outfit=tang] .hanfu,
 .clawd:not([data-pose=bow]) .salute, .clawd:not([data-pose=star]) .lucky-star { display: none; }
 #mascot { display: block; width: 100%; pointer-events: auto; color: var(--cream); }
@@ -220,16 +220,19 @@ h1 img { display: block; margin: .88em auto 0; width: 7.8em; height: auto; }
 .coverage:not([hidden]) { display: flex; white-space: nowrap; }
 .coverage { font-size: 18px; opacity: .9; }
 .coverage > span + span::before { content: "·"; margin: 0 .55em; }
+.preview-heading, .examples > div { display: flex; align-items: center; justify-content: space-between; }
+.languages { display: flex; flex: none; gap: 1em; font-size: 18px; white-space: nowrap; }
+.languages button { min-height: 40px; border-bottom: 2px solid transparent; }
+.languages button[aria-pressed=true], .languages button:hover { border-color: currentColor; }
+.languages button[aria-pressed=false] { opacity: .8; }
 .examples {
-  display: grid;
-  grid-template-columns: max-content auto;
-  min-height: calc(3lh + .24em);
-  align-content: start;
-  gap: .12em 1em;
-  margin: .45em 0;
+  margin: .35em 0;
+  background: #77160920;
+  border-left: 3px solid;
+  padding: .45em .9em;
 }
-.examples dd { margin: 0; }
-.examples dd::before { content: "→"; margin-right: 1em; }
+.examples > div span + span { opacity: .88; }
+.port-change { padding-left: 1.5em; }
 .welcome, #waiting { font-size: 24px; }
 .welcome::before { content: "✳"; font: bold .9em var(--mono); margin-right: .55em; }
 .detail { padding-left: 1.55em; opacity: .9; margin-top: 3px; }
@@ -264,7 +267,8 @@ kbd { font: 500 .88em/1 var(--mono); }
 .instructions { width: min(86%, 780px); }
 .install-links { display: flex; justify-content: space-between; border-top: 1px solid #fffbe084; padding-top: 16px; margin-top: 24px; font-size: 17px; }
 .install-heading { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px 24px; }
-.install-heading p { font-size: 18px; opacity: .9; }
+.install-heading p { display: flex; align-items: center; gap: .5em; font-size: 18px; min-height: 1.5em; }
+#install-message svg { width: 1.5em; height: 1.5em; flex-shrink: 0; }
 #copy-command {
   background: var(--cream);
   color: var(--ink);
@@ -272,6 +276,9 @@ kbd { font: 500 .88em/1 var(--mono); }
   font-size: 18px;
   border-radius: 3px;
   display: flex;
+  justify-content: center;
+  min-width: 7.8em;
+  min-height: 40px;
   align-items: center;
   gap: .56em;
 }
@@ -355,8 +362,11 @@ pre code { font: inherit; }
 @media (max-width: 680px) {
   header { font-size: 13px; padding: 20px 5% 0; }
   header a, .project { gap: 6px; white-space: nowrap; }
+  .project { min-height: 44px; margin-block: -12px; }
   .project svg, nav svg { width: 18px; height: 18px; }
-  nav { gap: 14px; }
+  nav { gap: 4px; margin: -12px -12px -12px 0; }
+  nav a { min-width: 44px; min-height: 44px; justify-content: center; }
+  nav a:not(:last-child) { padding-inline: 4px; }
   nav a span { display: none; }
   nav a:not(:last-child) { font-size: 16px; }
   h1 { font-size: clamp(23px, min(7.7vw, 3.9svh), 35px); }
@@ -379,7 +389,11 @@ pre code { font: inherit; }
     transform-origin: center;
   }
   .instructions { width: 90%; }
-  #copy-command { font-size: 16px; }
+  #copy-command { font-size: 16px; min-height: 44px; }
+  .platforms button, .languages button { min-height: 44px; }
+  .install-links a { display: flex; align-items: center; min-height: 44px; }
+  .install-links { padding-top: 6px; margin-top: 12px; }
+  #installer { padding: 18px 0 10px; }
   .install-links { font-size: 15px; }
   .platforms { font-size: 13px; }
   #installer pre { font-size: 13px; line-height: 1.46; }
@@ -399,8 +413,10 @@ pre code { font: inherit; }
   footer { font-size: 16px; }
   .keys { gap: 16px; }
   .keys span { display: none; }
-  .examples { font-size: clamp(15px, 4.4vw, 18px); gap: .12em .6em; }
-  .examples dd::before { margin-right: .6em; }
+  .languages { font-size: clamp(14px, 4vw, 17px); gap: .8em; }
+  .examples { font-size: clamp(15px, 4.4vw, 18px); padding: .4em .65em; }
+  .port-change { padding-left: 0; }
+  .examples + .note { font-size: clamp(14px, 4vw, 17px); }
   .active .splash { padding: 24px 0 max(84px, 4.6vw + 64px); }
   .active h1 { font-size: 22px; }
   .active #prompt { margin-top: 20px; }
@@ -412,6 +428,7 @@ pre code { font: inherit; }
   .keys button { min-height: 36px; }
 }
 @media (max-width: 560px) {
+  .preview-heading .file-name { display: block; }
   #waiting { font-size: clamp(14px, 4.35vw, 20px); }
   .coverage { gap: .6em; font-size: clamp(12px, 3.55vw, 16px); }
   .coverage > span > :first-child { margin-right: clamp(0px, 3vw - 10px, .2em); }
@@ -420,7 +437,6 @@ pre code { font: inherit; }
 @media (max-width: 440px) {
   nav a:last-child { font-size: 0; gap: 0; }
   .project { font-size: 12px; }
-  nav { gap: 10px; }
 }
 @media (max-width: 374px) {
   .choice b { font-size: 14px; flex-basis: 6em; }
@@ -461,5 +477,5 @@ pre code { font: inherit; }
   .keys button { min-height: 30px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cursor, .working::before, .clawd * { animation: none !important; }
+  .cursor, .working::before, .clawd *, #install-message * { animation: none !important; }
 }

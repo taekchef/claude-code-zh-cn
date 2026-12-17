@@ -47,6 +47,9 @@ function runCommand(name, args = '') {
     return;
   }
 
+  if (name === 'model') reactTo(Object.hasOwn(modelNames, args) ? 'modelSet' : 'model');
+  if (['config', 'usage', 'help', 'permissions', 'plugin', 'exit', 'status', 'theme', 'plan',
+    'context', 'compact', 'memory', 'clear', 'resume', 'skills'].includes(name)) reactTo(name);
   if (Object.hasOwn(settings, name)) {
     const values = settings[name];
     if (name === 'fast' && !args) args = session.fast === 'on' ? 'off' : 'on';
@@ -97,21 +100,14 @@ function runCommand(name, args = '') {
         [commandButton('usage'), commandButton('resume')], '用量 · 活动统计');
       break;
     case 'chinese':
-      show('/chinese', `
-        <p class="welcome">汉化前后</p>
-        <dl class="examples"></dl>
-        <p class="note">安装后输入 /chinese 或 /zh，重启 Claude Code 即可切换为中文。</p>`,
-        [action('体验中文权限确认', demo), commandButton('english'), toInstall, back]);
-      showExamples(output.querySelector('.examples'));
-      break;
     case 'english':
-      panel('已切换为英文。中文设置、等待动词和提示已移除。重启 Claude Code 后加载英文界面。\nWelcome back!　·　? for shortcuts',
-        [commandButton('chinese'), toInstall], '中文插件 · /english 或 /en');
+      showLanguage(name);
       break;
     case 'permissions':
       panel('Edit · 修改示例文件时' + session.permission, ['询问', '允许', '拒绝'].map(rule =>
         action((rule === session.permission ? '✓ ' : '') + rule, () => {
           session.permission = rule;
+          reactTo({ '询问': 'ask', '允许': 'allow', '拒绝': 'deny' }[rule]);
           panel('Edit · ' + rule + '（仅本次示例会话）', [tryDemo, commandButton('permissions')]);
         })), '权限规则');
       break;
@@ -164,14 +160,17 @@ function runCommand(name, args = '') {
         [link(name, 'clear', '清除目标')] : [action('输入目标', () => edit('/goal '))]);
       break;
     case 'rewind':
+      reactTo(session.edited ? 'rewind' : 'clean');
       if (!session.edited) return panel('还没有可回退的编辑。', [tryDemo]);
       panel('修改服务端口之前 · config.json', [action('还原示例文件与对话', () => {
         session.edited = false;
         session.replies = [];
+        reactTo('restored');
         panel('已回到修改前的检查点。', [commandButton('diff'), tryDemo]);
       })]);
       break;
     case 'diff':
+      reactTo(session.edited ? 'diff' : 'clean');
       if (!session.edited) return panel('示例工作区没有改动。', [tryDemo]);
       show('/diff', '<p class="welcome">config.json　+1 −1</p>' + diff,
         [commandButton('verify'), commandButton('rewind'), back]);
@@ -179,6 +178,7 @@ function runCommand(name, args = '') {
     case 'code-review':
     case 'verify':
       if (name === 'code-review' && args.startsWith('ultra')) return runCommand('ultrareview');
+      reactTo(session.edited ? 'verify' : 'clean');
       panel(session.edited ? editSummary + '仅预览示例改动，未连接本地项目。' :
         '示例工作区还没有变更。', [session.edited ? commandButton('diff') : tryDemo]);
       break;

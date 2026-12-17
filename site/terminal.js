@@ -1,5 +1,6 @@
 const repo = 'https://github.com/taekchef/claude-code-zh-cn';
 const promptForm = document.querySelector('#prompt');
+const main = document.querySelector('main');
 const input = document.querySelector('#command');
 const output = document.querySelector('#output');
 const choices = document.querySelector('#choices');
@@ -12,14 +13,18 @@ const back = ['', '返回主菜单', home];
 const all = ['', '查看全部命令', () => edit('/')];
 const question = '把服务端口改成 8080';
 const editSummary = '已将示例文件 config.json 的端口从 3000 改为 8080。';
-const tryDemo = ['', question, demo];
+const tryDemo = ['', question, () => demo()];
 const toInstall = ['', '查看安装命令', () => document.querySelector('a[href="#installer"]').click()];
 const byName = new Map(commandList.map(row => [row[0].split(' ')[0], row]));
 const exactOnly = new Set(['heapdump', 'setup-bedrock', 'setup-vertex']);
 let selected = 0;
 let pending;
+let searchTimer;
+let searchTopic;
+let composing = false;
 let listing = false;
 let started;
+let demoLanguage;
 
 function commandButton(name) {
   return ['/' + name, byName.get(name)[1], () => runCommand(name, '')];
@@ -35,6 +40,10 @@ function select(index, scroll = false) {
   selected = (index + rows.length) % rows.length;
   const row = rows[selected];
   row.classList.add('selected');
+  if (!main.classList.contains('active') && !composing) {
+    input.value = row.querySelector('b').textContent;
+    resizeInput();
+  }
   if (scroll) row.scrollIntoView({ block: 'nearest' });
 }
 
@@ -71,14 +80,16 @@ function resizeInput() {
 // Menu text comes from this site. Arguments are inserted as text, never interpreted as HTML.
 function show(command, content, items, isHome = false) {
   clearTimeout(pending);
+  clearTimeout(searchTimer);
+  searchTopic = null;
   input.blur();
   input.value = command;
   resizeInput();
   listing = false;
   choices.classList.toggle('catalog', items.length > 5);
+  main.classList.toggle('active', !isHome);
   output.innerHTML = content;
   options(items);
-  document.querySelector('main').classList.toggle('active', !isHome);
   keys.innerHTML = '<span><kbd>↑ ↓</kbd> 选择</span><span><kbd>Enter</kbd> 确认</span>' +
     '<button type="button"><kbd>/</kbd> 全部命令</button>' +
     (isHome ? '<button type="button"><kbd>?</kbd> 快捷键</button>' : '<button type="button"><kbd>Esc</kbd> 返回</button>');
@@ -87,13 +98,16 @@ function show(command, content, items, isHome = false) {
 }
 
 function home() {
+  if (main.classList.contains('active')) resumeDialogue();
   show('/chinese', '', [
     ['/chinese', '查看汉化效果', () => runCommand('chinese')],
-    commandButton('help'), commandButton('model'), commandButton('english'),
+    commandButton('help'), commandButton('model'),
+    ['/english', '查看英文原版', () => runCommand('english')],
   ], true);
 }
 
-function demo() {
+function demo(language = 'zh') {
+  demoLanguage = language;
   if (session.edited) {
     show(question, '<p class="welcome">示例服务端口已经是 8080。</p>', [
       commandButton('diff'), commandButton('rewind'), back,
@@ -101,7 +115,11 @@ function demo() {
     return;
   }
   started = Date.now();
-  show(question, `
+  reactTo('reading');
+  show(question, language === 'en' ? `
+    <p lang="en">● Reading config.json</p>
+    <p lang="en" class="working">Photosynthesizing…</p>
+    <p lang="en" class="detail">Tip · Use /theme to change the color theme</p>` : `
     <p>● 读取示例文件 config.json</p>
     <p class="working">光合作用中…</p>
     <p class="detail">提示 · 使用 /theme 切换颜色主题</p>`,
@@ -114,32 +132,50 @@ const diff = '<pre class="diff">− "port": 3000\n+ "port": 8080</pre>';
 function editFile() {
   if (session.permission === '允许') return runTest();
   if (session.permission === '拒绝') return cancel();
+  reactTo('edit');
+  showPermission();
+}
+
+function showPermission() {
+  const english = demoLanguage === 'en';
   show(question, `
-    <p>● 编辑示例文件 config.json</p>
+    <div class="preview-heading">
+      <p>● <span class="file-action"></span> <span class="file-name">config.json</span></p>
+      ${languageButtons}
+    </div>
     ${diff}
-    <p>允许 Claude 修改这个文件吗？</p>`, [
-    ['', '是，允许本次编辑', runTest],
-    ['', '是，本次会话允许所有编辑', () => {
+    <p>${english ? 'Allow this file edit?' : '允许 Claude 修改这个文件吗？'}</p>`, [
+    ['', english ? 'Yes, allow once' : '是，允许本次编辑', runTest],
+    ['', english ? 'Allow all session edits' : '是，本次会话允许所有编辑', () => {
       session.permission = '允许';
       runTest();
     }],
-    ['', '否，取消编辑', cancel],
+    ['', english ? 'No, cancel' : '否，取消编辑', cancel],
   ]);
+  output.querySelector('.file-action').textContent = examples[2][demoLanguage];
+  bindLanguages(english ? 'english' : 'chinese', name => {
+    demoLanguage = name === 'english' ? 'en' : 'zh';
+    showPermission();
+    reactTo(demoLanguage === 'en' ? 'editEnglish' : 'editChinese');
+  });
 }
 
 function runTest() {
   session.edited = true;
+  reactTo('test');
+  const english = demoLanguage === 'en';
   show(question, `
-    <p>● ${editSummary}</p>
+    <p>● ${english ? 'Updated the sample port from 3000 to 8080 in config.json.' : editSummary}</p>
     <pre>npm test</pre>
-    <p>允许运行这条命令，检查端口配置吗？</p>`, [
-    ['', '是，运行测试', () => finish(true)],
-    ['', '否，跳过测试', () => finish(false)],
+    <p>${english ? 'Run this command to check the port?' : '允许运行这条命令，检查端口配置吗？'}</p>`, [
+    ['', english ? 'Yes, run tests' : '是，运行测试', () => finish(true)],
+    ['', english ? 'No, skip tests' : '否，跳过测试', () => finish(false)],
     back,
   ]);
 }
 
 function finish(tested) {
+  reactTo(tested ? 'passed' : 'skipped');
   const seconds = Math.max(1, Math.round((Date.now() - started) / 1000));
   session.replies.push(editSummary);
   show(question, `
@@ -151,8 +187,9 @@ function finish(tested) {
 }
 
 function cancel() {
+  reactTo('cancel');
   show(question, '<p class="welcome">已取消操作，未写入更改。</p>', [
-    ['', '重新开始', demo], commandButton('permissions'), back,
+    ['', '重新开始', () => demo(demoLanguage)], commandButton('permissions'), back,
   ]);
 }
 
@@ -192,8 +229,10 @@ function matchesFor(name) {
 
 function suggest() {
   clearTimeout(pending);
+  clearTimeout(searchTimer);
+  if (!listing && input.value.trimStart().startsWith('/')) reactTo('catalog');
   listing = true;
-  document.querySelector('main').classList.add('active');
+  main.classList.add('active');
   choices.classList.add('catalog');
   resizeInput();
   keys.innerHTML = '<span><kbd>↑ ↓</kbd> 选择</span><span><kbd>Tab</kbd> 补全</span><button type="button"><kbd>Esc</kbd> 返回</button>';
@@ -207,7 +246,16 @@ function suggest() {
   }
   const { name, args } = parseCommand(value);
   const matches = matchesFor(name);
-  output.textContent = matches.length ? '可用命令 · ' + matches.length : '没有匹配的命令。输入 / 重新选择。';
+  output.textContent = !name ? matches.length + ' 条命令 · 试试输入「权限」' :
+    matches.length ? '可用命令 · ' + matches.length : '没有匹配的命令。输入 / 重新选择。';
+  const topic = !matches.length ? 'missing' : /[\u3400-\u9fff]/.test(name) ? 'found' : null;
+  if (!topic) searchTopic = null;
+  else if (topic !== searchTopic) {
+    searchTimer = setTimeout(() => {
+      searchTopic = topic;
+      reactTo(topic);
+    }, 450);
+  }
   options(matches.map(({ entry, canonical, label }) => [
     '/' + entry, label, () => runCommand(canonical, args),
   ]));
@@ -227,27 +275,44 @@ function submit() {
     'design-login': '新版 /design-sync 无需单独登录。',
   };
   const hint = Object.hasOwn(removed, name) ? '此命令已移除。' + removed[name] : '未知命令。输入 / 查看可用命令。';
+  if (value.startsWith('/') && searchTopic !== 'missing') reactTo('missing');
   show('/', '', [tryDemo, all, back]);
   output.textContent = value.startsWith('/') ? hint : '请选择下方的中文对话示例。';
 }
 
 input.addEventListener('focus', () => input.select());
-input.addEventListener('input', suggest);
+input.addEventListener('input', event => {
+  if (!event.isComposing) suggest();
+});
+input.addEventListener('compositionstart', () => {
+  composing = true;
+  clearTimeout(searchTimer);
+});
+input.addEventListener('compositionend', () => {
+  composing = false;
+  suggest();
+});
 promptForm.addEventListener('submit', event => {
   event.preventDefault();
   submit();
 });
 
 document.addEventListener('keydown', event => {
-  if (event.altKey || event.metaKey || event.ctrlKey || event.isComposing) return;
+  if (event.altKey || event.metaKey || event.ctrlKey || event.isComposing || composing) return;
   const editing = event.target === input;
   if (event.key === 'Escape') {
     home();
+    window.scrollTo(0, 0);
   } else if (event.key === '/' && !editing) {
     edit('/');
   } else if (event.key === '?' && !editing) {
     runCommand('help', '');
   } else if (event.target.closest('#installer,#mascot,.speech,#waiting')) {
+    return;
+  } else if (!editing && (event.key === 'ArrowLeft' || event.key === 'ArrowRight') && output.querySelector('.languages')) {
+    const side = event.key === 'ArrowLeft' ? 'chinese' : 'english';
+    output.querySelector(`.languages [data-name="${side}"]`).click();
+  } else if (event.target.closest('.languages') && event.key === 'Enter') {
     return;
   } else if (event.key === 'Tab' && editing && listing && !event.shiftKey) {
     const name = choices.children[Math.max(0, selected)]?.querySelector('b')?.textContent;
@@ -264,10 +329,14 @@ document.addEventListener('keydown', event => {
   event.preventDefault();
 });
 
-let useWindows = navigator.platform.startsWith('Win');
+const installMessage = document.querySelector('#install-message');
+function installReply(topic) {
+  clearTimeout(searchTimer);
+  installMessage.querySelector('svg').removeAttribute('hidden');
+  installMessage.querySelector('span').textContent = reactTo(topic).replace('\n', '');
+}
 
-function setPlatform(isWindows) {
-  useWindows = isWindows;
+function setPlatform(useWindows, initial = false) {
   unix.setAttribute('aria-pressed', !useWindows);
   windows.setAttribute('aria-pressed', useWindows);
   copyCommand.textContent = '复制命令';
@@ -276,18 +345,30 @@ function setPlatform(isWindows) {
     : `curl -fsSL ${repo}/releases/latest/download/install-remote.sh | bash`;
   document.querySelector('#install-hint').textContent =
     useWindows ? '请先安装 Claude Code、Node.js 和 Git。在 PowerShell 运行以上命令，再重启 Claude Code。' : '请先安装 Claude Code 和 Node.js。在终端运行以上命令，再重启 Claude Code。';
+  if (!initial) {
+    installReply(useWindows ? 'windows' : 'unix');
+    installer.scrollIntoView({ block: 'nearest' });
+  }
 }
 
-setPlatform(useWindows);
+setPlatform(navigator.platform.startsWith('Win'), true);
+document.querySelector('a[href="#installer"]').onclick = () => installReply('install');
 unix.onclick = () => setPlatform(false);
 windows.onclick = () => setPlatform(true);
-copyCommand.onclick = () => copy(installer.querySelector('code'), copyCommand);
+copyCommand.onclick = async () => {
+  const copied = await copy(installer.querySelector('code'), copyCommand);
+  if (copied === undefined) return;
+  const success = windows.getAttribute('aria-pressed') === 'true' ? 'copiedWindows' : 'copied';
+  installReply(copied ? success : 'manual');
+};
 
 async function copy(code, button) {
   const command = code.textContent;
   try {
     await navigator.clipboard.writeText(command);
-    if (code.textContent === command) button.textContent = '✓ 已复制';
+    if (!code.isConnected || code.textContent !== command) return;
+    button.textContent = '✓ 已复制';
+    return true;
   } catch {
     if (!code.isConnected || code.textContent !== command) return;
     const range = document.createRange();
@@ -295,6 +376,7 @@ async function copy(code, button) {
     window.getSelection().removeAllRanges();
     window.getSelection().addRange(range);
     button.textContent = '请手动复制';
+    return false;
   }
 }
 
