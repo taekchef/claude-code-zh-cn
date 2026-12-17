@@ -116,3 +116,15 @@ test("native /chinese failure preserves the installed patch and reports a repair
   assert.doesNotMatch(JSON.parse(result.stdout).reason, /未识别/);
   fs.rmSync(home, { recursive: true, force: true });
 });
+
+test("plugin-qualified language commands work through the rename and leave other plugins alone", t => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "cczh-lang-"));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(home, ".claude"));
+  for (const command of ["/cc-zh-cn:chinese", "/claude-code-zh-cn:en"]) {
+    const result = runHook(home, command);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(JSON.parse(result.stdout).decision, "block");
+  }
+  assert.deepEqual(JSON.parse(runHook(home, "/other:chinese").stdout), {});
+});

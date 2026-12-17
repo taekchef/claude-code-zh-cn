@@ -51,7 +51,7 @@ test("native latest candidate workflow also verifies Windows native candidates",
   assert.doesNotMatch(windowsJob, /issues:\s*write|contents:\s*write|pull-requests:\s*write/);
   assert.match(windowsJob, /shell:\s*pwsh/);
   assert.doesNotMatch(windowsJob, /shell:\s*powershell/);
-  assert.match(workflow, /node\s+scripts\/verify-upstream-compat\.js\s+--baseline\s+"\$Version"\s+--skip-latest\s+--native-windows-x64\s+--json/);
+  assert.match(workflow, /node\s+scripts\/verify-upstream-compat\.js\s+--baseline\s+"\$Version"\s+--skip-latest\s+--native-windows-x64\s+--json\s+--verify-install/);
   assert.match(workflow, /\$Status = \$LASTEXITCODE/);
   assert.match(workflow, /windows-native-latest-candidate-\$\{\{\s*steps\.version\.outputs\.version\s*\}\}/);
 });
@@ -74,7 +74,7 @@ test("native latest candidate workflow promotes support evidence without forcing
 
   assert.match(
     workflow,
-    /node\s+scripts\/verify-upstream-compat\.js\s+--baseline\s+"\$\{VERSION\}"\s+--skip-latest\s+--native-macos-arm64\s+--json/
+    /node\s+scripts\/verify-upstream-compat\.js\s+--baseline\s+"\$\{VERSION\}"\s+--skip-latest\s+--native-macos-arm64\s+--json\s+--verify-install/
   );
   assert.match(workflow, /actions\/upload-artifact@v\d+/);
   assert.match(workflow, /path:\s*\$\{\{\s*steps\.verify\.outputs\.json_path\s*\}\}/);
