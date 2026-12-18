@@ -34,6 +34,10 @@ Claude Code CLI 中文本地化插件。
 - Hook 等技术术语保留英文（Hook 不是"钩子"，同 API、PR）
 - Windows 兼容：NTFS 上 `fs.renameSync` 先 unlink 再 rename
 
+## macOS 诊断测试
+
+在临时 HOME 里验证原生 `claude doctor` 文案时，用 `PATH=/var/empty "$CLAUDE_BIN" doctor`，其中 `CLAUDE_BIN` 指向测试副本的绝对路径。单独更改 HOME 仍会触发钥匙串试写。会话内的 `/zh doctor` 由 `scripts/verify-upstream-compat.js --verify-install` 自动隔离。保留报告里的钥匙串不可用提示，勿改系统钥匙串或用户的日常启动环境。
+
 ## 维护流程规则
 
 - 除非用户明确说“直接推 main”或“绕过 PR”，否则所有代码改动默认走新分支、推分支、开 PR，不直接 push `main`。
