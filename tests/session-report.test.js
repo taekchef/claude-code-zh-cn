@@ -35,6 +35,24 @@ test("plaintext reports translate the display fragments without changing paths o
   assert.match(localize("remote-help", "  运行期间可用的快捷键：z to toggle between same-dir and worktree。"), /按 z 可在/);
 });
 
+test("PowerShell and Git Bash validation reports keep their own markers and the same translated text", () => {
+  for (const [windows, standard, en, zh] of [
+    ["× ", "✘ ", "Found 1 error:", "发现 1 个错误："],
+    ["‼ ", "⚠ ", "Found 3 warnings:", "发现 3 条警告："],
+    ["‼ ", "⚠ ", "Found 1 plugin directory warning:", "插件目录检查发现 1 条警告："],
+    ["  > ", "  ❯ ", "version: Invalid input: expected string, received number", "version：输入无效，应为 string，实际为 number"],
+    ["  > ", "  ❯ ", "directory: No manifest found in directory. Expected .claude-plugin/marketplace.json or .claude-plugin/plugin.json", "目录中没有清单文件。需要 .claude-plugin/marketplace.json 或 .claude-plugin/plugin.json"],
+    ["× ", "✘ ", "Validation failed", "校验失败"],
+    ["√ ", "✔ ", "Validation passed with warnings", "校验通过，有警告"],
+  ]) {
+    for (const marker of [windows, standard]) {
+      assert.equal(localize("validate", marker + en), marker + zh);
+    }
+  }
+  const untouched = "  > myField: × Found 1 error:\n√ user text\n‼ unknown warning";
+  assert.equal(localize("validate", untouched), untouched);
+});
+
 test("marketplace and short names keep local requests out of the model without switching the user's language", t => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "cczh-session-report-"));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));

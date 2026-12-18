@@ -68,7 +68,23 @@ const validationMessages = new Map([
     "    修复建议：提供边长 512 至 2048 像素、小于 2 MB 的正方形 PNG（.claude-plugin/icon.png）或 JPEG（.claude-plugin/icon.jpg，需配置 plugin.json 的 icon）。不接受 SVG 和 WebP。仅首次在开发者门户保存或提交插件时会读取展示图标，之后的更改不会更新它。"],
 ]);
 
+// 同一份 Windows 程序在 PowerShell 和 Git Bash 下可能采用不同的符号。
+// 只对齐行首标记，正文共用一套规则，输出仍使用当前终端的原始标记。
+const windowsValidationMarkers = [
+  ["× ", "✘ "], ["‼ ", "⚠ "], ["√ ", "✔ "], ["  > ", "  ❯ "],
+];
+
 function validateLine(line) {
+  for (const [marker, standard] of windowsValidationMarkers) {
+    if (line.startsWith(marker)) {
+      const translated = translateValidation(standard + line.slice(marker.length));
+      return marker + translated.slice(standard.length);
+    }
+  }
+  return translateValidation(line);
+}
+
+function translateValidation(line) {
   if (validationMessages.has(line)) return validationMessages.get(line);
   return line
     .replace(/^Validating plugin manifest: /, "正在校验插件清单：")

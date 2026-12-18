@@ -513,7 +513,7 @@ function verifySessionReports(binary, home) {
   };
   for (const [prompt, expected] of [
     ["/zh doctor", /Claude Code 诊断[\s\S]*平台：/],
-    ["/cc-zh-cn:zh plugin validate .", /发现 1 个错误[\s\S]*命令退出码：1/],
+    ["/cc-zh-cn:zh plugin validate .", /发现 1 个错误[\s\S]*目录中没有清单文件[\s\S]*校验失败[\s\S]*命令退出码：1/],
     ["/zh remote-control --help", /按 \S+ 可在 same-dir 和 worktree 间切换/],
     ["/zh agents list", /实际传入了 1 个[\s\S]*命令退出码：1/],
   ]) {
