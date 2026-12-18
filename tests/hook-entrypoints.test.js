@@ -12,12 +12,35 @@ const notificationEntrypoint = path.join(repoRoot, "plugin", "hooks", "notificat
 test("plugin hooks use cross-platform Node exec form", () => {
   const config = JSON.parse(fs.readFileSync(path.join(repoRoot, "plugin", "hooks.json"), "utf8"));
   const session = config.hooks.SessionStart[0].hooks[0];
+  const end = config.hooks.SessionEnd[0].hooks[0];
   const notification = config.hooks.Notification[0].hooks[0];
 
   assert.equal(session.command, "node");
   assert.deepEqual(session.args, ["${CLAUDE_PLUGIN_ROOT}/hooks/session-start.js"]);
+  assert.equal(end.command, "node");
+  assert.deepEqual(end.args, ["${CLAUDE_PLUGIN_ROOT}/hooks/session-end.js"]);
   assert.equal(notification.command, "node");
   assert.deepEqual(notification.args, ["${CLAUDE_PLUGIN_ROOT}/hooks/notification.js"]);
+});
+
+test("Windows exit consumes only a recognized local EXE request, including PowerShell's BOM", t => {
+  const { pendingRequest } = require("../plugin/hooks/session-end.js");
+  const state = fs.mkdtempSync(path.join(os.tmpdir(), "cczh-exit-"));
+  t.after(() => fs.rmSync(state, { recursive: true, force: true }));
+  const target = "C:\\My Tools\\claude.exe";
+  const request = { target, reason: "running-executable-locked", version: "2.1.352" };
+  const check = overrides => {
+    fs.writeFileSync(path.join(state, ".native-patch-pending.json"), "\uFEFF" + JSON.stringify({ ...request, ...overrides }));
+    return pendingRequest(state);
+  };
+  assert.equal(pendingRequest(state), null);
+  assert.equal(check({}), target);
+  assert.equal(check({ version: "2.1.351" }), null);
+  assert.equal(check({ reason: "language-switch", version: undefined }), target);
+  assert.equal(check({ reason: "unknown" }), null);
+  for (const file of ["claude.exe", "\\\\server\\cli.exe", "C:\\bin\\claude.cmd"]) {
+    assert.equal(check({ target: file }), null);
+  }
 });
 
 test("Windows standalone installer registers the language switch without duplicating user hooks", () => {

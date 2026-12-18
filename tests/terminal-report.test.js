@@ -43,6 +43,24 @@ test("dynamic values, technical identifiers and unrelated lines remain intact", 
   }
 });
 
+test("original and partially localized CLI lines still produce the same complete interactive reports", () => {
+  for (const [kind, english, native] of [
+    ["validate", "Validating plugin manifest: C:\\Path: example", "正在校验 plugin 清单：C:\\Path: example"],
+    ["validate", "Validating marketplace manifest: /tmp/Found 1 error", "正在校验 marketplace 清单：/tmp/Found 1 error"],
+    ["validate", "× Found 3 errors:", "× 发现 3 errors:"],
+    ["validate", "⚠ Found 1 warning:", "⚠ 发现 1 warning:"],
+    ["validate", "‼ Found 3 plugin directory warnings:", "‼ 发现 3 条插件目录检查提示 · warnings:"],
+    ["validate", "✘ Found 1 problem the plugin directory refuses a submission for:", "✘ 发现 1 problem，插件目录会因此拒收："],
+    ["agents-error", "error: too many arguments for 'agents'. Expected 0 arguments but got 1.", "error: 位置参数过多 · too many arguments for 'agents'. Expected 0 arguments but got 1."],
+    ["remote-help", "  运行期间可用的快捷键：w to toggle between same-dir and worktree。", "  运行期间可用的快捷键：w to toggle（在 same-dir 和 worktree 间切换）。"],
+  ]) {
+    const translated = translateLine(kind, english);
+    assert.notEqual(translated, english);
+    assert.equal(translateLine(kind, native), translated);
+    assert.equal(translateLine(kind, translated), translated);
+  }
+});
+
 test("agents only translates its own excess argument error on stderr", () => {
   const line = "error: too many arguments for 'agents'. Expected 0 arguments but got 2.";
   const script = 'process.stdout.write(process.argv[1]); process.stderr.write(process.argv[1]); process.exitCode = 1';

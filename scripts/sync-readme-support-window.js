@@ -164,6 +164,8 @@ function renderSupportSystems(config) {
     (macosNative?.excluded?.length || 0) + (windowsNativeExperimental?.excluded?.length || 0) > 0;
 
   return [
+    "下表列出常规依赖。已核验的官方原生版 `2.1.352` 在 macOS arm64、Linux x64 glibc 和 Windows x64 上可直接读取界面文字，无需安装 `node-lief`。",
+    "",
     "| 平台 / 安装形态 | 已验证版本窗口 | 说明 |",
     "|------|-----------|------|",
     `| macOS / Linux / WSL · npm 全局安装 | \`${renderRange(npmStable)}\` | 翻译最完整；launcher 启动前自修复 + \`session-start\` 兜底 |`,
@@ -195,7 +197,7 @@ function renderSupportSystems(config) {
         ]
       : []),
     "> - **失败不伤 CLI**：补丁、重打包或启动自检任一步失败，都会保留或恢复原文件；失败只影响中文覆盖，不影响 Claude Code 使用。",
-    "> - **Windows 不热改运行中的 exe**：Claude Code 更新后先保持原版可用；关闭占用窗口后通过已安装的 `claude` 启动器再次启动，自动补丁并自检，无需重装。",
+    "> - **Windows** 请正常退出所有 Claude Code 窗口。用户范围的 Marketplace 插件会在退出后处理已核验的官方 2.1.352。已安装启动器的用户仍可在下次启动时自动完成自检和汉化。",
     "> - **格式变化才停手**：如果未来版本不再是可识别的 native 格式、依赖缺失、提取失败或启动自检失败，只跳过 Layer 4，Layer 1~3 继续生效。",
     "> - **矩阵只记录证据**：纯上游兼容证据可以更新支持矩阵，不要求插件升版；只有插件代码、翻译或 manifest 变化才发布新版。",
     `> - **已验证版本完整清单**${hasExcluded ? "（含个别未收录版本）" : ""}见 [docs/support-matrix.md](./docs/support-matrix.md)，由脚本自动生成。`,
@@ -225,12 +227,12 @@ function renderInstallAdvice(config) {
     "| `curl -fsSL https://claude.ai/install.sh \\| sh`（latest） | macOS 新版先本机自检；Linux x64 glibc 新版先本机自检 |",
     ...(linuxNative && linuxNative.unsupported !== true
       ? [
-          `| \`curl -fsSL https://claude.ai/install.sh \\| bash -s ${linuxNative.ceiling}\` | Linux x64 glibc 已验证版本（需要 \`node-lief >=1.3.0\`）；不含 arm64、musl 或未验证版本 |`,
+          `| \`curl -fsSL https://claude.ai/install.sh \\| bash -s ${linuxNative.ceiling}\` | Linux x64 glibc 已验证版本（已核验的 2.1.352 免装 \`node-lief\`）；不含 arm64、musl 或未验证版本 |`,
         ]
       : []),
     ...(windowsNativeExperimental && windowsNativeExperimental.unsupported !== true
       ? [
-          `| \`powershell -File install.ps1\` | Windows：旧 npm cli.js 最完整；native .exe \`${renderRange(windowsNativeExperimental)}\` 内已验证版本需 \`node-lief\`；Claude 更新后关闭所有窗口并重跑 |`,
+          `| \`powershell -File install.ps1\` | Windows：旧 npm cli.js 最完整；native .exe \`${renderRange(windowsNativeExperimental)}\` 内的已验证版本通常需要 \`node-lief\`，已核验的 2.1.352 除外 |`,
         ]
       : [
           "| `powershell -File install.ps1` | Windows：旧 npm cli.js 最完整；native .exe 会跳过 CLI Patch |",
@@ -238,7 +240,7 @@ function renderInstallAdvice(config) {
     ...(macosNative && macosNative.unsupported !== true
       ? [
           "",
-          `> **native binary 说明**：官方安装器和新版 npm 包安装的是原生程序。插件会按容器格式翻译：源码构建提取并写回 JS，字节码构建在原字符串占位内写入中文；译文超过占位长度时保留英文。两条路径均在启动自检通过后记录成功，macOS 还会重新签名。已验证版本见[支持矩阵](./docs/support-matrix.md)，不代表完整中文覆盖。${linuxNative && linuxNative.unsupported !== true ? `Linux x64 glibc 未收录版本须通过本机验证，需要 \`node-lief >=1.3.0\`。` : ""}Windows 更新 Claude Code 后，请关闭所有 Claude Code 窗口，再通过已安装的 \`claude\` 启动器启动。`,
+          `> **native binary 说明**：官方安装器和新版 npm 包安装的是原生程序。插件会按容器格式翻译：源码构建提取并写回 JS，字节码构建在原字符串占位内写入中文；译文超过占位长度时保留英文。两条路径均在启动自检通过后记录成功，macOS 还会重新签名。已验证版本见[支持矩阵](./docs/support-matrix.md)，不代表完整中文覆盖。${linuxNative && linuxNative.unsupported !== true ? `Linux x64 glibc 未收录版本须通过本机验证，需要 \`node-lief >=1.3.0\`。` : ""}Windows 更新 Claude Code 后，请正常退出所有 Claude Code 窗口。`,
         ]
       : []),
     "",

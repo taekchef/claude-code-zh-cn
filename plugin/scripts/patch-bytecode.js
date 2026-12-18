@@ -300,7 +300,47 @@ const AOT_DISPLAY_FRAGMENTS = [
   ["    Turn it back on: claude plugin marketplace add ", "    重新启用：claude plugin marketplace add "],
 ];
 
-function patchStringPool(buffer, translations, { mainTableOnly = false } = {}) {
+// 只对已核对的原版程序启用。以下是输出时才加的标题和结论。
+// warning/error、字段名、校验 message/fix/failure 也在 JSON 中，不能在这里改。
+const AOT_REPORT_LABELS = [
+  ["Commit: 123a529f7471", "提交：123a529f7471"],
+  ["Platform: darwin-arm64", "平台：darwin-arm64"],
+  ["Platform: linux-x64", "平台：linux-x64"],
+  ["Platform: win32-x64", "平台：win32-x64"],
+  ["Path: ", "路径："],
+  ["Invoked: ", "启动入口："],
+  ["Package manager: ", "包管理器："],
+  ["Managed by package manager", "由包管理器管理"],
+  ["Managed settings (cached): ", "托管设置（缓存）："],
+  ["Managed settings (fetched): ", "托管设置（已获取）："],
+  ["API provider: ", "API 提供商："],
+  ["Anthropic sign-in: ", "Anthropic 登录："],
+  ["No installation issues found.", "未发现安装问题。"],
+  ["Multiple installations found", "检测到多处安装"],
+  ["Permission rules that may not work as written", "以下权限规则可能无法按预期生效"],
+  ["Validating ", "正在校验 "],
+  [" manifest: ", " 清单："],
+  ["Found ", "发现 "],
+  [" Found ", " 发现 "],
+  [" plugin directory ", " 条插件目录检查提示 · "],
+  [" the plugin directory refuses a submission for:", "，插件目录会因此拒收："],
+  ["Plugin directory checks for ", "正在检查插件目录收录要求："],
+  [". The plugin directory is the catalog that plugins are submitted to; this is a subset of what it runs.", "。这里只运行部分收录检查。"],
+  ["    Fix: ", "    修复建议："],
+  ["These plugin directory checks do not change the result below.", "以下校验结果不受插件目录检查影响。"],
+  [" To fail on problems the directory refuses a submission for, run ", "如需在不符合收录要求时返回失败，请"],
+  ["this command with --profile directory", "在命令中加上 --profile directory"],
+  ["The directory also runs a safety scan and a policy review that this command does not.", "插件目录还会进行安全扫描和政策审核，本命令不执行这两项检查。"],
+  ["Validation passed", "校验通过"],
+  ["Validation passed with warnings", "校验通过，有警告"],
+  ["Validation failed", "校验失败"],
+  ["Validation failed (", "校验失败 ("],
+  ["Validation failed (--strict treats warnings as errors)", "校验失败（--strict 将警告视为错误）"],
+  ["toggle between same-dir and worktree", "toggle（在 same-dir 和 worktree 间切换）"],
+  ["too many arguments", "位置参数过多 · too many arguments"],
+];
+
+function patchStringPool(buffer, translations, { mainTableOnly = false, verifiedReports = false } = {}) {
   if (!Array.isArray(translations)) throw new Error("翻译表必须是数组");
   const table = new Map();
   const protectedText = new Set(translations.filter(t => t?.skipPatch).map(t => t.en));
@@ -328,6 +368,11 @@ function patchStringPool(buffer, translations, { mainTableOnly = false } = {}) {
     if (!mainTableOnly) {
       for (const [en, zh] of AOT_DISPLAY_FRAGMENTS) {
         if (!table.has(en) && !protectedText.has(en)) table.set(en, zh);
+      }
+      if (verifiedReports) {
+        for (const [en, zh] of AOT_REPORT_LABELS) {
+          if (!table.has(en) && !protectedText.has(en)) table.set(en, zh);
+        }
       }
     }
     return require("./patch-aot.js").patchAot(buffer.subarray(io.AOT_OFFSET), table);
@@ -756,14 +801,17 @@ function patchBinary(binaryPath, translations, { dryRun = false, mainTableOnly =
   const backupPath = binaryPath + ".zh-cn-backup";
   const sameVersionBackup = fs.existsSync(backupPath) && io.readExecutableVersion(backupPath) === version;
   const sourcePath = sameVersionBackup ? backupPath : binaryPath;
-  const { bunData, format, bunOffsets, moduleStructSize } = readContainer(sourcePath);
   const original = fs.readFileSync(sourcePath);
-  const sourceHash = crypto.createHash("sha256").update(original).digest("hex");
+  const verified = version === "2.1.352" && io.readVerifiedAot(original);
+  const sourceHash = verified?.sourceHash || crypto.createHash("sha256").update(original).digest("hex");
+  const { bunData, format, bunOffsets, moduleStructSize } = verified
+    ? { ...verified, bunData: Buffer.from(verified.bunData) }
+    : readContainer(sourcePath);
   const payloadOffset = original.indexOf(bunData);
   if (payloadOffset < 0 || original.indexOf(bunData, payloadOffset + 1) !== -1) {
     throw new Error("无法唯一定位 Bun 数据，未改动文件");
   }
-  const summary = patchStringPool(bunData, translations, { mainTableOnly });
+  const summary = patchStringPool(bunData, translations, { mainTableOnly, verifiedReports: Boolean(verified) });
   const context = { format, version, sourceHash };
   const sourceSummary = mainTableOnly ? { sourceModules: 0, sourceReplacements: 0 } : format === "MachO"
     ? patchMacDisplayModules(bunData, bunOffsets, moduleStructSize, translations, context)

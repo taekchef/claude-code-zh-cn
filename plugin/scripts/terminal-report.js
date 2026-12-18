@@ -86,11 +86,22 @@ function validateLine(line) {
 
 function translateValidation(line) {
   if (validationMessages.has(line)) return validationMessages.get(line);
+  // 原生版有些标题已经是中文，但和 JSON 共用的详情仍为英文。
+  if (line.startsWith("    修复建议：")) {
+    return validationMessages.get(line.replace(/^    修复建议：/, "    Fix: ")) || line;
+  }
+  if (line.startsWith("✘ 校验失败 (")) {
+    return validationMessages.get(line.replace(/^✘ 校验失败 /, "✘ Validation failed ")) || line;
+  }
   return line
+    .replace(/^正在校验 plugin 清单：/, "正在校验插件清单：")
+    .replace(/^正在校验 marketplace 清单：/, "正在校验插件市场清单：")
+    .replace(/^([✘⚠]) 发现 (\d+) 条插件目录检查提示 · warnings?:$/, "$1 插件目录检查发现 $2 条警告：")
+    .replace(/^✘ 发现 (\d+) problems?，插件目录会因此拒收：$/, "✘ 有 $1 个问题会导致插件目录拒收：")
     .replace(/^Validating plugin manifest: /, "正在校验插件清单：")
     .replace(/^Validating marketplace manifest: /, "正在校验插件市场清单：")
-    .replace(/^([✘⚠]) Found (\d+) errors?:$/, "$1 发现 $2 个错误：")
-    .replace(/^([✘⚠]) Found (\d+) warnings?:$/, "$1 发现 $2 条警告：")
+    .replace(/^([✘⚠]) (?:Found|发现) (\d+) errors?:$/, "$1 发现 $2 个错误：")
+    .replace(/^([✘⚠]) (?:Found|发现) (\d+) warnings?:$/, "$1 发现 $2 条警告：")
     .replace(/^([✘⚠]) Found (\d+) plugin directory warnings?:$/, "$1 插件目录检查发现 $2 条警告：")
     .replace(/^✘ Found (\d+) problems? the plugin directory refuses a submission for:$/, "✘ 有 $1 个问题会导致插件目录拒收：")
     .replace(/^Plugin directory checks for (.+)\. The plugin directory is the catalog that plugins are submitted to; this is a subset of what it runs\.$/, "检查 $1 是否符合插件目录的收录要求。这里只运行部分检查。")
@@ -100,12 +111,12 @@ function translateValidation(line) {
 
 function translateLine(kind, line) {
   if (kind === "agents-error") {
-    return line.replace(/^error: too many arguments for 'agents'\. Expected 0 arguments but got (\d+)\.$/, "error: 'agents' 不接受位置参数，实际传入了 $1 个。");
+    return line.replace(/^error: (?:位置参数过多 · )?too many arguments for 'agents'\. Expected 0 arguments but got (\d+)\.$/, "error: 'agents' 不接受位置参数，实际传入了 $1 个。");
   }
   if (kind === "doctor") return doctorLine(line);
   if (kind === "validate") return validateLine(line);
   if (kind === "remote-help") {
-    return line.replace(/^  运行期间可用的快捷键：(\S+) to toggle between same-dir and worktree。$/, "  运行期间按 $1 可在 same-dir 和 worktree 间切换。");
+    return line.replace(/^  运行期间可用的快捷键：(\S+) to toggle(?: between same-dir and worktree|（在 same-dir 和 worktree 间切换）)。$/u, "  运行期间按 $1 可在 same-dir 和 worktree 间切换。");
   }
   return line;
 }

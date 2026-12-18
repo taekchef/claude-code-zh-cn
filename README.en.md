@@ -112,7 +112,9 @@ claude plugin marketplace add --scope user https://github.com/taekchef/claude-co
 claude plugin install cc-zh-cn@claude-code-zh-cn --scope user
 ```
 
-Already using `cc-zh-cn`? Update it in the marketplace and restart Claude Code. On native Claude Code 2.1.352, enter `/zh doctor`, `/zh plugin validate .` or `/zh remote-control --help` in a session for a local Chinese report. This works in English mode and requires no extra launcher. The regular terminal commands keep their existing behavior. See the [report examples](./docs/dynamic-cli-2.1.352.md#会话内中文报告).
+After installing or updating the plugin, open `claude` once, let the plugin load, then exit. On Windows, close all Claude Code windows and wait a few seconds. Run **`claude doctor`** or **`claude plugin validate .`** directly in your terminal to see Chinese labels and results. No prefix or extra launcher is required.
+
+This works on verified official 2.1.352 builds for macOS arm64, Linux x64 glibc and Windows x64. The plugin backs up the executable and updates its display text. Some details shared with JSON stay in English. In-session reports such as `/zh doctor` still provide fuller translations, even in English mode. See the [report examples](./docs/dynamic-cli-2.1.352.md#直接用原来的终端命令).
 
 If your plugin still uses the name from before 2.24.0, run the installer above once. Claude Code reserves the `claude-` prefix for first-party plugins, so version 2.24.0 changes the plugin ID to `cc-zh-cn`. The marketplace and repository keep their names. The installer migrates user-scope registrations, settings and enabled state. It can also repair a missing registration after a marketplace refresh. A fresh install command enables the plugin, even if you disabled the old one.
 

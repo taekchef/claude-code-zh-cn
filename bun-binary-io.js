@@ -335,6 +335,32 @@ function isAot(bunData) {
   return bunData.toString("latin1", AOT_OFFSET, AOT_OFFSET + 8) === "BUNAOT01";
 }
 
+// 2.1.352 官方发行包。完整文件的 SHA-256 对应经各平台节表核对的 Bun 段起点。
+// 直接从已验证的副本读取，无需 Marketplace 用户另外安装 node-lief。
+// 不能搜索第一个 BUNAOT01 来猜起点，运行时自身也包含这个字符串。
+const verifiedAotBuilds = new Map([
+  ["366bea1a9845844a54b928f99fb746a1c1924c3eaceac684b9f601e7a65d5148", ["MachO", 65339392]],
+  ["8bc94a846d365351c589c3e249b3c15de0f4fa7b17e32b903ad137d9cfdfa2fa", ["ELF", 85831680]],
+  ["4302cbd6697cfa9e0d91c268092968c0b1b0b4e4a3865000d87e0d8c8381a7e7", ["PE", 91975168]],
+]);
+
+function isVerifiedWindowsAot(sha256) {
+  return verifiedAotBuilds.get(sha256)?.[0] === "PE";
+}
+
+function readVerifiedAot(bytes) {
+  const sha256 = crypto.createHash("sha256").update(bytes).digest("hex");
+  const build = verifiedAotBuilds.get(sha256);
+  if (!build) return null;
+  const [format, start] = build;
+  const end = start + 8 + Number(bytes.readBigUInt64LE(start));
+  if (!Number.isSafeInteger(end) || end > bytes.length) throw new Error("无效的 Bun 文字区长度");
+  const parsed = extractBunDataFromSection(bytes.subarray(start, end));
+  const entry = findClaudeModule(parsed.bunData, parsed.bunOffsets, parsed.moduleStructSize);
+  if (parsed.sectionHeaderSize !== 8 || !entry?.aot) throw new Error("无法验证 Claude Code 入口");
+  return { ...parsed, format, sourceHash: sha256 };
+}
+
 function readSplitAot(binary, binaryPath) {
   if (typeof binary.sections !== "function") return null;
   const names = binary.format === "MachO" ? ["__bun_data", "__bun_code"] : [".bundata", ".buncode"];
@@ -916,6 +942,10 @@ function cmdProbe() {
 
   const LIEF = loadNodeLief();
   if (!LIEF) {
+    if (readVerifiedAot(fs.readFileSync(binaryPath))) {
+      process.stdout.write("bytecode");
+      return;
+    }
     process.stderr.write("Error: node-lief not found. Install with: npm install -g node-lief\n");
     process.exit(1);
   }
@@ -982,7 +1012,7 @@ function cmdHash() {
 // CLI 入口
 // ============================================================================
 
-module.exports = { AOT_OFFSET, isAot, loadNodeLief, extractNativeBun, findClaudeModule, claudeBytecodeGuardReason, signAndVerifyMachO, readExecutableVersion, withWindowsFileRetry };
+module.exports = { AOT_OFFSET, isAot, readVerifiedAot, isVerifiedWindowsAot, loadNodeLief, extractNativeBun, findClaudeModule, claudeBytecodeGuardReason, signAndVerifyMachO, readExecutableVersion, withWindowsFileRetry };
 
 if (require.main === module) {
 const command = process.argv[2];
