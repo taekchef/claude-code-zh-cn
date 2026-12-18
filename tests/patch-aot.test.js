@@ -1,6 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { patchAot, collectAotStrings } = require("../scripts/patch-aot.js");
+const { AOT_OFFSET } = require("../bun-binary-io.js");
+const { patchStringPool } = require("../scripts/patch-bytecode.js");
 
 // 一个直接存储的常量、一个共享子串、一个 UTF-16 常量和机器码边界。
 function makeImage(version, fixed) {
@@ -73,4 +75,24 @@ test("unrecognized or overlapping AOT tables and out-of-space translations fail 
     assert.throws(() => patchAot(image, new Map([["Output file", "测试".repeat(256)]])), /AOT/);
     assert.deepEqual(image, original);
   }
+});
+
+test("AOT label fragments never translate bare JSON keys or shared count words", () => {
+  function translate(text, entries = [], options) {
+    const image = makeImage(6, false);
+    image.write(text, image.readUInt32LE(216), "latin1");
+    image.writeUInt32LE(text.length, image.readUInt32LE(232));
+    const data = Buffer.concat([Buffer.alloc(AOT_OFFSET), image]);
+    const before = Buffer.from(data);
+    const { patched } = patchStringPool(data, entries, options);
+    if (!patched) assert.deepEqual(data, before);
+    return patched;
+  }
+  for (const word of ["enabled", "disabled", "status", "option", "warning", "warnings", "error", "errors", " found", " to "]) {
+    assert.equal(translate(word), 0, word);
+  }
+  assert.equal(translate(" enabled"), 1);
+  assert.equal(translate(" disabled"), 1);
+  assert.equal(translate(" enabled", [], { mainTableOnly: true }), 0);
+  assert.equal(translate(" enabled", [{ en: " enabled", zh: "不可替换", skipPatch: true }]), 0);
 });

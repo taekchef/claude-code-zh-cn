@@ -261,6 +261,45 @@ const POOL_TRANSLATIONS = new Map([
   ["\n\nOriginal prompt: ", "\n\n原始输入："],
 ]);
 
+// 仅在新版 AOT 常量表逐项匹配。保留引号和缩进，避免命中 option、enabled、
+// source 等同名的参数、状态值和 JSON 键。不能在旧版 JS 里做子串替换。
+const AOT_DISPLAY_FRAGMENTS = [
+  ["choices: ", "可选值："], ["default: ", "默认值："], ["preset: ", "预设值："], ["env: ", "环境变量："],
+  ["unknown option '", "未知选项 '"],
+  ["unknown command '", "未知命令 '"],
+  ["missing required argument '", "缺少必填参数 '"],
+  ["required option '", "必填选项 '"],
+  ["' not specified", "' 未指定"],
+  ["option '", "选项 '"],
+  ["' argument missing", "' 缺少参数"],
+  ["' cannot be used with option '", "' 与以下选项冲突：'"],
+  ["' argument '", "' 的参数 '"],
+  ["' is invalid. ", "' 无效。"],
+  ["Allowed choices are ", "可选值为 "],
+  ["\n(Did you mean ", "\n(你想输入的是 "],
+  ['Claude Code doesn\'t recognize the model "', 'Claude Code 无法识别模型 "'],
+  ['", so it assumes a context window of ', '"，暂按以下上下文窗口计算：'],
+  [" tokens. Update Claude Code, or see ", " tokens。请更新 Claude Code，或参阅 "],
+  [" to set the window.", " 设置上下文窗口。"],
+  ['No MCP server named "', '找不到 MCP 服务器 "'],
+  ['". Run `claude mcp add` to add one.', '"。请用 `claude mcp add` 添加。'],
+  ["    Status: ", "    状态："],
+  ["    Version: ", "    版本："],
+  ["    Read from: ", "    读取位置："],
+  ["    Scope: ", "    作用域："],
+  [" enabled", " 已启用"],
+  [" disabled", " 已停用"],
+  [" failed to load", " 加载失败"],
+  ["    Source: ", "    来源："],
+  ["    Source: Built in (", "    来源：内置 ("],
+  ["    Source: URL (", "    来源：URL ("],
+  ["    Source: GitHub (", "    来源：GitHub ("],
+  ["    Source: File (", "    来源：文件 ("],
+  ["    Source: Git (", "    来源：Git ("],
+  ["    Add: claude plugin marketplace add --claudeai ", "    添加：claude plugin marketplace add --claudeai "],
+  ["    Turn it back on: claude plugin marketplace add ", "    重新启用：claude plugin marketplace add "],
+];
+
 function patchStringPool(buffer, translations, { mainTableOnly = false } = {}) {
   if (!Array.isArray(translations)) throw new Error("翻译表必须是数组");
   const table = new Map();
@@ -286,9 +325,8 @@ function patchStringPool(buffer, translations, { mainTableOnly = false } = {}) {
     }
   }
   if (io.isAot(buffer)) {
-    // 新版命令帮助的展示标签包含末尾空格，不能替换同名的枚举或配置键。
     if (!mainTableOnly) {
-      for (const [en, zh] of [["choices: ", "可选值："], ["default: ", "默认值："], ["preset: ", "预设值："], ["env: ", "环境变量："]]) {
+      for (const [en, zh] of AOT_DISPLAY_FRAGMENTS) {
         if (!table.has(en) && !protectedText.has(en)) table.set(en, zh);
       }
     }
