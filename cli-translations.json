@@ -11660,5 +11660,121 @@
   {
     "en": "disabled (",
     "zh": "已停用 ("
+  },
+  {
+    "en": "Not logged in. Run claude auth login to authenticate.",
+    "zh": "尚未登录。请运行 claude auth login 完成身份验证。"
+  },
+  {
+    "en": "requires an interactive terminal (output is piped or redirected) — use 'claude agents --json' for a machine-readable list",
+    "zh": "需要交互式终端。当前输出已重定向或接入管道，如需机器可读的列表，请用 'claude agents --json'"
+  },
+  {
+    "en": "No MCP servers configured. Use `claude mcp add` to add a server.",
+    "zh": "未配置 MCP 服务器。请用 `claude mcp add` 添加。"
+  },
+  {
+    "en": "No plugins installed. Use `claude plugin install` to install a plugin.",
+    "zh": "尚未安装插件。请用 `claude plugin install` 安装。"
+  },
+  {
+    "en": "Built-in plugins:",
+    "zh": "内置插件："
+  },
+  {
+    "en": "Installed plugins:",
+    "zh": "已安装的插件："
+  },
+  {
+    "en": "Skills-directory plugins (.claude/skills/*):",
+    "zh": "技能目录中的插件 (.claude/skills/*)："
+  },
+  {
+    "en": "Validating components in: ",
+    "zh": "正在校验以下位置的组件："
+  },
+  {
+    "en": "Validation cancelled",
+    "zh": "已取消校验"
+  },
+  {
+    "en": "Error: Input must be provided either through stdin or as a prompt argument when using --print\n",
+    "zh": "Error: 使用 --print 时，请从标准输入传入内容，或将提示词作为参数传入。\n"
+  },
+  {
+    "en": "Error: Input contained only whitespace. Provide a prompt with text through stdin or as a prompt argument when using --print\n",
+    "zh": "Error: 输入只有空白字符。使用 --print 时，请通过标准输入或提示词参数提供正文。\n"
+  },
+  {
+    "en": "Error: When using --print, --output-format=stream-json requires --verbose\n",
+    "zh": "Error: 同时使用 --print 和 --output-format=stream-json 时，请加上 --verbose。\n"
+  },
+  {
+    "en": "Error: --input-format=stream-json requires --print.",
+    "zh": "Error: 使用 --input-format=stream-json 时需要 --print。"
+  },
+  {
+    "en": "Error: --input-format=stream-json requires output-format=stream-json.",
+    "zh": "Error: 使用 --input-format=stream-json 时需将 output-format 设为 stream-json。"
+  },
+  {
+    "en": "Error: --include-partial-messages requires --print and --output-format=stream-json.",
+    "zh": "Error: 使用 --include-partial-messages 时需指定 --print 和 --output-format=stream-json。"
+  },
+  {
+    "en": "Error: --replay-user-messages requires both --input-format=stream-json and --output-format=stream-json.",
+    "zh": "Error: 使用 --replay-user-messages 时需指定 --input-format=stream-json 和 --output-format=stream-json。"
+  },
+  {
+    "en": "Error: --await-initialize requires --input-format=stream-json.",
+    "zh": "Error: 使用 --await-initialize 时需要 --input-format=stream-json。"
+  },
+  {
+    "en": "Error: --forward-subagent-text requires --print and --output-format=stream-json.",
+    "zh": "Error: 使用 --forward-subagent-text 时需指定 --print 和 --output-format=stream-json。"
+  },
+  {
+    "en": "Error: Settings file not found: ",
+    "zh": "Error: 找不到设置文件："
+  },
+  {
+    "en": "\nDESCRIPTION\n  Remote Control allows you to control sessions on your local device from\n  claude.ai/code (https://claude.ai/code) or the Claude mobile app. Run\n  this command in the directory you want to work in, then connect from\n  your phone or a browser.",
+    "zh": "\n说明\n  可从 claude.ai/code (https://claude.ai/code) 或 Claude 手机应用控制本机会话。\n  在要工作的目录中运行此命令，再从手机或浏览器连接。"
+  },
+  {
+    "en": "\n  Your cloud sessions can also run file, shell and MCP tools in this\n  folder (see --allow-unattended-tool-calls), under this computer's\n  permission rules. Those calls fail while this computer is asleep or this\n  command is stopped.\n",
+    "zh": "\n  云端会话也可在此目录使用文件、Shell 和 MCP 工具（见 --allow-unattended-tool-calls），\n  按本机的权限规则执行。电脑休眠或此命令停止后，这些调用会失败。\n"
+  },
+  {
+    "en": ")\n  --[no-]create-session-in-dir     Pre-create a session in the current\n                                   directory; in worktree mode this session\n                                   stays in cwd while on-demand sessions get\n                                   isolated worktrees (default: on)\n",
+    "zh": ")\n  --[no-]create-session-in-dir     在当前目录预建会话。worktree 模式下，此会话留在原目录，\n                                   按需创建的会话使用各自独立的工作树（默认开启）。\n"
+  },
+  {
+    "en": "  --allow-unattended-tool-calls    Let your cloud sessions use this folder for\n                                   this run. Their auto-mode commands run\n                                   without asking, inside the sandbox only\n                                   (choose a mode in /sandbox first); otherwise\n                                   they ask. Start it yourself in a terminal.\n                                   Not with --spawn=session, --session-id or\n                                   --continue (default: off)\n",
+    "zh": "  --allow-unattended-tool-calls    本次运行允许云端会话使用此目录。自动模式的命令仅在\n                                   沙盒内免确认执行（先在 /sandbox 选择模式），否则会询问。\n                                   请自行在终端启动。不能与 --spawn=session、--session-id\n                                   或 --continue 同用（默认关闭）。\n"
+  },
+  {
+    "en": "\nRemote Control - Control local sessions from claude.ai/code or the Claude mobile app\n\nUSAGE\n  claude remote-control [options]\nOPTIONS\n  --name <name>                    Name for the session (shown in claude.ai/code)\n  --remote-control-session-name-prefix <prefix>\n                                   Prefix for auto-generated session names\n                                   (default: hostname; env:\n                                   CLAUDE_REMOTE_CONTROL_SESSION_NAME_PREFIX)\n  -c, --continue                   Reattach to the session `claude remote-control`\n                                   last recorded for this directory (or one of its\n                                   git worktrees) instead of creating a new one.\n                                   Exits with an error if nothing was recorded\n                                   here within roughly the last 4 hours\n  --session-id <id>                Reattach to a specific session by ID (cannot be\n                                   used with spawn flags or --continue)\n  --permission-mode <mode>         Permission mode for new sessions\n                                   (",
+    "zh": "\n远程控制 - 从 claude.ai/code 或 Claude 手机应用控制本机会话\n\n用法\n  claude remote-control [options]\n选项\n  --name <name>                    会话名称（显示在 claude.ai/code）\n  --remote-control-session-name-prefix <prefix>\n                                   自动生成的会话名前缀（默认用主机名，环境变量为\n                                   CLAUDE_REMOTE_CONTROL_SESSION_NAME_PREFIX）\n  -c, --continue                   重新连接 `claude remote-control` 为本目录或其 Git\n                                   工作树记录的上次会话，不新建会话。\n                                   约 4 小时内没有记录时会报错退出。\n  --session-id <id>                按 ID 重新连接会话（不能与创建模式选项或 --continue 同用）\n  --permission-mode <mode>         新会话的权限模式\n                                   ("
+  },
+  {
+    "en": ")\n  --settings <file>                JSON settings file for new sessions.\n                                   Read once, at start: if it changes, no session\n                                   starts until you restart Remote Control. Keep\n                                   it where sessions can't write.\n                                   With it, sessions started from a project\n                                   don't get auto-compact, or auto mode ahead of\n                                   this computer's own settings, which Remote\n                                   Control otherwise turns on for them\n  --[no-]chrome                    Claude in Chrome for new sessions\n                                   (default: off; a session started from a\n                                   project follows this machine's /chrome\n                                   setting)\n  -d, --debug[=<filter>]           Enable debug mode for this process, with\n                                   optional category filtering (e.g.\n                                   --debug=api,hooks)\n  --debug-file <path>              Write debug logs to file\n  -v, --verbose                    Enable verbose output\n  -h, --help                       Show this help\n  --spawn <mode>                   Spawn mode: same-dir, worktree, session\n                                   (default: same-dir)\n  --capacity <N>                   Max concurrent sessions in worktree or\n                                   same-dir mode (default: ",
+    "zh": ")\n  --settings <file>                新会话使用的 JSON 设置文件，仅在启动时读取一次。\n                                   文件有变动时，需要重启远程控制才能开始新会话。\n                                   请放在会话无法写入的位置。使用此项时，从项目启动的会话\n                                   不会优先启用自动压缩或自动模式，改为遵循本机设置。\n  --[no-]chrome                    为新会话启用 Claude in Chrome（默认关闭，\n                                   从项目启动的会话遵循本机的 /chrome 设置）\n  -d, --debug[=<filter>]           开启调试，可按类别筛选（例如 --debug=api,hooks）\n  --debug-file <path>              将调试日志写入文件\n  -v, --verbose                    显示详细输出\n  -h, --help                       显示此帮助\n  --spawn <mode>                   会话创建模式，可选 same-dir、worktree、session\n                                   （默认 same-dir）\n  --capacity <N>                   worktree 或 same-dir 模式下的最大并发会话数 (默认 "
+  },
+  {
+    "en": "\n\n  Claude and its commands run on this computer; claude.ai and the app only\n  show the session. Keep this computer awake and this command running, or\n  the session stops. (A Cloud session is the opposite: Claude runs in the\n  cloud and this computer can be off.)\n",
+    "zh": "\n\n  Claude 和命令都在本机运行，claude.ai 和手机应用只显示会话。\n  请保持电脑唤醒并让此命令持续运行，否则会话将中断。\n  云端会话在云端运行，本机可以关机。\n"
+  },
+  {
+    "en": "\n  Remote Control runs as a persistent server that accepts multiple concurrent\n  sessions in the current directory. One session is pre-created on start so\n  you have somewhere to type immediately. Use --spawn=worktree to isolate\n  each on-demand session in its own git worktree, or --spawn=session for\n  the classic single-session mode (exits when that session ends). While it\n  runs: ",
+    "zh": "\n  远程控制会常驻运行，支持在当前目录并行处理多个会话。\n  启动时会预建一个会话，方便立即输入。用 --spawn=worktree 为按需启动的会话\n  分配独立的 Git 工作树。用 --spawn=session 启用单会话模式，会话结束后退出。\n  运行期间可用的快捷键："
+  },
+  {
+    "en": ".\n\nNOTES\n  - You must be logged in with a Claude account that has a subscription\n  - In a folder you haven't trusted yet you'll be asked whether to trust it\n    (with no terminal to ask on, run `claude` there once first)\n  - Worktree mode requires a git repository or WorktreeCreate/WorktreeRemove hooks\n",
+    "zh": "。\n\n注意\n  - 必须登录有订阅的 Claude 账号。\n  - 目录尚未受信任时会询问你是否信任它。若当前没有交互式终端，请先在该目录运行一次 `claude`。\n  - 工作树模式需要 Git 仓库，或配置 WorktreeCreate/WorktreeRemove Hook。\n"
+  },
+  {
+    "en": " Your projects on claude.ai can also ask Claude to\n  work in this directory.",
+    "zh": "你的 claude.ai 项目也可以请求 Claude 在此目录工作。"
   }
 ]
