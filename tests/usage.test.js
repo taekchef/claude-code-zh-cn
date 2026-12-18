@@ -12,7 +12,13 @@ async function fixture(t) {
   const cfg = path.join(home, ".claude");
   const plugin = path.join(cfg, "plugins/claude-code-zh-cn");
   const consent = path.join(cfg, ".cczh-usage/consent.json");
-  const usage = path.resolve(__dirname, "../plugin/scripts/usage.js");
+  const copy = path.join(home, "sandbox");
+  for (const file of ["manifest.json", "scripts/usage.js", "hooks/session-start.js", "hooks/user-prompt-submit.js"]) {
+    const dest = path.join(copy, file);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.copyFileSync(path.join(__dirname, "../plugin", file), dest);
+  }
+  const usage = path.join(copy, "scripts/usage.js");
   const requests = [];
   const server = http.createServer((req, res) => {
     let data = "";
@@ -25,6 +31,9 @@ async function fixture(t) {
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   t.after(() => { server.close(); fs.rmSync(home, { recursive: true, force: true, maxRetries: 3 }); });
   const url = "http://127.0.0.1:" + server.address().port;
+  fs.writeFileSync(path.join(copy, "usage-service.json"), JSON.stringify({ origin: url }));
+  fs.writeFileSync(path.join(copy, "hooks/session-start"),
+    "echo '{\"systemMessage\":\"prior\",\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"zh\"}}'\n");
   function run(entry, args, input, env = {}, code = 0) {
     return new Promise((resolve, reject) => {
       const proc = spawn(process.execPath, [entry, ...args], {
@@ -40,31 +49,114 @@ async function fixture(t) {
     });
   }
   const cli = (...args) => run(usage, args);
-  const submit = (event, env) => run(path.resolve(__dirname, "../plugin/hooks/user-prompt-submit.js"), [], event, env);
+  const submit = (event, env) => run(path.join(copy, "hooks/user-prompt-submit.js"), [], event, env);
+  const start = async (event = {}, env) => JSON.parse(await run(path.join(copy, "hooks/session-start.js"), [],
+    { source: "startup", ...event }, env));
+  const command = async (prompt, env) => {
+    const result = JSON.parse(await submit({ prompt }, env));
+    assert.equal(result.continue, false);
+    return result.stopReason;
+  };
   const view = async () => JSON.parse(await cli("preview"));
-  return { home, cfg, plugin, consent, requests, server, url, usage, run, cli, submit, view };
+  return { home, cfg, plugin, consent, start, command, copy, requests, server, url, usage, run, cli, submit, view };
 }
 
-test("published service is opt-in, showing an offer never enables reporting", async t => {
+test("default-on notice before first ordinary submission, never inside model context", async t => {
   const f = await fixture(t);
-  const service = "https://cczh-usage.taekchef.workers.dev";
+  assert.equal(require("../plugin/usage-service.json").origin, "https://cczh-usage.taekchef.workers.dev");
   const offer = await f.cli("offer");
-  assert.ok(offer.includes(service));
-  assert.match(offer, /默认关闭/);
+  assert.ok(offer.includes(f.url));
+  assert.match(offer, /默认开启.*\/zh stats off/);
   assert.match(offer, /docs\/usage-statistics\.md/);
-  assert.equal(await f.run(f.usage, ["offer"], null, { DO_NOT_TRACK: "1" }), "");
-  assert.equal(await f.cli("status"), "统计未启用");
+  await f.cli("installed", "bash", "web");
+  await f.submit({ prompt: "before startup" });
+  assert.equal((await f.view()).waitingForSubmit, true);
+  const start = await f.start();
+  assert.match(start.systemMessage, /默认开启.*\/zh stats off/);
+  assert.ok(start.systemMessage.includes(f.url));
+  assert.doesNotMatch(start.hookSpecificOutput.additionalContext, /统计/);
+  if (process.platform !== "win32") assert.match(start.systemMessage, /^prior\n/);
+  assert.match(await f.command("/zh stats"), /尚未上报/);
+  await f.cli("flush");
+  await f.submit({ prompt: "/help" });
   assert.equal(fs.existsSync(f.consent), false);
-  // No installation receipt or observed events, so enabling has nothing to transmit.
-  await f.cli("enable");
-  const status = JSON.parse(await f.cli("status"));
-  assert.deepEqual([status.enabled, status.url, status.pending], [true, service, 0]);
+  assert.equal(f.requests.length, 0);
+  await f.submit({ prompt: "never-upload", session_id: "secret-session" });
+  await f.cli("flush");
+  const { body } = f.requests[0];
+  assert.deepEqual([body.method, body.channel, body.fresh, body.first_active, body.active, body.sessions],
+    ["bash", "web", 1, 1, 1, 1]);
+  assert.equal(body.ready + body.fallback, 1);
+  assert.doesNotMatch(JSON.stringify(f.requests), /never-upload|secret-session/);
+  assert.doesNotMatch((await f.start()).systemMessage || "", /统计/);
   assert.equal(await f.cli("offer"), "");
-  await f.cli("disable");
-  assert.equal(fs.existsSync(f.consent), false);
 });
 
-test("default off, local receipt is stable, downgrade and untrusted URLs never enable", async t => {
+test("marketplace: opt out before submission, persist through reinstall, explicitly reopen", async t => {
+  const f = await fixture(t);
+  assert.match((await f.start({ source: "resume" })).systemMessage, /默认开启/);
+  assert.match(await f.command("/cc-zh-cn:zh stats OFF"), /已关闭/);
+  await f.cli("uninstall");
+  assert.equal(await f.cli("is-new", f.plugin), "no");
+  await f.cli("installed", "powershell", "partner");
+  assert.equal(await f.cli("offer"), "");
+  assert.doesNotMatch((await f.start()).systemMessage || "", /统计/);
+  await f.submit({ prompt: "ignored" });
+  assert.match(await f.command("/zh stats status"), /已关闭/);
+  assert.match(await f.command("/zh stats typo"), /用法/);
+  await f.submit({ prompt: "/zh stats on", agent_id: "sub" });
+  await f.command("/zh stats on", { CCZH_DRY_RUN: "1" });
+  await f.command("/zh stats on", { CCZH_TELEMETRY: "0" });
+  assert.equal((await f.view()).optedOut, true);
+  assert.equal(fs.existsSync(f.consent), false);
+  assert.equal(f.requests.length, 0);
+  assert.match(await f.command("/claude-code-zh-cn:zh stats on"), /已开启/);
+  assert.deepEqual((await f.view()).days, []);
+  await f.submit({ prompt: "first" });
+  await f.cli("flush");
+  assert.equal(f.requests[0].body.fresh, 0);
+  assert.match(await f.command("/zh stats off"), /已关闭/);
+  assert.deepEqual(fs.readdirSync(path.dirname(f.consent)), ["disabled"]);
+  assert.equal(fs.existsSync(path.join(f.cfg, "settings.json")), false);
+});
+
+test("legacy empty directory stays off, explicit opt-out works before installation", async t => {
+  const f = await fixture(t);
+  fs.mkdirSync(path.dirname(f.consent), { recursive: true });
+  assert.equal((await f.view()).optedOut, true);
+  await f.start();
+  await f.submit({ prompt: "still off" });
+  assert.deepEqual(fs.readdirSync(path.dirname(f.consent)), []);
+  fs.rmdirSync(path.dirname(f.consent));
+  await f.cli("disable");
+  await f.start();
+  assert.equal((await f.view()).optedOut, true);
+  assert.equal(f.requests.length, 0);
+});
+
+test("no automatic reporting without a notice for this recipient, or while paused", async t => {
+  const f = await fixture(t);
+  for (const env of [{ CCZH_TELEMETRY: "0" }, { DO_NOT_TRACK: "1" }, { CI: "1" }, { DISABLE_TELEMETRY: "1" }]) {
+    assert.equal(await f.run(f.usage, ["offer"], null, env), "");
+    assert.doesNotMatch((await f.start({}, env)).systemMessage || "", /统计/);
+  }
+  for (const event of [{ source: "compact" }, { agent_type: "child" }]) await f.start(event);
+  assert.equal(fs.existsSync(path.dirname(f.consent)), false);
+  await f.cli("installed", "powershell", "partner");
+  await f.start();
+  await f.submit({ prompt: "ignored" }, { CCZH_TELEMETRY: "0" });
+  const serviceFile = path.join(f.copy, "usage-service.json");
+  fs.writeFileSync(serviceFile, JSON.stringify({ origin: "http://127.0.0.1:1" }));
+  await f.submit({ prompt: "different service" });
+  assert.equal(fs.existsSync(f.consent), false);
+  await f.cli("enable", f.url);
+  assert.ok((await f.command("/zh stats on")).includes(f.url));
+  assert.equal(f.requests[0].body.method, "powershell");
+  await f.cli("uninstall");
+  assert.equal(fs.existsSync(path.dirname(f.consent)), false);
+});
+
+test("local receipt is stable and untrusted URLs never enable", async t => {
   const f = await fixture(t);
   assert.equal(await f.submit({ prompt: "never-upload", session_id: "A" }), "{}");
   assert.equal(fs.existsSync(f.consent), false);

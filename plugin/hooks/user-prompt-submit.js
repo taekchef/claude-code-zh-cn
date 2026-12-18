@@ -268,6 +268,19 @@ function main() {
   }
 
   const prompt = String(input.prompt || input.user_prompt || "").trim();
+  const stats = /^\/(?:(?:cc-zh-cn|claude-code-zh-cn):)?zh[ \t]+stats(?:\s+([\s\S]*))?$/i.exec(prompt);
+  if (stats) {
+    let reason;
+    try {
+      reason = DRY_RUN || input.agent_id || input.agent_type
+        ? "模拟运行或子代理不会更改使用统计。"
+        : require("../scripts/usage.js").control((stats[1] || "").trim().toLowerCase());
+    } catch {
+      reason = "统计操作未完成，请检查配置目录权限。设置 CCZH_TELEMETRY=0 后重启可暂停上报。";
+    }
+    process.stdout.write(JSON.stringify({ continue: false, stopReason: reason }) + "\n");
+    return;
+  }
   const report = /^\/(?:(?:cc-zh-cn|claude-code-zh-cn):)?zh[ \t]+((?:doctor|plugin|remote-control|agents)(?:\s[\s\S]*)?)$/i.exec(prompt);
   if (report) {
     // 只显示这一份报告。不要进入语言切换、修改设置或将命令发给模型。

@@ -413,7 +413,7 @@ fi
 
 # 移除插件
 if [ -f "$PLUGIN_DST/scripts/usage.js" ] && command -v node >/dev/null 2>&1; then
-    node "$PLUGIN_DST/scripts/usage.js" disable >/dev/null 2>&1 || true
+    node "$PLUGIN_DST/scripts/usage.js" uninstall >/dev/null 2>&1 || true
 fi
 if [ -d "$PLUGIN_DST" ]; then
     rm -rf "$PLUGIN_DST"

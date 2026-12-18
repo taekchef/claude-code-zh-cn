@@ -85,6 +85,9 @@ https://github.com/user-attachments/assets/ff572893-f927-402c-9217-f68f04f4c9d5
 
 ## ⚡ 极速安装
 
+> **从 v2.27.0 起，[使用统计](docs/usage-statistics.md)默认开启。** 启动时会提示。首次普通提交后，插件向维护者发送随机安装 ID、版本、系统、来源和每日使用汇总，日记录保留 90 天。不上传对话、代码或密钥。
+> 在 Claude Code 中输入 **`/zh stats off`** 可在首次上报前关闭，升级后仍有效。输入 `/zh stats` 查看状态。启动前设置 `CCZH_TELEMETRY=0` 也可暂停。
+
 ### 选项 A：极速脚本（推荐）
 
 **macOS / Linux / WSL** 用户直接在终端粘贴回车：
@@ -100,8 +103,6 @@ git clone https://github.com/taekchef/claude-code-zh-cn.git
 cd claude-code-zh-cn
 powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -InstallSource readme
 ```
-
-可选的[使用统计](docs/usage-statistics.md)默认关闭。安装命令仅在本机标注入口，只有手动开启后才会上报每日汇总。
 
 ### 选项 B：通过 Claude Code 官方插件市场安装
 

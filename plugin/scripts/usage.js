@@ -11,6 +11,7 @@ const root = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude")
 const dir = path.join(root, ".cczh-usage");
 const file = path.join(dir, "consent.json");
 const receipt = path.join(dir, "install.json");
+const disabled = path.join(dir, "disabled");
 const lock = path.join(dir, "write.lock");
 const mode = path.join(root, "plugins", "claude-code-zh-cn", ".language-mode");
 const version = require("../manifest.json").version;
@@ -22,7 +23,7 @@ const platform = () => process.platform === "linux" && /microsoft/i.test(os.rele
 
 function suppressed() {
   const e = process.env;
-  return !!(e.DISABLE_TELEMETRY || e.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC ||
+  return !!(e.CCZH_TELEMETRY === "0" || e.DISABLE_TELEMETRY || e.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC ||
     e.DO_NOT_TRACK === "1" || e.CI || e.CCZH_DRY_RUN === "1" || e.ZH_CN_SKILL_I18N_HOOK === "1");
 }
 
@@ -35,17 +36,17 @@ function origin(input) {
   return url.origin;
 }
 
-function save(value) {
-  const tmp = file + "." + crypto.randomUUID();
+function save(value, target = file) {
+  const tmp = target + "." + crypto.randomUUID();
   try {
     fs.writeFileSync(tmp, JSON.stringify(value), { mode: 0o600, flag: "wx" });
-    fs.renameSync(tmp, file);
+    fs.renameSync(tmp, target);
   } finally { fs.rmSync(tmp, { force: true }); }
 }
 
 // Only local I/O under lock. A dead process must not prevent future opt-out.
 function locked(action, wait = false) {
-  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const created = fs.mkdirSync(dir, { recursive: true, mode: 0o700 }) !== undefined;
   if (fs.lstatSync(dir).isSymbolicLink()) throw new Error("统计目录不可为链接");
   for (let i = 0; ; i++) {
     try { fs.mkdirSync(lock); break; } catch (e) {
@@ -54,11 +55,11 @@ function locked(action, wait = false) {
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, wait ? 10 : 2);
     }
   }
-  try { return action(); } finally { fs.rmdirSync(lock); }
+  try { return action(created); } finally { fs.rmdirSync(lock); }
 }
 
 function newInstall(destination) {
-  if (!destination || fs.existsSync(destination) || fs.existsSync(receipt) || fs.existsSync(file)) return false;
+  if (!destination || fs.existsSync(destination) || fs.existsSync(dir)) return false;
   for (const base of new Set([root, path.join(os.homedir(), ".claude")])) {
     if (fs.existsSync(path.join(base, "plugins", "claude-code-zh-cn"))) return false;
     for (const name of ["settings.json", "plugins/installed_plugins.json"]) {
@@ -69,11 +70,11 @@ function newInstall(destination) {
   return true;
 }
 
-// Local installation metadata only. No identifier, network, or activity history before consent.
+// Only the installer can attest to a new installation. No ID or network here.
 function installed(method, channel) {
   if (!["bash", "powershell"].includes(method)) return;
-  locked(() => {
-    if (fs.existsSync(file) || fs.existsSync(receipt)) return;
+  locked(created => {
+    if (!created || fs.existsSync(disabled) || fs.existsSync(file) || fs.existsSync(receipt)) return;
     const data = { method, channel: channels.includes(channel) ? channel : "unknown", day: day() };
     fs.writeFileSync(receipt, JSON.stringify(data), { mode: 0o600, flag: "wx" });
   }, true);
@@ -84,36 +85,62 @@ function empty(date) {
     fallback: 0, active: 0, sid_gap: 0, ids: [], sent: 0, attempt: 0 };
 }
 
+function service() {
+  return origin(require("../usage-service.json").origin);
+}
+
+function notice(url) {
+  return "中文插件使用统计默认开启。输入 /zh stats off 可立即关闭，不影响中文功能。\n" +
+    "首次普通提交后向 " + url + " 发送随机安装 ID、版本、系统、来源、每日安装/启动/提交标记和会话数，用于分析活跃和留存。" +
+    "日记录保留 90 天，不上传对话、代码或密钥。输入 /zh stats 查看状态。";
+}
+
+// v2.26 disable removed both files but could leave an empty directory.
+function optedOut() {
+  return fs.existsSync(disabled) || (fs.existsSync(dir) && !fs.existsSync(file) && !fs.existsSync(receipt));
+}
+
+function initialState(url, info) {
+  const state = { url, id: crypto.randomUUID(), key: crypto.randomBytes(32).toString("hex"),
+    os: platform(), channel: channels.includes(info.channel) ? info.channel : "unknown",
+    method: ["bash", "powershell"].includes(info.method) ? info.method : "unknown",
+    used: false, days: [] };
+  if (info.day === day() && state.method !== "unknown") {
+    state.days.push({ ...empty(day()), rev: 1, fresh: 1 });
+  }
+  return state;
+}
+
 function enable(address) {
-  const url = origin(address);
   if (suppressed()) throw new Error("环境已禁用统计");
-  locked(() => {
-    if (fs.existsSync(file)) {
-      if (read(file).url !== url) throw new Error("请先关闭原服务");
-      return;
+  return locked(() => {
+    if (fs.existsSync(file) && !fs.existsSync(disabled)) {
+      const existing = read(file).url;
+      if (address && existing !== origin(address)) throw new Error("请先关闭原服务");
+      return existing;
     }
-    const info = fs.existsSync(receipt) ? read(receipt) : {};
-    const state = { url, id: crypto.randomUUID(), key: crypto.randomBytes(32).toString("hex"),
-      os: platform(), channel: channels.includes(info.channel) ? info.channel : "unknown",
-      method: ["bash", "powershell"].includes(info.method) ? info.method : "unknown",
-      used: false, days: [] };
-    // Never backfill unconsented days. Only count confirmed same-day installations.
-    if (info.day === day() && state.method !== "unknown") {
-      state.days.push({ ...empty(day()), rev: 1, fresh: 1 });
-    }
-    save(state);
+    const url = address ? origin(address) : service();
+    const info = fs.existsSync(receipt) && !fs.existsSync(disabled) ? read(receipt) : {};
+    save(initialState(url, info));
     fs.rmSync(receipt, { force: true });
+    fs.rmSync(disabled, { force: true });
+    return url;
   }, true);
 }
 
-function disable() {
-  if (!fs.existsSync(dir)) return;
+function disable(uninstall = false) {
+  if (uninstall && !fs.existsSync(dir)) return;
   locked(() => {
+    // Write the preference first, even if cleanup is interrupted.
+    if (!uninstall || optedOut()) {
+      if (!fs.existsSync(disabled)) fs.writeFileSync(disabled, "off\n", { mode: 0o600, flag: "wx" });
+    }
     for (const name of [file, receipt]) fs.rmSync(name, { force: true });
     for (const name of fs.readdirSync(dir)) {
-      if (/^consent\.json\.[0-9a-f-]{36}$/.test(name)) fs.rmSync(path.join(dir, name), { force: true });
+      if (/^(consent|install)\.json\.[0-9a-f-]{36}$/.test(name)) fs.rmSync(path.join(dir, name), { force: true });
     }
   }, true);
+  if (uninstall) { try { fs.rmdirSync(dir); } catch {} } // Never remove a saved opt-out.
 }
 
 function prune(state) {
@@ -122,13 +149,36 @@ function prune(state) {
 
 // No raw session ID leaves this function. Keep daily counters bounded.
 function observe(event, sessionId) {
-  if (!["ready", "fallback", "active"].includes(event) || suppressed() || !fs.existsSync(file)) return;
+  if (!["ready", "fallback", "active"].includes(event) || suppressed() || fs.existsSync(disabled)) return;
+  if (event === "active" && !fs.existsSync(file) && !fs.existsSync(receipt)) return;
   if (fs.existsSync(mode) && fs.readFileSync(mode, "utf8").trim() === "en") return;
-  const send = locked(() => {
-    const state = read(file);
+  const send = locked(created => {
+    if (fs.existsSync(disabled) || (!created && optedOut())) return;
+    let state, start;
+    if (fs.existsSync(file)) {
+      state = read(file);
+    } else {
+      const info = fs.existsSync(receipt) ? read(receipt) : {};
+      const url = service();
+      // SessionStart announces the destination before any automatic reporting.
+      // No ID, queue or request until a subsequent ordinary submission.
+      if (event !== "active") {
+        if (info.notice?.day !== day() || info.notice.url !== url) info.notice = { day: day(), url };
+        info.notice[event] = 1;
+        save(info, receipt);
+        return notice(url);
+      }
+      if (info.notice?.url !== url) return;
+      if (info.notice.day === day()) start = info.notice;
+      state = initialState(url, info);
+    }
     prune(state);
     let row = state.days.find(d => d.day === day());
     if (!row) state.days.push(row = empty(day()));
+    if (start) {
+      row.ready = start.ready ? 1 : 0;
+      row.fallback = start.fallback ? 1 : 0;
+    }
     let changed = !row[event] || row.version !== version;
     row[event] = 1;
     row.version = version;
@@ -142,10 +192,13 @@ function observe(event, sessionId) {
     if (changed) row.rev++;
     const due = state.days.filter(d => d.rev > d.sent && (changed && d === row || Date.now() - d.attempt > 600000));
     for (const d of due) d.attempt = Date.now();
-    if (changed || due.length) save(state);
+    if (changed || due.length) {
+      save(state);
+      if (fs.existsSync(receipt)) fs.rmSync(receipt, { force: true });
+    }
     return due.length > 0;
   });
-  if (!send) return;
+  if (send !== true) return send;
   const env = { CLAUDE_CONFIG_DIR: root };
   if (process.env.SystemRoot) env.SystemRoot = process.env.SystemRoot;
   const child = spawn(process.execPath, [__filename, "flush"], {
@@ -183,16 +236,16 @@ function post(address, body) {
 }
 
 async function flush() {
-  if (suppressed() || !fs.existsSync(file)) return true;
+  if (suppressed() || fs.existsSync(disabled) || !fs.existsSync(file)) return true;
   const state = read(file);
   prune(state);
   let success = true;
   for (const d of state.days) {
     if (d.rev <= d.sent) continue;
-    if (!fs.existsSync(file) || read(file).id !== state.id) break;
+    if (fs.existsSync(disabled) || !fs.existsSync(file) || read(file).id !== state.id) break;
     if (!await post(state.url, wire(state, d))) { success = false; continue; }
     locked(() => {
-      if (!fs.existsSync(file)) return;
+      if (fs.existsSync(disabled) || !fs.existsSync(file)) return;
       const latest = read(file);
       if (latest.id !== state.id) return;
       const row = latest.days.find(x => x.day === d.day);
@@ -202,41 +255,54 @@ async function flush() {
   return success;
 }
 
+function status(preview = false) {
+  if (optedOut()) return { enabled: false, optedOut: true, pending: 0 };
+  const state = fs.existsSync(file) ? read(file) : { url: service(), days: [] };
+  prune(state);
+  return { enabled: !suppressed(), url: state.url, waitingForSubmit: !state.id,
+    pending: state.days.filter(r => r.rev > r.sent).length,
+    days: preview ? state.days.map(d => ({ ...wire(state, d), install_id: "[hidden]" })) : undefined };
+}
+
+function control(action) {
+  if (action === "off") {
+    disable();
+    return "中文插件使用统计已关闭。已清除本机标识和待发记录，升级后保持关闭。输入 /zh stats on 可重新开启。";
+  }
+  if (action === "on") {
+    if (suppressed()) return "环境变量已暂停统计，未更改设置。";
+    return "中文插件使用统计已开启，接收地址 " + enable() + "。输入 /zh stats off 可关闭。";
+  }
+  if (action && action !== "status") return "用法 /zh stats [status | off | on]";
+  const s = status();
+  if (s.optedOut) return "中文插件使用统计已关闭。输入 /zh stats on 可开启。";
+  const label = !s.enabled ? "已由环境变量暂停" : s.waitingForSubmit ? "默认开启，尚未上报" : "已开启";
+  return "中文插件使用统计" + label + "。输入 /zh stats off 可关闭。\n接收地址 " + s.url +
+    "，待发 " + s.pending + " 天。\nhttps://github.com/taekchef/claude-code-zh-cn/blob/main/docs/usage-statistics.md";
+}
+
 async function cli([action, arg, src]) {
   if (action === "is-new") return console.log(newInstall(arg) ? "yes" : "no");
   if (action === "installed") return installed(arg, src);
-  if (action === "disable") { disable(); return console.log("统计已关闭，本机记录已清除"); }
+  if (action === "uninstall") return disable(true);
+  if (action === "disable") return console.log(control("off"));
   if (action === "flush") { if (!await flush()) process.exitCode = 1; return; }
   if (action === "offer") {
-    const address = require("../usage-service.json").origin;
-    if (!address || suppressed() || fs.existsSync(file)) return;
-    console.log("可选使用统计 · 默认关闭 · " + origin(address));
-    console.log("开启后发送随机安装标识、版本、平台、安装来源和每日启动、提交标记及会话计数。不会上传输入内容。");
+    if (suppressed() || optedOut() || fs.existsSync(file)) return;
+    console.log(notice(service()));
     console.log("统计说明 https://github.com/taekchef/claude-code-zh-cn/blob/main/docs/usage-statistics.md");
-    const quoted = "'" + __filename.replaceAll("'", process.platform === "win32" ? "''" : "'\\''") + "'";
-    console.log("仅在同意后执行 node " + quoted + " enable，可用 disable 关闭");
     return;
   }
   if (action === "enable") {
-    enable(arg || require("../usage-service.json").origin);
-    console.log("已开启自愿统计，可随时执行 disable 关闭");
+    console.log("已开启使用统计，接收地址 " + enable(arg) + "。可用 /zh stats off 关闭");
     if (!await flush()) console.log("未发送的汇总将在后续使用时重试");
     return;
   }
-  if (action === "status" || action === "preview") {
-    if (!fs.existsSync(file)) return console.log("统计未启用");
-    const state = read(file);
-    prune(state);
-    console.log(JSON.stringify({ enabled: !suppressed(), url: state.url,
-      pending: state.days.filter(r => r.rev > r.sent).length,
-      days: action === "preview" ? state.days.map(d => ({ ...wire(state, d), install_id: "[hidden]" })) : undefined
-    }, null, 2));
-    return;
-  }
-  console.log("usage.js status | preview | enable https://HOST | disable | flush");
+  if (action === "status" || action === "preview") return console.log(JSON.stringify(status(action === "preview"), null, 2));
+  console.log("usage.js status | preview | enable [https://HOST] | disable | flush");
 }
 
-module.exports = { observe };
+module.exports = { observe, control };
 if (require.main === module) cli(process.argv.slice(2)).catch(() => {
   console.error("统计操作未完成，请检查地址、禁用变量和配置目录权限");
   process.exitCode = 1;

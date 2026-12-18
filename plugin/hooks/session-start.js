@@ -41,13 +41,20 @@ function runCandidate(command, args, input, env) {
 
 function main() {
   const input = fs.readFileSync(0, "utf8");
-  function record(event, result) {
+  function output(event, result) {
     try {
       const hook = JSON.parse(input);
-      if (hook.agent_id || hook.agent_type || !["startup", "resume"].includes(hook.source)) return;
-      if (event === "ready" && !JSON.parse(result).hookSpecificOutput?.additionalContext?.trim()) return;
-      require("../scripts/usage.js").observe(event);
-    } catch {} // Statistics must never affect hook output.
+      if (hook.agent_id || hook.agent_type || !["startup", "resume"].includes(hook.source)) return result;
+      const parsed = JSON.parse(result);
+      if (event === "ready" && !parsed.hookSpecificOutput?.additionalContext?.trim()) return result;
+      const message = require("../scripts/usage.js").observe(event);
+      if (message) {
+        // User-facing notice only. Do not add telemetry text to the model context.
+        parsed.systemMessage = [parsed.systemMessage, message].filter(Boolean).join("\n");
+        return JSON.stringify(parsed);
+      }
+    } catch {} // Statistics failures must not interrupt localization.
+    return result;
   }
   const hooksDir = __dirname;
   const childEnv = { ...process.env };
@@ -74,15 +81,13 @@ function main() {
     const result = runCandidate(command, args, input, childEnv);
     if (result.error?.code === "ENOENT") continue;
     if (result.status === 0 && validHookOutput(result.stdout)) {
-      record("ready", result.stdout);
-      process.stdout.write(result.stdout.trimEnd() + "\n");
+      process.stdout.write(output("ready", result.stdout.trimEnd()) + "\n");
       return;
     }
     break;
   }
 
-  record("fallback");
-  process.stdout.write(`${JSON.stringify(fallbackOutput())}\n`);
+  process.stdout.write(output("fallback", JSON.stringify(fallbackOutput())) + "\n");
 }
 
 main();
