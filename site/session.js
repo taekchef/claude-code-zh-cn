@@ -206,19 +206,48 @@ function runCommand(name, args = '') {
         panel('已回到修改前的检查点。', [commandButton('diff'), tryDemo]);
       })]);
       break;
-    case 'diff':
+    case 'diff': {
       reactTo(session.edited ? 'diff' : 'clean');
-      if (!session.edited) return panel('示例工作区没有改动。', [tryDemo]);
-      show('/diff', '<p class="welcome">config.json　+1 −1</p>' + diff,
-        [commandButton('verify'), commandButton('rewind'), back]);
+      const repositories = [...new Set([session.dir, ...session.dirs])];
+      const current = repositories.includes(args) ? args : session.dir;
+      const multiple = repositories.length > 1;
+      const tabs = multiple ? repositories.map(dir =>
+        action((dir === current ? '✓ ' : '') + dir, () => runCommand(name, dir))) : [];
+      if (!session.edited || current !== session.dir) {
+        return panel(multiple ? current + ' · 这个示例仓库没有改动。' : '示例工作区没有改动。',
+          [...tabs, tryDemo, commandButton('add-dir')]);
+      }
+      show('/diff', '<p class="welcome"></p>' + diff,
+        [...tabs, commandButton('verify'), commandButton('rewind'), back]);
+      output.firstElementChild.textContent = (multiple ? current + ' · ' : '') + 'config.json　+1 −1';
       break;
-    case 'code-review':
+    }
     case 'verify':
+    case 'code-review': {
+      const parts = args.split(/\s+/);
+      const stacked = name === 'code-review' && parts.includes('--stack');
+      const comment = parts.includes('--comment');
+      const stack = ['--stack', '按分支查看示例', () => runCommand('code-review', '--stack')];
+      if (stacked) {
+        const options = parts.filter((arg, i) => parts[i - 1] !== '--max-findings');
+        if (options.some(arg => !arg.startsWith('--') && !/^(low|medium|high|xhigh|max|ultra)$/.test(arg))) {
+          return panel('指定目标时会忽略 --stack。要审查整组分支，请切换到最顶层分支并省略目标。', [stack]);
+        }
+        panel('示例 · 从当前分支向下审查，按所属分支列出问题。\n' +
+          'feature/port　端口校验缺少上限。\nfeature/config　未提供配置文件时没有默认值。\n' +
+          (comment ? '终端会把意见发到各自的 PR。本页只预览，未发送评论。' : '加上 --comment 可将意见分别发到对应 PR。'),
+          comment ? [stack, commandButton('diff')] :
+            [action('预览各分支评论 · --comment', () => runCommand(name, '--stack --comment')), commandButton('diff')],
+          '分支审查 · --stack');
+        break;
+      }
       if (name === 'code-review' && args.startsWith('ultra')) return runCommand('ultrareview');
       reactTo(session.edited ? 'verify' : 'clean');
-      panel(session.edited ? editSummary + '仅预览示例改动，未连接本地项目。' :
-        '示例工作区还没有变更。', [session.edited ? commandButton('diff') : tryDemo]);
+      const actions = [session.edited ? commandButton('diff') : tryDemo];
+      if (name === 'code-review') actions.unshift(stack);
+      panel(session.edited ? editSummary + '仅预览示例改动，未连接本地项目。' : '示例工作区还没有变更。', actions);
       break;
+    }
     case 'buddy':
       panel('终端伙伴 · Clawd\n点击它听下一句，也可以在这里换装。终端宠物的种类和开放时间以 Claude Code 为准。',
         [action('纶巾、羽扇与交领汉服', () => { dress('hanfu'); again(); }),
@@ -250,7 +279,7 @@ function runCommand(name, args = '') {
       if (args && name === 'cd') session.dir = args;
       if (args && name === 'add-dir' && !session.dirs.includes(args)) session.dirs.push(args);
       panel('示例目录 · ' + [session.dir, ...session.dirs].join('、') + '\n仅预览目录变化，不会访问本机文件。',
-        [action('输入目录', () => edit('/' + name + ' ')), commandButton('status')]);
+        [action('输入目录', () => edit('/' + name + ' ')), commandButton('diff'), commandButton('status')]);
       break;
     case 'color': {
       const colors = { red: '红', blue: '蓝', green: '绿', yellow: '黄', purple: '紫', orange: '橙', pink: '粉', cyan: '青', default: '默认' };
