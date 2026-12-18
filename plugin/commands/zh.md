@@ -1,7 +1,7 @@
 ---
 name: zh
-description: 切换到中文。带命令时只查看本地中文报告，不改变语言设置
-argument-hint: "[doctor | plugin validate . | remote-control --help | agents list]"
+description: 切换到中文。带命令时查看本地报告或管理使用统计，不改变语言设置
+argument-hint: "[stats [off | on | status] | doctor | plugin validate . | remote-control --help | agents list]"
 disable-model-invocation: true
 ---
 
