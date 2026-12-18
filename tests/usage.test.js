@@ -45,6 +45,25 @@ async function fixture(t) {
   return { home, cfg, plugin, consent, requests, server, url, usage, run, cli, submit, view };
 }
 
+test("published service is opt-in, showing an offer never enables reporting", async t => {
+  const f = await fixture(t);
+  const service = "https://cczh-usage.taekchef.workers.dev";
+  const offer = await f.cli("offer");
+  assert.ok(offer.includes(service));
+  assert.match(offer, /默认关闭/);
+  assert.match(offer, /docs\/usage-statistics\.md/);
+  assert.equal(await f.run(f.usage, ["offer"], null, { DO_NOT_TRACK: "1" }), "");
+  assert.equal(await f.cli("status"), "统计未启用");
+  assert.equal(fs.existsSync(f.consent), false);
+  // No installation receipt or observed events, so enabling has nothing to transmit.
+  await f.cli("enable");
+  const status = JSON.parse(await f.cli("status"));
+  assert.deepEqual([status.enabled, status.url, status.pending], [true, service, 0]);
+  assert.equal(await f.cli("offer"), "");
+  await f.cli("disable");
+  assert.equal(fs.existsSync(f.consent), false);
+});
+
 test("default off, local receipt is stable, downgrade and untrusted URLs never enable", async t => {
   const f = await fixture(t);
   assert.equal(await f.submit({ prompt: "never-upload", session_id: "A" }), "{}");

@@ -1,6 +1,8 @@
 # 自愿使用统计
 
-统计默认关闭，拒绝参与不会改变插件行为。随包的 `plugin/usage-service.json` 初始地址为空，此时没有官方接收服务，普通安装不会展示邀请。维护者在自己控制的 HTTPS 端点完成验收、公布运营方和留存说明后才填写地址。变更默认地址不会迁移已经同意的用户。
+**统计默认关闭。** 安装和升级都不会自动开启，跳过邀请不影响中文化功能。只有执行 `enable` 后才生成随机安装标识并发送日汇总，不会补传开启前的使用活动。
+
+从 v2.26.0 起，默认接收服务由本项目维护者 [taekchef](https://github.com/taekchef) 运营，使用 Cloudflare Workers 和 D1，地址为 `https://cczh-usage.taekchef.workers.dev`。维护者用汇总数据了解活跃安装、留存、来源和版本质量。服务端对安装标识做 HMAC 转换，管理后台需要口令，只展示聚合结果。每天北京时间 00:20 清理超过最近 90 个自然日的日记录。该周期适用于业务表，Cloudflare 的连接处理和备份有独立的保留机制。变更默认地址不会迁移已同意的安装。
 
 ## 如何检查与控制
 
@@ -12,7 +14,17 @@ node "$HOME/.claude/plugins/claude-code-zh-cn/scripts/usage.js" preview
 node "$HOME/.claude/plugins/claude-code-zh-cn/scripts/usage.js" disable
 ```
 
-确认运营者及地址后，仅在同意下述采集范围时执行 `node /path/to/usage.js enable`。自建服务可显式传 `enable https://your-host.example`，本机开发可传 `enable http://127.0.0.1:8787`，请勿使用陌生人提供的地址。仅允许源地址，拒绝凭据、路径、参数和非回环明文连接。切换端点需要先关闭。
+仅在同意下述采集范围时，执行对应的开启命令。当天新安装的用户开启后会立即尝试发送安装日汇总。
+
+```bash
+node "$HOME/.claude/plugins/claude-code-zh-cn/scripts/usage.js" enable
+```
+
+```powershell
+node "$HOME\.claude\plugins\claude-code-zh-cn\scripts\usage.js" enable
+```
+
+自建服务可显式传 `enable https://your-host.example`，本机开发可传 `enable http://127.0.0.1:8787`，请勿使用陌生人提供的地址。仅允许源地址，拒绝凭据、路径、参数和非回环明文连接。切换端点需要先关闭。
 
 - `status` 查看状态、目标地址和待传天数。`preview` 预览最近汇总并遮蔽安装标识。`flush` 手动补传未确认记录。
 - `disable` 清除本机同意状态、随机标识、安装标记与待传队列。已发出或正在传输的请求无法撤回。以后重开会生成新标识。脚本卸载时尽力执行清理，市场版请先关闭后卸载。
@@ -21,7 +33,7 @@ node "$HOME/.claude/plugins/claude-code-zh-cn/scripts/usage.js" disable
 
 ## 具体发送什么
 
-启用后，插件将日汇总以 JSON 发至指定服务的 `POST /v1/days`。本机使用随机 UUID v4，在同一配置目录内稳定。接收端需用私有 HMAC 密钥转换标识、限制读取权限并定期清除过期数据。建议明细保留 90 天。标识可关联多天，属于假名化统计。网络提供者和接收端可能看到连接 IP，使用前请确认对方的日志策略。
+启用后，插件将日汇总以 JSON 发至指定服务的 `POST /v1/days`。本机使用随机 UUID v4，在同一配置目录内稳定。标识可关联多天，属于假名化统计。网络提供者和接收端可能看到连接 IP，默认服务用它限流，不将它写入统计表。自建服务的保留期和日志策略由相应运营者决定。
 
 | 字段 | 含义 |
 | --- | --- |

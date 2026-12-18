@@ -212,7 +212,9 @@ async function cli([action, arg, src]) {
     if (!address || suppressed() || fs.existsSync(file)) return;
     console.log("可选使用统计 · 默认关闭 · " + origin(address));
     console.log("开启后发送随机安装标识、版本、平台、安装来源和每日启动、提交标记及会话计数。不会上传输入内容。");
-    console.log("仅在同意后执行 node " + JSON.stringify(__filename) + " enable，可用 disable 关闭");
+    console.log("统计说明 https://github.com/taekchef/claude-code-zh-cn/blob/main/docs/usage-statistics.md");
+    const quoted = "'" + __filename.replaceAll("'", process.platform === "win32" ? "''" : "'\\''") + "'";
+    console.log("仅在同意后执行 node " + quoted + " enable，可用 disable 关闭");
     return;
   }
   if (action === "enable") {
