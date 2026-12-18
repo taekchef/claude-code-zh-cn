@@ -1,0 +1,408 @@
+"use strict";
+
+const $ = id => document.getElementById(id);
+const pages = [
+  ["使用概览","M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z"],
+  ["活跃与留存","M2 12H6L9 4L14 20L17 12H22"],
+  ["来源与激活","M3 4H21L14 13V19L10 21V13Z"],
+  ["版本与质量","M12 2L21 6V12Q21 18 12 22Q3 18 3 12V6ZM8 12L11 15L16 9"],
+  ["运营简报","M5 2H15L20 7V22H5ZM14 2V8H20M9 12H16M9 16H14"],
+  ["GitHub 流量","M4 4V20H21M8 15L12 11L15 14L21 7"],
+  ["采集管理","M4 6H9M13 6H20M4 12H15M19 12H20M4 18H6M10 18H20M9 4H13V8H9ZM15 10H19V14H15ZM6 16H10V20H6Z"],
+];
+const labels = {
+  channel: {readme:"GitHub README",web:"项目官网",community:"社区内容",partner:"合作入口",unknown:"未知来源"},
+  method: {bash:"Shell 脚本",powershell:"PowerShell",market:"插件市场",manual:"手动安装",unknown:"未知方式"},
+  os: {mac:"macOS",win:"Windows",linux:"Linux",wsl:"WSL",unknown:"未知平台"}
+};
+const num = n => n == null ? "—" : n.toLocaleString("zh-CN",{maximumFractionDigits:1});
+const pct = x => x == null ? "—" : (100*x).toFixed(1) + "%";
+const frac = (x,y) => num(x) + " / " + num(y);
+const short = d => d.slice(5).replace("-","/");
+const shanghai = () => new Date(Date.now()+28800000).toISOString().slice(0,10);
+const shift = (d,n) => new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10);
+const dateText = d => new Date(d).toLocaleString("zh-CN",{timeZone:"Asia/Shanghai",hour12:false});
+const filter = name => $("filters").elements.namedItem(name);
+let token = "", data, page = 0, series = "active", generation = 0;
+let csv = [], summaryText = "";
+
+function setup() {
+  $("nav").innerHTML = pages.map(([title,icon],i) =>
+    `<button data-page="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg>${title}</button>`).join("");
+  for (const [key,entries] of Object.entries(labels)) {
+    filter(key).innerHTML = '<option value="all">全部</option>' +
+      Object.entries(entries).map(([id,name])=>`<option value="${id}">${name}</option>`).join("");
+  }
+  reset();
+  $("signin").onsubmit = e => {
+    e.preventDefault();
+    token = $("key").value.trim();
+    $("key").value = "";
+    refresh();
+  };
+  $("filters").onsubmit = e => e.preventDefault();
+  $("filters").onchange = () => { limits(); refresh(); };
+  $("reset-filters").onclick = () => { reset(); refresh(); };
+  $("refresh").onclick = () => page===5 ? githubPage() : refresh();
+  $("download").onclick = download;
+  $("logout").onclick = () => logout("已退出");
+  $("nav").onclick = e => {
+    const button = e.target.closest("[data-page]");
+    if (!button) return;
+    page = Number(button.dataset.page);
+    render();
+  };
+  $("content").onchange = e => {
+    if (e.target.id === "series") { series = e.target.value; render(); }
+  };
+  $("content").onclick = async e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.filter) { filter(b.dataset.filter).value=b.dataset.value; refresh(); }
+    if (b.id === "copy") {
+      try { await navigator.clipboard.writeText(summaryText); b.textContent = "已复制"; }
+      catch { b.textContent = "请选中文字复制"; }
+    }
+  };
+  if (document.body.dataset.sample === "true") {
+    $("logout").hidden = true;
+    refresh();
+  }
+  window.addEventListener("resize",()=>{ if (data && $("plot")) draw(); });
+}
+
+function limits() {
+  $("end").max = shanghai();
+  $("end").min = shift(shanghai(), Number(filter("days").value)*2-90);
+  if ($("end").value < $("end").min) $("end").value=$("end").min;
+}
+function reset() {
+  $("filters").reset();
+  $("end").value = shift(shanghai(),-1);
+  limits();
+}
+function logout(message) {
+  generation++;
+  data = null;
+  token = summaryText = "";
+  csv = [];
+  $("content").replaceChildren();
+  $("status").textContent = $("signal").textContent = "";
+  $("admin").hidden = true;
+  $("access").hidden = false;
+  $("auth-message").textContent = message;
+  page = 0;
+  $("key").focus();
+}
+
+async function refresh() {
+  if (!$("filters").reportValidity()) return;
+  const id = ++generation;
+  data = null;
+  $("download").disabled = true;
+  $("content").replaceChildren();
+  $("status").textContent = $("auth-message").textContent = "正在读取汇总…";
+  try {
+    const params = new URLSearchParams(new FormData($("filters")));
+    const response = await fetch("/api/report?" + params,{ headers: {Authorization:"Bearer " + token},cache:"no-store" });
+    const result = await response.json();
+    if (id !== generation) return;
+    if (response.status === 401) return logout("口令无效，请重试。");
+    if (!response.ok) {
+      const text = {invalid_range:"请选择保留期内的日期", narrow_filters:"数据量超过单次上限，请缩短时间或增加筛选条件。",
+        not_configured:"服务尚未完成密钥或数据库配置。",rate_limit:"请求过多，请稍后重试。"}[result.error];
+      throw new Error(text || "服务暂时不可用，请重试。");
+    }
+    data = result;
+    $("access").hidden = true;
+    $("admin").hidden = false;
+    render();
+  } catch (e) {
+    if (id !== generation) return;
+    $("status").textContent = $("auth-message").textContent = e.message || "读取失败";
+  }
+}
+
+const card = (name,value,foot="") => `<article><span class="muted">${name}</span><strong>${value}</strong><small>${foot}</small></article>`;
+const cards = (...parts) => `<div class="cards">${parts.join("")}</div>`;
+const box = (name,note,body,tool="") => `<section class="box"><div class="head"><div><h2>${name}</h2><p>${note}</p></div>${tool}</div>${body}</section>`;
+function table(cols, rows) {
+  return `<div class="scroller"><table><thead><tr>${cols.map(c=>"<th>"+c+"</th>").join("")}</tr></thead><tbody>` +
+    rows.map(row=>"<tr>"+row.map(cell=>"<td>"+cell+"</td>").join("")+"</tr>").join("")+"</tbody></table></div>";
+}
+function bars(rows) {
+  const max = Math.max(1,...rows.map(r=>r[1]));
+  return '<div class="bars">' + rows.map(([name,value])=>
+    `<div class="bar"><span>${name}</span><div class="track"><i style="width:${100*value/max}%"></i></div><b>${num(value)}</b></div>`).join("")+"</div>";
+}
+function change(now,then) {
+  if (then == null || !then || data.meta.earliest > data.before) return "上期样本不足";
+  const diff = (now-then)/then;
+  return `较前 ${data.n} 天 <b class="${diff>=0?"good":"warn"}">${diff>0?"+":""}${pct(diff)}</b>`;
+}
+function scope() {
+  const selected = Object.entries(data.meta.filter).map(([k,v])=>labels[k][v]).join(" · ");
+  return (data.meta.demo ? "演示数据，不可用于外部披露" : "自愿上报样本") + " · " +
+    data.start + " 至 " + data.end + " · 北京时间 · " + (selected || "全部安装");
+}
+function chart() {
+  const names = {active:"日活安装",fresh:"新安装",first:"首次活跃",sessions:"会话日",ready:"中文启动",fail:"启动兜底"};
+  const options = Object.entries(names).map(([k,v])=>`<option value="${k}" ${k===series?"selected":""}>${v}</option>`).join("");
+  const picker = `<select id="series" aria-label="指标">${options}</select>`;
+  const legend = `<div class="legend"><span><i style="background:#0b856c"></i>${names[series]}</span>`+
+    (series==="active" && data.meta.earliest<=data.before?'<span><i style="background:#b4bfca"></i>前一期日活安装</span>':"")+"</div>";
+  return box("每日趋势", "按安装和自然日汇总。可触摸或用方向键查看每天的数据。", legend +
+    '<div class="plot" id="plot" tabindex="0" aria-label="每日趋势"></div>', picker);
+}
+
+function draw() {
+  const el=$("plot"), rows=data.daily;
+  const w=el.clientWidth, h=w<500?220:240, left=39, right=w-17, top=20, bottom=h-33;
+  if (!w) return;
+  const compare=series==="active" && data.meta.earliest <= data.before;
+  const peak=Math.max(4,...rows.flatMap(r=>[r[series],compare?r.prior:0]));
+  const unit=Math.pow(10,Math.floor(Math.log10(peak/4)));
+  const max=Math.ceil(peak/(4*unit))*4*unit;
+  const step=(right-left)/(rows.length-1), x=i=>left+i*step, y=v=>bottom-v*(bottom-top)/max;
+  const shown=rows.map((r,i)=>i).filter(i=>rows[i].day>=data.meta.earliest);
+  let paths=[];
+  for (let i=0; i<=4; i++) {
+    const value=i*max/4;
+    paths.push(`<path d="M${left} ${y(value)}H${right}" stroke="#ebefed"/><text x="${left-9}" y="${y(value)+4}" text-anchor="end">${num(value)}</text>`);
+  }
+  const ticks=Math.max(2,Math.min(rows.length,Math.floor((w-left)/66)));
+  for(let i=0;i<ticks;i++) {
+    const j=Math.round(i*(rows.length-1)/(ticks-1));
+    paths.push(`<text x="${x(j)}" y="${h-8}" text-anchor="middle">${short(rows[j].day)}</text>`);
+  }
+  const line = key => shown.map((i,j)=>(j?"L":"M")+x(i)+" "+y(rows[i][key])).join(" ");
+  if (compare) paths.push(`<path d="${line("prior")}" fill="none" stroke="#a9b8c4" stroke-dasharray="5 5" stroke-width="2"/>`);
+  if (shown.length) paths.push(`<path d="${line(series)} V${bottom} H${x(shown[0])}Z" fill="url(#wash)"/>
+    <path d="${line(series)}" stroke="#098166" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <circle cx="${right}" cy="${y(rows.at(-1)[series])}" r="4" fill="#098166"/>`);
+  el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" fill="#73817f" font-size="11" style="height:${h}px">
+    <defs><linearGradient id="wash" x2="0" y2="1"><stop stop-color="#70cdac" stop-opacity=".34"/><stop offset="1" stop-color="#70cdac" stop-opacity=".03"/></linearGradient></defs>
+    ${paths.join("")}</svg><div class="pointer" hidden></div><div role="status" class="tip" hidden></div>`;
+  const tip=el.querySelector(".tip"), mark=el.querySelector(".pointer");
+  let i=rows.length-1;
+  function display(index) {
+    i=Math.min(rows.length-1,Math.max(0,index));
+    const d=rows[i];
+    mark.hidden=tip.hidden=false;
+    mark.style.left=x(i)+"px";
+    tip.innerHTML=d.day+"<br>"+(d.day<data.meta.earliest?"尚无记录":$("series").selectedOptions[0].text+"　"+num(d[series])+
+      (compare?"<br>上期同期　"+num(d.prior):""));
+    tip.style.left=Math.max(0,Math.min(x(i)+12,w-tip.offsetWidth-2))+"px";
+  }
+  el.onpointermove=el.onpointerdown=e=>display(Math.round((e.clientX-el.getBoundingClientRect().left-left)/step));
+  el.onpointerleave=el.onblur=()=>{ mark.hidden=tip.hidden=true; };
+  el.onfocus=()=>display(i);
+  el.onkeydown=e=>{ if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault(); display(i+(e.key==="ArrowLeft"?-1:1));} };
+}
+function dailyTable() {
+  const cols=["日期","日活安装","中文启动","首次活跃","新安装","会话日","兜底安装","上报安装"];
+  const rows=data.daily.slice().reverse().map(r=>[r.day,...["active","ready","first","fresh","sessions","fail","reports"].map(k=>r.day<data.meta.earliest?"—":r[k])]);
+  csv.push(cols,...rows);
+  return box("每日明细","同一天多次提交只计一次活跃。日期早于最早记录时留空。",table(cols,rows));
+}
+
+function overview() {
+  const {summary:s,previous:p,daily,week,month,channels,hist}=data;
+  const last=daily.at(-1);
+  const cols=["区间","活跃安装","多日安装","新装","首次活跃","会话日"];
+  csv.push(cols,[data.start+" 至 "+data.end,s.active,s.repeat,s.fresh,s.first,s.sessions]);
+  return cards(card("区间活跃安装",num(s.active),change(s.active,p.active)),
+    card("日活安装 · DAU",num(last.active),last.day),
+    card("周活安装 · WAU",num(week),"截至所选日的 7 天"),
+    card("月活安装 · MAU",num(month),"截至所选日的 30 天")) +
+    chart() +
+    cards(card("确认新安装",num(s.fresh),change(s.fresh,p.fresh)),card("首次活跃",num(s.first),change(s.first,p.first)),
+      card("多日使用占比",pct(s.repeatRate),frac(s.repeat,s.active)+" 个安装"),
+      card("会话日",num(s.sessions),change(s.sessions,p.sessions))) +
+    `<div class="two">${box("活跃天数分布","每个活跃安装仅归入一档",bars(hist.map(r=>[r.name,r.value])))}
+    ${box("首次来源","按所选期间活跃安装排序",bars(channels.map(r=>[r.name,r.active]).sort((a,b)=>b[1]-a[1])))}</div>` + dailyTable();
+}
+const ages=[1,3,7,14,30];
+function retained() {
+  const {summary:s,cohorts,hist}=data;
+  const cols=["首活日期","安装数",...ages.map(a=>"D"+a)];
+  const head=cols.map(c=>"<th>"+c+"</th>").join("");
+  csv.push(["首活起","首活止","安装数",...ages.flatMap(a=>["D"+a+"留存","D"+a+"满期","D"+a+"留存率"])]);
+  const body=cohorts.map(r=>{
+    csv.push([r.day,r.until,r.size,...ages.flatMap(a=>[r["kept"+a],r["base"+a],pct(r["d"+a])])]);
+    const cells=ages.map(a=>{
+      const rate=r["d"+a];
+      if (rate==null) return '<td class="heat muted">—</td>';
+      return `<td class="heat" style="background:rgba(15,135,106,${.06+.72*rate});color:${rate>.65?"white":"#124538"}">${pct(rate)}<small>${frac(r["kept"+a],r["base"+a])}</small></td>`;
+    });
+    return `<tr><td>${short(r.day)} – ${short(r.until)}</td><td>${r.size}</td>${cells.join("")}</tr>`;
+  }).join("");
+  const heat=body?`<div class="scroller"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`:"所选期间尚无首活安装";
+  const freq=hist.map(r=>[r.name,r.value]);
+  csv.push([],["活跃天数","安装数"],...freq);
+  return cards(...[1,7,14,30].map(a=>card("第 "+a+" 日留存",pct(s["d"+a]),
+    s["base"+a]?frac(s["kept"+a],s["base"+a])+" 个已满期":"尚无满期样本"))) +
+    box("首活分组留存","按周一分组，边界按所选日期截断。每格显示恰好第 N 日回访数 / 满期首活数。未满期留空。",heat) +
+    cards(card("多日使用占比",pct(s.repeatRate),frac(s.repeat,s.active)+" 个活跃安装"),
+      card("至少使用 7 天",num(s.heavy),"所选期间累计"),
+      card("平均活跃天数",num(s.frequency),"每个活跃安装"),
+      card("每日会话数",num(s.intensity),"每个活跃安装日，缺失不估算")) +
+    box("使用频率","按有提交的不同日期分档",bars(freq)) + chart();
+}
+
+function acquire() {
+  const {summary:s}=data;
+  function detail(name,key,source) {
+    const cols=[name,"确认新装","待满 7 天","已满 7 天","七日内激活","激活率","D7 回访 / 满期","D7 留存","区间活跃"];
+    const rows=source.map(r=>[r.name,r.fresh,r.waiting,r.eligible,r.activated,pct(r.activation),
+      frac(r.stable,r.stableBase),pct(r.stableRate),r.active]);
+    csv.push(cols,...rows,[]);
+    const linked=rows.map(([label,...values],i)=>[
+      `<button data-filter="${key}" data-value="${source[i].id}">${label} ↗</button>`,...values]);
+    return box(name+"明细","点名称继续筛选。区间活跃包括存量安装。",table(cols,linked));
+  }
+  return cards(card("确认新装",num(s.fresh),"安装当天授权"),
+    card("可评估新装",num(s.eligible),num(s.waiting)+" 个尚未满 7 天"),
+    card("七日激活率",pct(s.activation),frac(s.activated,s.eligible)+" 个新装"),
+    card("激活后 D7 留存",pct(s.stableRate),frac(s.stable,s.stableBase)+" 个满期激活")) +
+    box("新安装转化","首活需发生在安装当天至第 6 天。末两步只看激活后满 7 天的安装。",bars([
+      ["确认新装",s.fresh],["已满 7 天",s.eligible],["七日内激活",s.activated],
+      ["激活满 7 天",s.stableBase],["第 7 天回访",s.stable]])) +
+    detail("首次来源","channel",data.channels) + detail("安装方式","method",data.methods) +
+    '<p class="endnote">来源按安装命令中的标签固定。无标签、旧版或无法识别的安装均保留未知。仅覆盖参与统计的样本。</p>';
+}
+
+function quality() {
+  const {summary:s,platforms,versions}=data;
+  const cols=["插件版本","上报安装日","活跃安装日","有启动结果","发生兜底","兜底占比"];
+  const rows=versions.map(r=>[r.version,r.samples,r.days,r.starts,r.fail,pct(r.failRate)]);
+  const cols2=["平台","活跃安装","确认新装","会话日","启动结果日","兜底占比","会话缺失率"];
+  const rows2=platforms.map(r=>[r.name,r.active,r.fresh,r.sessions,r.starts,pct(r.failRate),pct(r.gapRate)]);
+  csv.push(cols,...rows,[],cols2,...rows2);
+  const unknown=data.channels.find(r=>r.id==="unknown")?.active || 0;
+  return cards(card("有启动记录",num(s.starts),"安装日，含启动兜底"),
+    card("启动兜底占比",pct(s.failRate),frac(s.fail,s.starts)+" 个安装日"),
+    card("会话标记缺失",pct(s.gapRate),frac(s.gap,s.days)+" 个活跃日"),
+    card("来源未知占比",pct(s.active?unknown/s.active:null),frac(unknown,s.active)+" 个活跃安装")) +
+    box("版本表现","同一安装每天归入最后上报的版本。兜底比例无法直接衡量 CLI 补丁失败。",table(cols,rows)) +
+    box("平台对比","WSL 单列。活跃安装按窗口去重。",table(cols2,rows2)) +
+    box("每日接收情况","零上报也可能是传输中断。",bars(data.daily.slice(-14).map(r=>[short(r.day),r.reports])));
+}
+
+function brief() {
+  const {summary:s,week,month,meta,previous:p}=data;
+  const growth=p.active && meta.earliest<=data.before?"，较前 "+data.n+" 天"+(s.active>=p.active?"增长 ":"下降 ")+pct(Math.abs(s.active-p.active)/p.active):"";
+  summaryText=scope()+"。Claude Code 中文化插件在此期间观察到 "+num(s.active)+" 个活跃安装"+growth+"，共 "+num(s.sessions)+" 个会话日。"+
+    "截至 "+data.end+"，最近 7 天有 "+num(week)+" 个活跃安装，最近 30 天有 "+num(month)+" 个。"+
+    (s.base7?"本期首次活跃且满 7 天的 "+num(s.base7)+" 个安装中，有 "+num(s.kept7)+" 个在第 7 天回访，留存率为 "+pct(s.d7)+"。":"本期尚无满 7 天的首活样本。")+
+    "活跃指中文模式下观察到普通提交的去重安装，可能含自动化，不代表自然人数或全量用户。"+
+    (meta.earliest>shift(data.end,1-Math.max(30,data.n))?"观测时间不足完整周期。":"")+
+    (data.end>=meta.provisionalFrom?"最近几天仍可能补报。":"");
+  csv.push(["运营简报"],[summaryText]);
+  const copy=meta.demo?"":'<button id="copy">复制简报</button>';
+  return box("区间摘要",meta.demo?"演示模式已禁用复制，不能作为产品使用证明。":"含统计周期、样本范围与归因限制。",
+    '<div class="summary">'+summaryText+'</div>',copy)+
+    box("口径核对","对外说明时请保留采集范围和观测日期。",table(["项目","数值"],[
+      ["区间活跃安装",num(s.active)],["首次活跃安装",num(s.first)],["多日使用安装",num(s.repeat)],
+      ["观察到提交的安装日",num(s.days)],["首活 D7 回访 / 满期",frac(s.kept7,s.base7)]]));
+}
+
+function manage() {
+  const {meta:m,summary:s}=data;
+  const defs=[
+    ["接收接口","POST /v1/days，每个安装每天一条可修订的汇总记录。"],
+    ["统计范围","仅限主动开启统计的安装。更换配置、重新授权或重装可能重复，离线、旧版本和退出会漏计。"],
+    ["fresh / channel","确认新装且当天授权。安装入口与脚本类型分别保存，未知来源不猜测。"],
+    ["active / first_active","中文模式普通提交与授权后首次此类提交。首次活跃可能来自老用户。"],
+    ["ready / fallback","有中文上下文的启动结果和入口兜底，二者可在同一安装日并存。"],
+    ["sessions / sid_gap","按日去重会话计数与缺失标记。会话 ID 仅在本地处理。"],
+    ["rev / day","只采用更高且计数不回退的同日修订。允许补传前三天，按北京时间统计。"],
+    ["保留与退出","每日清理 90 天前的日记录。用户执行 usage.js disable 可停止后续上报并清除本机数据。"],
+    ["数据边界","服务不接收对话、密钥、代码、路径、原始会话 ID 或 IP 字段。来源标签可被复制，无法证明付费转化。"],
+  ];
+  csv.push(["字段","含义"],...defs);
+  return cards(card("数据集",m.demo?"只读演示":"正式服务","模拟数据不写入正式库"),
+    card("最早记录",m.earliest?short(m.earliest):"—",m.earliest || "尚未接入"),
+    card("最近记录",m.latest?short(m.latest):"—",m.latest || "等待首条记录"),
+    card("区间上报安装",num(s.received),"当前筛选范围")) +
+    box("采集协议 v1","数据以授权安装为单位。管理 API 只提供聚合结果。",
+      '<dl class="defs">'+defs.map(([key,val])=>`<dt>${key}</dt><dd>${val}</dd>`).join("")+"</dl>")+
+    box("接入验证","命令请在插件的 scripts 目录运行。",'<p>运行 node usage.js status 查看状态，node usage.js preview 查看脱敏汇总，node usage.js flush 重试待发送记录。启用前请先核对运营方和 HTTPS 接收地址。</p>');
+}
+
+async function githubPage() {
+  const id=++generation;
+  csv=[];
+  $("download").disabled=true;
+  $("status").textContent="正在读取 GitHub…";
+  $("content").replaceChildren();
+  try {
+    const response=await fetch("/api/github",{headers:{Authorization:"Bearer "+token},cache:"no-store"});
+    const g=await response.json();
+    if (id!==generation) return;
+    if (response.status===401) return logout("口令已失效");
+    if (!response.ok) throw new Error();
+    $("status").textContent="GitHub 仓库独立统计 · 不受插件筛选条件影响";
+    if (!g.enabled) {
+      $("content").innerHTML='<section class="box empty"><h2>尚未连接 GitHub</h2><p>正式服务设置 GITHUB_ENABLED=1 后可按需读取公开数据。读取 Traffic 还需单独配置只读令牌。演示模式不会连接外部服务。</p></section>';
+      return;
+    }
+    const note=g.repo+" · 查询于 "+dateText(g.asOf);
+    $("status").textContent=note+" · 与插件活跃分开计算";
+    const cols=["日期 · UTC","浏览量","当天访客","克隆次数","当天克隆者"];
+    const days=[...new Set([...(g.views?.days||[]),...(g.clones?.days||[])].map(d=>d.day))].sort().reverse();
+    const rows=days.map(day=>{
+      const view=g.views?.days.find(r=>r.day===day),clone=g.clones?.days.find(r=>r.day===day);
+      return [day,num(view?.count),num(view?.uniques),num(clone?.count),num(clone?.uniques)];
+    });
+    const releaseCols=["发布版本","发布日期 · UTC","安装脚本累计下载"];
+    const versions=g.releases.map(r=>[r.version,r.published,num(r.downloads)]);
+    csv=[[note],["GitHub 统计，不能用于推算插件活跃安装"],
+      ["Star","Fork","累计下载","近 14 天浏览量","近 14 天访客","近 14 天克隆"],
+      [g.stars,g.forks,g.downloads,g.views?.count,g.views?.uniques,g.clones?.count],[],cols,...rows,[],releaseCols,...versions];
+    $("download").disabled=false;
+    $("content").innerHTML=cards(card("安装脚本下载",num(g.downloads),g.releases.length+" 个发布版本累计"),
+      card("仓库浏览量",num(g.views?.count),"GitHub 近 14 天"),card("仓库访客",num(g.views?.uniques),"窗口内去重"),
+      card("克隆次数",num(g.clones?.count),"GitHub 近 14 天"))+
+      box("仓库流量","Star "+num(g.stars)+" · Fork "+num(g.forks)+" · 按 GitHub 返回的 UTC 日期。每日访客不可直接相加。",
+        (g.views&&g.clones?"":'<p class="notice">部分 Traffic 数据不可用，请检查只读令牌与仓库管理读取权限。</p>')+table(cols,rows))+
+      box("发布附件","只统计 install-remote.sh，下载含重复请求和更新。",table(releaseCols,versions));
+  } catch {
+    if (id===generation) $("status").textContent="GitHub 读取失败，请检查服务连接与请求额度，稍后重试。";
+  }
+}
+
+
+function render() {
+  $("title").textContent=pages[page][0];
+  [...$("nav").children].forEach((b,i)=>b.setAttribute("aria-current",i===page?"page":"false"));
+  if (!data) return;
+  const {meta:m}=data;
+  csv=[[scope()],["生成于",dateText(m.generated)],["口径","按安装去重，可能含自动化；不代表自然人数。"],[]];
+  $("signal").textContent=m.demo?"◉ 只读演示":m.latest?"● 最近上报 "+m.latest:"○ 暂无上报";
+  $("status").textContent=scope()+" · 更新于 "+dateText(m.generated);
+  const notes=[];
+  if (m.demo) notes.push("以下数据由程序模拟，仅供体验。");
+  if (m.earliest && m.earliest>shift(data.end,1-Math.max(30,data.n))) notes.push("观测从 "+m.earliest+" 开始，部分周期不完整。");
+  if (data.end>=m.provisionalFrom && !m.demo) notes.push(m.provisionalFrom+" 起仍可能补报。");
+  const empty=!data.summary.received && page!==6;
+  let content=empty?'<div class="box empty"><h2>暂无上报记录</h2><p>请检查筛选条件或在采集管理中核对接入状态。</p></div>':
+    [overview,retained,acquire,quality,brief,githubPage,manage][page]();
+  if (notes.length) content='<div class="notice">'+notes.join(" ")+"</div>"+content;
+  $("content").innerHTML=content+'<div class="endnote">仅统计已授权的插件安装。活跃安装按窗口去重，无法换算自然人数。所有日期均为北京时间。</div>';
+  $("download").disabled=empty;
+  if ($("plot")) draw();
+}
+
+function download() {
+  if (!data || !csv.length) return;
+  const quote = v => '"' + String(v??"").replaceAll('"','""') + '"';
+  const body = "\ufeff" + csv.map(row=>row.map(quote).join(",")).join("\r\n");
+  const url=URL.createObjectURL(new Blob([body],{type:"text/csv;charset=utf-8"}));
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=page===5?"GitHub-"+shanghai()+".csv":(data.meta.demo?"DEMO-":"")+pages[page][0]+"-"+data.start+"-"+data.end+".csv";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+setup();

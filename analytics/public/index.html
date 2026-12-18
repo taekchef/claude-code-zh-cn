@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>中文化 · 运营后台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <section id="access">
+    <form id="signin">
+      <div class="brand"><b>中</b> Claude Code <span>中文化</span></div>
+      <h1>运营后台</h1>
+      <label for="key">管理员口令</label>
+      <input id="key" type="password" autocomplete="current-password" required minlength="32">
+      <button class="primary" type="submit">进入后台 <span>→</span></button>
+      <p id="auth-message" role="status">口令只保存在当前页面内存中。</p>
+    </form>
+  </section>
+  <div id="admin" hidden>
+    <aside>
+      <div class="brand"><b>中</b> <div>Claude Code<small>中文化 · 运营后台</small></div></div>
+      <nav id="nav" aria-label="分析页面"></nav>
+      <div class="footer"><div id="signal"></div><button id="logout">退出登录</button></div>
+    </aside>
+    <main>
+      <header>
+        <h1 id="title"></h1>
+        <div class="actions"><button id="refresh">刷新</button><button id="download" class="primary">导出 CSV ↓</button></div>
+      </header>
+      <form id="filters">
+        <label>截至<input id="end" name="end" type="date" required></label>
+        <label>周期<select name="days"><option value="7">近 7 天</option><option value="14">近 14 天</option><option value="30" selected>近 30 天</option><option value="42">近 42 天</option></select></label>
+        <label>首次来源<select name="channel"></select></label>
+        <label>安装方式<select name="method"></select></label>
+        <label>平台<select name="os"></select></label>
+        <button id="reset-filters" type="button">重置</button>
+      </form>
+      <div id="status" role="status"></div>
+      <div id="content"></div>
+    </main>
+  </div>
+</body>
+</html>
