@@ -1,0 +1,14 @@
+{
+  "name": "cczh-usage",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-01-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "cczh-usage", "database_id": "REPLACE_WITH_D1_DATABASE_ID", "migrations_dir": "migrations" }
+  ],
+  "triggers": { "crons": ["20 16 * * *"] },
+  "ratelimits": [
+    { "name": "LIMITER", "namespace_id": "13079", "simple": { "limit": 120, "period": 60 } }
+  ],
+  "observability": { "enabled": false }
+}

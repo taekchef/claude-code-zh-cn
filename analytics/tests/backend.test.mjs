@@ -1,0 +1,205 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {execFile} from "node:child_process";
+import {existsSync, mkdtempSync, rmSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {promisify} from "node:util";
+import {fileURLToPath} from "node:url";
+import {database, listen, assets} from "../src/local.mjs";
+import worker, {purge} from "../src/worker.mjs";
+import {today, shift, validate, upsert, rowValues} from "../src/events.mjs";
+import {simulate} from "../src/sample.mjs";
+import {aggregate} from "../src/aggregate.mjs";
+import {report} from "../src/metrics.mjs";
+
+const auth={authorization:"Bearer "+"b".repeat(40)};
+function event(extra={}) {
+  return {v:1, install_id:crypto.randomUUID(), day:today(), rev:1, channel:"web", method:"bash",
+    os:"mac",version:"2.25.1",fresh:1,ready:0,fallback:0,active:0,first_active:0,sessions:0,sid_gap:0,...extra};
+}
+function setup(t) {
+  const DB=database();
+  t.after(()=>DB.sql.close());
+  const env={DB, ADMIN_TOKEN:"b".repeat(40),ID_SECRET:"a".repeat(40),ASSETS:assets};
+  const call=(path,options)=>worker.fetch(new Request("https://example.test"+path,options),env);
+  const post=r=>{
+    const body=JSON.stringify(r);
+    return call("/v1/days",{method:"POST",headers:{"content-length":String(Buffer.byteLength(body)),
+      "content-type":"application/json"},body});
+  };
+  const get=(q="")=>call("/api/report?end="+today()+q,{headers:auth});
+  return {env,DB,post,get,call};
+}
+
+test("Beijing midnight, allowed envelope, body bound, auth, clean empty state",async t=>{
+  assert.equal(today(Date.parse("2025-12-31T16:00Z")),"2026-01-01");
+  const {post,call,get,env}=setup(t);
+  for (const extra of [{day:shift(today(),1)},{day:shift(today(),-4)},{channel:"__proto__"},
+    {version:"<script>"},{first_active:1},{sessions:1},{active:1},{rev:0},{key:"anything"},{install_id:"x"}]) {
+    assert.ok(validate(event(extra)));
+    assert.equal((await post(event(extra))).status,422);
+  }
+  assert.equal((await post(event({path:"a".repeat(1800)}))).status,413);
+  assert.equal((await call("/api/report")).status,401);
+  assert.equal((await call("/api/report",{headers:{authorization:"Bearer wrong"}})).status,401);
+  assert.equal((await get("&os=__proto__")).status,400);
+  assert.equal((await get("&days=17")).status,400);
+  const empty=await (await get()).json();
+  assert.equal(empty.meta.latest,null);
+  assert.equal(empty.summary.received,0);
+  assert.equal(empty.summary.d7,null);
+  const page=await call("/");
+  assert.equal(page.status,200);
+  assert.match(page.headers.get("content-security-policy"),/frame-ancestors 'none'/);
+  assert.doesNotMatch(await page.text(),/bbbbbbbb/);
+  assert.equal((await call("/src/worker.mjs")).status,404);
+  env.LIMITER={limit:async()=>({success:false})};
+  assert.equal((await post(event())).status,429);
+  env.ADMIN_TOKEN="";
+  assert.equal((await get()).status,503);
+});
+
+test("duplicates, late revisions, immutable source, one milestone, no raw identifiers in reports",async t=>{
+  const {DB,post,get}=setup(t);
+  const a=event({day:shift(today(),-1)});
+  const b={...a,rev:2,active:1,first_active:1,sessions:2};
+  for (const row of [a,b,b,a,{...b,rev:3,sessions:1}]) assert.equal((await post(row)).status,204);
+  const saved=DB.sql.prepare("SELECT * FROM days").get();
+  assert.equal(saved.sessions,2);
+  assert.equal(saved.rev,2);
+  assert.notEqual(saved.subject,a.install_id);
+  assert.match(saved.subject,/^[a-f0-9]{64}$/);
+  assert.equal((await post({...a,day:today()})).status,409);
+  assert.equal((await post({...a,day:today(),fresh:0,ready:1,channel:"partner"})).status,409);
+  assert.equal((await post({...b,day:today(),fresh:0,first_active:0})).status,204);
+  const response=await get();
+  assert.equal(response.headers.get("cache-control"),"no-store");
+  const r=await response.json();
+  assert.equal(r.summary.active,1);
+  assert.equal(r.summary.days,2);
+  assert.equal(r.summary.sessions,4);
+  assert.equal(r.summary.d1,1);
+  assert.equal(r.summary.d7,null);
+  assert.doesNotMatch(JSON.stringify(r),new RegExp(saved.subject+"|"+a.install_id+"|subject|install_id"));
+});
+
+test("D7 is exact, activation allows day 6, excludes day 7 and immature installs",async t=>{
+  const {DB}=setup(t);
+  const insert=DB.sql.prepare(upsert);
+  for (const [id,install,first,again] of [["a",-13,-7,0],["b",-14,-7,-1],["c",-3,-2,-1],["d",-6,null,null]]) {
+    for (const k of new Set([install,first,again])) {
+      if (k==null) continue;
+      const active=+(k===first||k===again);
+      insert.run(...rowValues(id,event({fresh:+(k===install),first_active:+(k===first),active,sessions:active,day:shift(today(),k)})));
+    }
+  }
+  const {summary:s}=await aggregate(DB,today(),30,{});
+  assert.deepEqual([s.fresh,s.eligible,s.waiting,s.activated,s.stable,s.stableBase],[4,3,1,1,1,1]);
+  assert.deepEqual([s.kept7,s.base7,s.d7],[1,2,.5]);
+});
+
+test("SQL stays within D1 compound limits and matches the per-install calculation",async t=>{
+  const {DB}=setup(t);
+  const rows=simulate(), insert=DB.sql.prepare(upsert);
+  for (const r of rows) insert.run(...rowValues(r.subject,r));
+  for (const [n,filter] of [[7,{}],[14,{os:"win"}],[30,{channel:"readme"}],[42,{}],[30,{method:"market",os:"linux"}]]) {
+    const expected=report(rows,"2026-12-17",n,filter);
+    const sql=await aggregate(DB,"2026-12-17",n,filter);
+    for (const key of ["summary","previous","daily","cohorts","hist","week","month"]) {
+      assert.deepEqual(sql[key],expected[key],key+" "+n);
+    }
+    for (const key of ["channels","methods","platforms","versions"]) {
+      const sorted = list => [...list].sort((a,b)=>(a.id||a.version).localeCompare(b.id||b.version));
+      assert.deepEqual(sorted(sql[key]),sorted(expected[key]),key+" "+n);
+    }
+  }
+});
+
+test("90 day purge and read-only simulation",async t=>{
+  const {DB,env,post}=setup(t);
+  for (const k of [-89,-90]) DB.sql.prepare(upsert).run(...rowValues("old"+k,event({day:shift(today(),k)})));
+  await purge(env);
+  assert.equal(DB.sql.prepare("SELECT COUNT(*) AS n FROM days").get().n,1);
+  env.DEMO=true;
+  assert.equal((await post(event())).status,403);
+});
+
+const plugin=fileURLToPath(new URL("../../plugin",import.meta.url));
+const script=join(plugin,"scripts/usage.js");
+test("plugin → HTTP → worker → SQLite → private aggregate", {skip:!existsSync(script)},async t=>{
+  const {env}=setup(t);
+  const server=await listen(env);
+  const home=mkdtempSync(join(tmpdir(),"cczh-e2e-"));
+  t.after(()=>{server.close();rmSync(home,{recursive:true,force:true});});
+  const url="http://127.0.0.1:"+server.address().port;
+  const options={env:{HOME:home,USERPROFILE:home,CLAUDE_CONFIG_DIR:home,SystemRoot:process.env.SystemRoot||""}};
+  const run=(...args)=>promisify(execFile)(process.execPath,[script,...args],options);
+  await run("installed","bash","web");
+  await run("enable",url);
+  const proc=execFile(process.execPath,[join(plugin,"hooks/user-prompt-submit.js")],options);
+  proc.stdin.end(JSON.stringify({prompt:"not for storage",session_id:"local-session"}));
+  await new Promise((resolve,reject)=>proc.once("exit",n=>n?reject(new Error("hook failed")):resolve()));
+  await run("flush");
+  const r=await (await fetch(url+"/api/report?end="+today(),{headers:auth})).json();
+  assert.deepEqual([r.summary.fresh,r.summary.active,r.summary.sessions,r.channels[0].id],[1,1,1,"web"]);
+  await run("disable");
+});
+
+test("GitHub cache is independent of usage, preserves complete results and excludes private Traffic",async t=>{
+  const {github}=await import("../src/github.mjs");
+  const {env,DB}=setup(t);
+  env.GITHUB_ENABLED="1";
+  env.GH_TRAFFIC_TOKEN="private-test";
+  const denied=async()=>new Response(null,{status:403,headers:{"x-ratelimit-remaining":"0"}});
+  const absent=await github(env,denied);
+  assert.deepEqual([absent.source,absent.downloads,absent.asOf],["unavailable",null,null]);
+  const ok=async url=>{
+    if (url.includes("traffic")) return Response.json({count:398700,uniques:221,views:[],clones:[]});
+    if (url.includes("releases")) return Response.json([{tag_name:"v2.0.0",published_at:"2026-12-01T00:00:00Z",
+      assets:[{name:"install-remote.sh",download_count:52}]}]);
+    return Response.json({stargazers_count:10,forks_count:2});
+  };
+  const first=await github(env,ok);
+  assert.deepEqual([first.source,first.downloads,first.views.count],["live",52,398700]);
+  const saved=DB.sql.prepare("SELECT payload FROM github_public").get().payload;
+  assert.doesNotMatch(saved,/private-test|398700|views|clones/);
+  delete env.GH_TRAFFIC_TOKEN;
+  const cached=await github(env,()=>assert.fail("unexpected network request"));
+  assert.deepEqual([cached.source,cached.downloads,cached.views],["cache",52,null]);
+  const fallback=await github(env,url=>url.includes("releases")?denied():ok(url),true);
+  assert.deepEqual([fallback.source,fallback.downloads,fallback.asOf,fallback.failure],["stale",52,first.asOf,"rate_limit"]);
+  assert.equal(DB.sql.prepare("SELECT payload FROM github_public").get().payload,saved);
+  assert.equal(DB.sql.prepare("SELECT count(*) n FROM days").get().n,0);
+  env.GITHUB_ENABLED="0";
+  assert.deepEqual(await github(env,()=>assert.fail()),{enabled:false});
+});
+
+test("GitHub integration is opt-in, isolated, supports paging and unavailable Traffic",async t=>{
+  const {github}=await import("../src/github.mjs");
+  const {serve}=await import("../src/local.mjs");
+  const {env,call}=setup(t);
+  assert.equal((await call("/api/github")).status,401);
+  assert.deepEqual(await github({},()=>assert.fail()),{enabled:false});
+  const page={draft:false,tag_name:"v2.1.0",published_at:"2026-10-15T00:00:00Z",
+    assets:[{name:"install-remote.sh",download_count:7},{name:"uninstall-remote.sh",download_count:14}]};
+  const result=await github({GITHUB_ENABLED:"1",GH_TRAFFIC_TOKEN:"test-only"},async (url,options)=>{
+    assert.equal(options.redirect,"manual");
+    if (url.includes("traffic")) {
+      assert.equal(options.headers.Authorization,"Bearer test-only");
+      if (url.includes("clones")) return new Response(null,{status:302,headers:{location:"https://example.invalid/private"}});
+      return Response.json({count:5,uniques:3,views:[{count:5,uniques:3,timestamp:"2026-12-01T00:00:00Z"}]});
+    }
+    assert.equal(options.headers.Authorization,undefined);
+    if (url.includes("releases")) return Response.json(url.endsWith("page=1")?Array(100).fill(page):[page,{...page,draft:true}]);
+    return Response.json({stargazers_count:6,forks_count:1});
+  });
+  assert.deepEqual([result.downloads,result.views.uniques,result.clones],[707,3,null]);
+  assert.doesNotMatch(JSON.stringify(result),/test-only/);
+  const report=new Request("http://127.0.0.1/api/report");
+  assert.equal((await serve(report,env)).status,401);
+  env.DEMO=true;
+  assert.equal((await serve(report,env)).status,200);
+  assert.equal((await worker.fetch(report,env)).status,401);
+  assert.match(await (await serve(new Request("http://127.0.0.1/"),env)).text(),/data-sample/);
+});
