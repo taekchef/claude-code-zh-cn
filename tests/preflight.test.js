@@ -58,7 +58,6 @@ test("preflight script is the local entrypoint for repo checks", () => {
     "node scripts/sync-readme-support-window.js --check",
     "node scripts/sync-doc-derived-counts.js --check",
     "node --test --test-concurrency=4 tests/*.test.js",
-    "node scripts/verify-upstream-compat.js",
     "node scripts/verify-release-state.js --github-repo taekchef/claude-code-zh-cn",
     "npm pack @anthropic-ai/claude-code@${VERSION} --silent",
     "node scripts/check-translation-sentinels.js",
@@ -67,6 +66,16 @@ test("preflight script is the local entrypoint for repo checks", () => {
   ]) {
     assert.match(script, escapeSnippet(snippet), `missing preflight command: ${snippet}`);
   }
+});
+
+test("the support matrix generator owns the single upstream compatibility run", () => {
+  const script = read(preflightScript);
+  const generator = read(path.join(repoRoot, "scripts", "generate-support-matrix.js"));
+  assert.doesNotMatch(script, /^run node scripts\/verify-upstream-compat\.js/m);
+  assert.equal(script.match(/^run node scripts\/generate-support-matrix\.js/gm).length, 1);
+  assert.match(generator, /const compatScriptPath = path\.join\(__dirname, "verify-upstream-compat\.js"\)/);
+  assert.match(generator, /const args = \[compatScriptPath, "--json"\]/);
+  assert.match(generator, /const compat = runCompatMatrix\(\)/);
 });
 
 test("release-state is an explicit maintainer gate, not default contributor preflight", () => {
@@ -93,17 +102,39 @@ test("CI uses preflight as the Ubuntu job entrypoint", () => {
   assert.match(workflow, /node --test tests\/install-smoke\.test\.js/);
 });
 
-test("the required PR check is unconditional and only native jobs depend on the changed files", () => {
-  const workflow = read(ciWorkflow).replace(/\r\n/g, "\n");
+test("test remains mandatory when scope detection fails or only the website changes", () => {
+  const workflow = read(ciWorkflow);
   const triggers = workflow.split("permissions:")[0];
   assert.match(triggers, /^  pull_request:/m);
   assert.match(triggers, /^  workflow_dispatch:/m);
   assert.doesNotMatch(triggers, /^  push:|^    paths(-ignore)?:/m);
-  const testJob = workflow.split("  test:\n")[1].split("\n  changes:")[0];
-  assert.doesNotMatch(testJob, /^    (needs|if):/m);
-  for (const job of ["windows-install-smoke", "linux-native-compat", "windows-native-compat", "macos-bytecode-compat"]) {
-    assert.ok(workflow.includes(`  ${job}:\n    needs: changes\n    if: needs.changes.outputs.native == 'true'`));
+  assert.ok(workflow.includes("if: ${{ !cancelled() }}"));
+  assert.ok(workflow.includes("if: needs.changes.result != 'success'"));
+  assert.ok(workflow.includes("if: needs.changes.outputs.scope == 'docs'"));
+});
+
+test("only known non-runtime edits reduce native verification", () => {
+  const { scopeFor, nativeVersions } = require("../scripts/ci-plan.js");
+  assert.equal(scopeFor(["README.md", "site/index.html", "docs/guide.md"]), "docs");
+  assert.equal(scopeFor(["docs/support-matrix.md", "tests/preflight.test.js"]), "checks");
+  assert.equal(scopeFor(["verbs/zh-CN.json", "plugin/verbs/zh-CN.json", "site/catalog.js"]), "current");
+  assert.equal(scopeFor(["plugin/commands/zh.md", "plugin/tips/zh-CN.json"]), "current");
+  for (const file of ["cli-translations.json", "install.sh", "plugin/hooks/session-start.js",
+    "plugin/skills/zh-cn-setup/SKILL.md", ".github/workflows/ci.yml", "new-file"]) {
+    assert.equal(scopeFor(["README.md", file]), "full", file);
   }
+  assert.equal(scopeFor([]), "full");
+  const { support } = require("../scripts/upstream-compat.config.json");
+  for (const scope of ["docs", "checks"]) assert.deepEqual(nativeVersions(scope), {});
+  const current = nativeVersions("current");
+  assert.equal(current.macos, support.macosNativeExperimental.ceiling);
+  assert.equal(current.linux, support.linuxNativeExperimental.ceiling);
+  assert.deepEqual(current.windows, [{ shard: 0, versions: support.windowsNativeExperimental.ceiling }]);
+  const full = nativeVersions("full");
+  assert.deepEqual(full.linux.split(","), support.linuxNativeExperimental.representatives);
+  assert.deepEqual(full.macos.split(","), support.macosNativeExperimental.representatives.filter(v => Number(v.split(".")[2]) >= 242));
+  const windows = full.windows.flatMap(group => group.versions.split(","));
+  assert.deepEqual(windows.sort(), [...support.windowsNativeExperimental.representatives].sort());
 });
 
 test("CONTRIBUTING points contributors at the one-command preflight", () => {

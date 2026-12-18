@@ -169,9 +169,12 @@ else
   echo "Skipped by default; run with --release-state for maintainer release gate"
 fi
 
-step "Verify upstream compatibility"
+step "Verify upstream compatibility and check support matrix drift"
 TMP_DIR="$(mktemp -d)"
-run node scripts/verify-upstream-compat.js --packages-dir "$TMP_DIR/packages"
+# The generator runs the compatibility checks and propagates any verification failure.
+run node scripts/generate-support-matrix.js --packages-dir "$TMP_DIR/packages"
+run git diff --exit-code docs/support-matrix.md
+tail -n 1 docs/support-matrix.md
 
 step "Check translation sentinels"
 VERSION="$(node -e 'const config=require("./scripts/upstream-compat.config.json"); process.stdout.write(config.support.npm.stable.representatives.slice(-1)[0]);')"
@@ -186,10 +189,6 @@ run tar -xzf "$TMP_DIR/$TARBALL" -C "$TMP_DIR"
 printf '+ node patch-cli.js %q cli-translations.json >/dev/null\n' "$TMP_DIR/package/cli.js"
 node patch-cli.js "$TMP_DIR/package/cli.js" cli-translations.json >/dev/null
 run node scripts/check-translation-sentinels.js "$TMP_DIR/package/cli.js"
-
-step "Check support matrix drift"
-run node scripts/generate-support-matrix.js --packages-dir "$TMP_DIR/packages"
-run git diff --exit-code docs/support-matrix.md
 
 step "Check README support window drift"
 run node scripts/sync-readme-support-window.js --check

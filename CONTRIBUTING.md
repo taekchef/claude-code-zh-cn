@@ -24,7 +24,7 @@ bash scripts/preflight.sh
 | PR auto-close guard | PR 描述使用 `Related to #123`，不要让 GitHub 在合并 PR 时自动关 issue |
 | support-boundary | `node scripts/check-support-boundary.js` |
 | 全量 tests | `node --test tests/*.test.js` |
-| upstream compat | `node scripts/verify-upstream-compat.js` |
+| upstream compat | 支持矩阵生成器调用一次 `node scripts/verify-upstream-compat.js --json`，验证失败会终止预检 |
 | translation sentinel | npm 拉取当前支持窗口最后一个版本，patch 后跑 `check-translation-sentinels.js` |
 | support-matrix drift | 重新生成 `docs/support-matrix.md`，再跑 `git diff --exit-code` |
 
@@ -46,9 +46,16 @@ CI 也会显式传 `--skip-release-state`，兼容旧命令写法；release-stat
 bash scripts/preflight.sh --base <base-sha> --skip-release-state
 ```
 
-每个 PR 都运行分支保护要求的 `test` 预检。仅改动官网（`site/`）、文档（`docs/`、根目录 Markdown）或根目录 `LICENSE` 时，跳过 Windows 安装测试和三平台原生兼容性检查。插件命令目录里的 Markdown 仍会触发完整检查。
+每个 PR 都会执行分支保护要求的 `test`。CI 按改动范围选择检查。多种文件一起修改时，采用覆盖全部改动的检查范围。
 
-合并后不重复运行整套 CI。需要复验时，在 GitHub Actions 手动运行 `CI`，它会用 `--skip-payload-source` 跳过 PR 专属的文件对照，完整验证三个平台。上游新版检查保留每日定时和手动触发。
+| 改动范围 | 自动检查 |
+| --- | --- |
+| 仅官网、普通文档、根目录 Markdown 或许可证 | PR 描述、支持范围、文档统计、官网脚本和生成数据 |
+| 测试文件或生成的支持矩阵 | 完整预检和两套 Windows 安装测试 |
+| 等待动词、提示、插件命令说明或中文输出样式 | 上述预检和安装测试，另在三个平台分别验证当前支持的最高版本 |
+| 翻译表、补丁、安装逻辑及其他改动 | 完整预检、Windows 安装测试、三平台全部原生基线和升级验证 |
+
+合并不重复运行整套 CI。手动运行 GitHub Actions 的 `CI` 总会跑全量，跳过仅适用于 PR 的文件对照。每日上游检查只查询一次版本号，三个平台都已验证该版本时停止。手动运行 `Native Latest Candidate` 可强制复验。
 
 ## payload 文件维护
 

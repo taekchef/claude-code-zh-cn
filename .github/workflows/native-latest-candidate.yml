@@ -16,6 +16,8 @@ permissions:
 jobs:
   validate:
     name: Validate native candidate workflow
+    outputs:
+      version: ${{ steps.candidate.outputs.version }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -26,12 +28,33 @@ jobs:
         with:
           node-version: 24
 
+      - name: Resolve candidate once for all platforms
+        id: candidate
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          VERSION="${INPUT_VERSION:-$(npm view @anthropic-ai/claude-code version)}"
+          node - "$VERSION" <<'NODE'
+          const version = process.argv[2];
+          if (!/^\d+\.\d+\.\d+$/.test(version)) throw Error("Invalid Claude Code version");
+          const { support } = require("./scripts/upstream-compat.config.json");
+          const verified = ["macos", "windows", "linux"].every(platform =>
+            support[platform + "NativeExperimental"].representatives.includes(version));
+          if (process.env.GITHUB_EVENT_NAME === "schedule" && verified) {
+            console.log("Already verified on all three platforms: " + version);
+          } else {
+            require("node:fs").appendFileSync(process.env.GITHUB_OUTPUT, "version=" + version + "\n");
+          }
+          NODE
+
       - name: Run native workflow contract tests
+        if: steps.candidate.outputs.version != ''
         run: node --test tests/native-latest-workflow.test.js tests/native-candidate-promotion.test.js tests/native-failure-handoff.test.js tests/native-release-closeout.test.js tests/upstream-text-diff.test.js
 
   verify:
     name: Verify macOS native candidate
     needs: validate
+    if: needs.validate.outputs.version != ''
     # GitHub currently maps macos-15 to the macOS 15 arm64 hosted runner.
     runs-on: macos-15
     timeout-minutes: 45
@@ -50,23 +73,11 @@ jobs:
       - name: Install native verification dependency
         run: npm install --no-save node-lief@1.3.2
 
-      - name: Resolve candidate version
-        id: version
-        shell: bash
-        run: |
-          INPUT_VERSION="${{ inputs.version || '' }}"
-          if [ -n "$INPUT_VERSION" ]; then
-            VERSION="$INPUT_VERSION"
-          else
-            VERSION="$(npm view @anthropic-ai/claude-code version)"
-          fi
-          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-
       - name: Verify native candidate
         id: verify
         shell: bash
         run: |
-          VERSION="${{ steps.version.outputs.version }}"
+          VERSION="${{ needs.validate.outputs.version }}"
           JSON_PATH="${RUNNER_TEMP}/native-latest-candidate-${VERSION}.json"
           set +e
           node scripts/verify-upstream-compat.js --baseline "${VERSION}" --skip-latest --native-macos-arm64 --json --verify-install > "$JSON_PATH"
@@ -79,16 +90,16 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: native-latest-candidate-${{ steps.version.outputs.version }}
+          name: native-latest-candidate-${{ needs.validate.outputs.version }}
           path: ${{ steps.verify.outputs.json_path }}
           if-no-files-found: error
 
       - name: Generate native text diff report
         id: text_diff
-        if: always() && steps.version.outputs.version != ''
+        if: always() && needs.validate.outputs.version != ''
         shell: bash
         run: |
-          VERSION="${{ steps.version.outputs.version }}"
+          VERSION="${{ needs.validate.outputs.version }}"
           TEXT_REPORT_PATH="${RUNNER_TEMP}/native-latest-text-diff-${VERSION}.md"
           set +e
           node scripts/generate-upstream-text-diff.js --to "${VERSION}" --native-macos-arm64 > "$TEXT_REPORT_PATH"
@@ -111,7 +122,7 @@ jobs:
         if: always() && steps.text_diff.outputs.text_report_path != ''
         uses: actions/upload-artifact@v6
         with:
-          name: native-latest-text-diff-${{ steps.version.outputs.version }}
+          name: native-latest-text-diff-${{ needs.validate.outputs.version }}
           path: ${{ steps.text_diff.outputs.text_report_path }}
           if-no-files-found: error
 
@@ -129,7 +140,7 @@ jobs:
         if: failure() && steps.verify.outputs.json_path != ''
         shell: bash
         run: |
-          VERSION="${{ steps.version.outputs.version }}"
+          VERSION="${{ needs.validate.outputs.version }}"
           REPORT_PATH="docs/native-latest-failures/${VERSION}.md"
           node scripts/prepare-native-failure-handoff.js \
             --candidate "${{ steps.verify.outputs.json_path }}" \
@@ -147,7 +158,7 @@ jobs:
         if: failure() && steps.failure_handoff.outputs.report_path != ''
         uses: actions/upload-artifact@v6
         with:
-          name: native-latest-failure-${{ steps.version.outputs.version }}
+          name: native-latest-failure-${{ needs.validate.outputs.version }}
           path: ${{ steps.failure_handoff.outputs.report_path }}
           if-no-files-found: error
 
@@ -201,7 +212,7 @@ jobs:
         if: success() && steps.support_changes.outputs.changed == 'true'
         uses: actions/upload-artifact@v6
         with:
-          name: native-support-evidence-${{ steps.version.outputs.version }}
+          name: native-support-evidence-${{ needs.validate.outputs.version }}
           path: |
             scripts/upstream-compat.config.json
             plugin/support-window.json
@@ -214,6 +225,7 @@ jobs:
   verify-windows:
     name: Verify Windows native candidate
     needs: validate
+    if: needs.validate.outputs.version != ''
     runs-on: windows-2022
     timeout-minutes: 45
     permissions:
@@ -231,23 +243,11 @@ jobs:
       - name: Install native verification dependency
         run: npm install --global node-lief@1.3.2
 
-      - name: Resolve candidate version
-        id: version
-        shell: pwsh
-        run: |
-          $InputVersion = "${{ inputs.version || '' }}"
-          if ($InputVersion) {
-            $Version = $InputVersion
-          } else {
-            $Version = npm view @anthropic-ai/claude-code version
-          }
-          "version=$Version" >> $env:GITHUB_OUTPUT
-
       - name: Verify Windows native candidate
         id: verify
         shell: pwsh
         run: |
-          $Version = "${{ steps.version.outputs.version }}"
+          $Version = "${{ needs.validate.outputs.version }}"
           $JsonPath = Join-Path $env:RUNNER_TEMP "windows-native-latest-candidate-$Version.json"
           $ErrorActionPreference = "Continue"
           node scripts/verify-upstream-compat.js --baseline "$Version" --skip-latest --native-windows-x64 --json --verify-install > $JsonPath
@@ -260,16 +260,16 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: windows-native-latest-candidate-${{ steps.version.outputs.version }}
+          name: windows-native-latest-candidate-${{ needs.validate.outputs.version }}
           path: ${{ steps.verify.outputs.json_path }}
           if-no-files-found: error
 
       - name: Generate Windows native text diff report
         id: windows_text_diff
-        if: always() && steps.version.outputs.version != ''
+        if: always() && needs.validate.outputs.version != ''
         shell: pwsh
         run: |
-          $Version = "${{ steps.version.outputs.version }}"
+          $Version = "${{ needs.validate.outputs.version }}"
           $TextReportPath = Join-Path $env:RUNNER_TEMP "windows-native-latest-text-diff-$Version.md"
           $ErrorActionPreference = "Continue"
           node scripts/generate-upstream-text-diff.js --to "$Version" --native-windows-x64 > $TextReportPath
@@ -290,7 +290,7 @@ jobs:
         if: always() && steps.windows_text_diff.outputs.text_report_path != ''
         uses: actions/upload-artifact@v6
         with:
-          name: windows-native-latest-text-diff-${{ steps.version.outputs.version }}
+          name: windows-native-latest-text-diff-${{ needs.validate.outputs.version }}
           path: ${{ steps.windows_text_diff.outputs.text_report_path }}
           if-no-files-found: error
 
@@ -308,7 +308,7 @@ jobs:
         if: failure() && steps.verify.outputs.json_path != ''
         shell: pwsh
         run: |
-          $Version = "${{ steps.version.outputs.version }}"
+          $Version = "${{ needs.validate.outputs.version }}"
           $ReportPath = "docs/native-latest-failures/windows-$Version.md"
           node scripts/prepare-native-failure-handoff.js `
             --candidate "${{ steps.verify.outputs.json_path }}" `
@@ -325,7 +325,7 @@ jobs:
         if: failure() && steps.windows_failure_handoff.outputs.report_path != ''
         uses: actions/upload-artifact@v6
         with:
-          name: windows-native-latest-failure-${{ steps.version.outputs.version }}
+          name: windows-native-latest-failure-${{ needs.validate.outputs.version }}
           path: ${{ steps.windows_failure_handoff.outputs.report_path }}
           if-no-files-found: error
 
@@ -334,7 +334,7 @@ jobs:
         if: success()
         shell: pwsh
         run: |
-          $Version = "${{ steps.version.outputs.version }}"
+          $Version = "${{ needs.validate.outputs.version }}"
           $ArtifactDir = Join-Path $env:RUNNER_TEMP "windows-native-support-promotion-$Version"
           New-Item -ItemType Directory -Force -Path $ArtifactDir | Out-Null
           $PromotionLog = Join-Path $ArtifactDir "promotion.log"
@@ -408,13 +408,14 @@ jobs:
         if: success() && steps.windows_promotion.outputs.artifact_dir != ''
         uses: actions/upload-artifact@v6
         with:
-          name: windows-native-support-promotion-${{ steps.version.outputs.version }}
+          name: windows-native-support-promotion-${{ needs.validate.outputs.version }}
           path: ${{ steps.windows_promotion.outputs.artifact_dir }}
           if-no-files-found: error
 
   verify-linux:
     name: Verify Linux native candidate
     needs: validate
+    if: needs.validate.outputs.version != ''
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -429,9 +430,8 @@ jobs:
       - name: Verify Linux native candidate
         id: verify
         env:
-          INPUT_VERSION: ${{ inputs.version }}
+          VERSION: ${{ needs.validate.outputs.version }}
         run: |
-          VERSION="${INPUT_VERSION:-$(npm view @anthropic-ai/claude-code version)}"
           JSON_PATH="${RUNNER_TEMP}/linux-native-candidate-${VERSION}.json"
           echo "json_path=${JSON_PATH}" >> "$GITHUB_OUTPUT"
           node scripts/verify-upstream-compat.js --baseline "$VERSION" --skip-latest --native-linux-x64 --fail-on-skip --json --verify-install > "$JSON_PATH"
