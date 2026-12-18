@@ -517,10 +517,16 @@ function verifySessionReports(binary, home) {
     ["/zh remote-control --help", /按 \S+ 可在 same-dir 和 worktree 间切换/],
     ["/zh agents list", /实际传入了 1 个[\s\S]*命令退出码：1/],
   ]) {
+    // 临时 HOME 仍会让 doctor 调用 security 试写钥匙串。Node 和 Claude 都用绝对路径启动。
+    const macDoctor = process.platform === "darwin" && prompt === "/zh doctor";
     const output = JSON.parse(execFileSync(process.execPath, [path.join(plugin, "hooks", "user-prompt-submit.js")], {
-      cwd: home, env, input: JSON.stringify({ prompt }), encoding: "utf8", timeout: 120000,
+      cwd: home, env: macDoctor ? { ...env, PATH: "/var/empty" } : env,
+      input: JSON.stringify({ prompt }), encoding: "utf8", timeout: 120000,
     }));
     if (output.continue !== false || !expected.test(output.stopReason)) fail(`本地中文报告校验失败：${prompt}`);
+    if (macDoctor && !output.stopReason.includes("无法运行钥匙串工具")) {
+      fail("macOS 诊断测试未报告钥匙串工具不可用，请检查测试隔离和中文提示");
+    }
   }
 }
 
@@ -1116,9 +1122,18 @@ function assessCompatibility(residue, missingRequired, displayAudit, extraHardFa
 
 function evaluateVersion(config, args, version) {
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "cczh-upstream-compat-"));
+  const originalPath = process.env.PATH;
   try {
+    if (process.platform === "darwin") {
+      // 补丁自检和帮助命令也会预读登录信息。仅在本次验证里拒绝 security，保留其他工具。
+      const bin = path.join(workDir, "bin");
+      fs.mkdirSync(bin);
+      fs.symlinkSync("/usr/bin/false", path.join(bin, "security"));
+      process.env.PATH = bin + path.delimiter + originalPath;
+    }
     return verifyPackage(config, { ...args, workDir }, version);
   } finally {
+    if (process.platform === "darwin") process.env.PATH = originalPath;
     fs.rmSync(workDir, { recursive: true, force: true, maxRetries: 3 });
   }
 }

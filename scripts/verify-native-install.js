@@ -54,6 +54,8 @@ const installer = action => windows
   ? run("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(repo, `${action}.ps1`), "-SkipBanner"])
   : run("bash", [path.join(repo, `${action}.sh`)]);
 try {
+  // 升级验证也会单独运行本脚本。让临时 PATH 下的钥匙串请求直接失败，不读写用户登录信息。
+  if (process.platform === "darwin") fs.symlinkSync("/usr/bin/false", path.join(bin, "security"));
   let original = hash();
   installer("install");
   const patched = hash();
