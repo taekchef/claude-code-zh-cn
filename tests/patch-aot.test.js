@@ -88,9 +88,14 @@ test("AOT label fragments never translate bare JSON keys or shared count words",
     if (!patched) assert.deepEqual(data, before);
     return patched;
   }
-  for (const word of ["enabled", "disabled", "status", "option", "warning", "warnings", "error", "errors", " found", " to "]) {
+  for (const word of ["enabled", "disabled", "status", "option", "warning", "warnings", "error", "errors", " found", " to ", "plugin", "manifest", "unknown"]) {
     assert.equal(translate(word), 0, word);
+    assert.equal(translate(word, [], { verifiedReports: true }), 0, word);
   }
+  assert.equal(translate("Found "), 0);
+  assert.equal(translate("Found ", [], { verifiedReports: true }), 1);
+  assert.equal(translate("Found ", [], { verifiedReports: true, mainTableOnly: true }), 0);
+  assert.equal(translate("Found ", [{ en: "Found ", zh: "发现 ", skipPatch: true }], { verifiedReports: true }), 0);
   assert.equal(translate(" enabled"), 1);
   assert.equal(translate(" disabled"), 1);
   assert.equal(translate(" enabled", [], { mainTableOnly: true }), 0);

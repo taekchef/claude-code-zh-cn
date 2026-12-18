@@ -20,7 +20,7 @@ function revision(sourceRoot = root) {
   for (const file of revisionFiles) if (fs.existsSync(path.join(sourceRoot, file))) h.update(file).update("\0").update(fs.readFileSync(path.join(sourceRoot, file))).update("\0");
   return h.digest("hex").slice(0, 16);
 }
-function readJson(file) { try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return null; } }
+function readJson(file) { try { return JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "")); } catch { return null; } }
 function languageMode() {
   const configRoot = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
   try { return fs.readFileSync(path.join(configRoot, "plugins", "claude-code-zh-cn", ".language-mode"), "utf8").trim(); }
@@ -112,7 +112,8 @@ function repair(input, stateRoot) {
     // 只有文件指纹和备份指纹同时匹配，才从备份重新应用新规则。
     const source = receipt?.patchedHash === currentHash ? backup : target;
     const sourceHash = hash(source);
-    work = fs.mkdtempSync(path.join(path.dirname(target), ".zh-cn-prelaunch-"));
+    // 会话在验证中途被关闭时，下次回收该锁即可一并清理未提交的程序副本。
+    work = fs.mkdtempSync(path.join(lock, "candidate-"));
     const candidate = path.join(work, host === "win32-x64" ? "claude.exe" : "claude");
     const pristine = path.join(work, "source");
     fs.copyFileSync(source, pristine);

@@ -524,6 +524,48 @@ function verifySessionReports(binary, home) {
   }
 }
 
+// 直接调用原生文件。这里不能经过启动器或 /zh，否则会漏掉市场安装的回退。
+function verifyDirectReports(original, translated, home) {
+  const env = {
+    ...process.env, HOME: home, USERPROFILE: home, CLAUDE_CONFIG_DIR: path.join(home, ".claude"),
+    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1", DISABLE_AUTOUPDATER: "1", NO_COLOR: "1",
+  };
+  function run(binary, args) {
+    const macDoctor = process.platform === "darwin" && args[0] === "doctor";
+    const result = spawnSync(binary, args, {
+      cwd: home, env: macDoctor ? { ...env, PATH: "/var/empty" } : env,
+      encoding: "utf8", windowsHide: true, timeout: 60000,
+    });
+    if (result.error || result.signal || result.status === null) fail(`原生命令未完成：${args.join(" ")}`);
+    return result;
+  }
+  for (const [args, status, pattern] of [
+    [["doctor"], 0, /Claude Code 诊断[\s\S]*提交：[a-f0-9]+[\s\S]*平台：[\s\S]*路径：/],
+    [["plugin", "validate", "."], 1, /正在校验 plugin 清单：[\s\S]*发现 1 error[\s\S]*校验失败/],
+    [["remote-control", "--help"], 0, /在 same-dir 和 worktree 间切换/],
+    [["agents", "list"], 1, /位置参数过多[\s\S]*'agents'/],
+  ]) {
+    const result = run(translated, args);
+    if (result.status !== status || !pattern.test(args[0] === "agents" ? result.stderr : result.stdout)) {
+      fail(`原生中文报告或退出码有误：${args.join(" ")}`);
+    }
+  }
+  const sample = path.join(home, "sample plugin", ".claude-plugin");
+  fs.mkdirSync(sample, { recursive: true });
+  fs.writeFileSync(path.join(sample, "plugin.json"), JSON.stringify({ name: "sample" }));
+  for (const args of [
+    ["plugin", "validate", ".", "--json"],
+    ["plugin", "validate", "sample plugin", "--profile", "directory", "--json"],
+    ["agents", "--json"],
+  ]) {
+    const before = run(original, args), after = run(translated, args);
+    JSON.parse(before.stdout);
+    if (before.status !== after.status || before.stdout !== after.stdout || before.stderr !== after.stderr) {
+      fail(`原生命令 JSON 或退出码发生变化：${args.join(" ")}`);
+    }
+  }
+}
+
 function runNativeVerification(config, args, version, packageDir, kind) {
   if (!args.nativeMacosArm64 && !args.nativeLinuxX64 && !args.nativeWindowsX64) {
     return nativeSkipResult(version, kind, "native verification not enabled");
@@ -657,12 +699,15 @@ function runNativeVerification(config, args, version, packageDir, kind) {
       patchCount <= 0 || !versionOutput.includes(version)
     );
     if (bytecodeLifecycle) {
+      const checkReports = args.verifyInstall && version === require("../plugin/scripts/terminal-report.js").reportVersion;
+      if (checkReports) verifyDirectReports(binaryPath, patchedBinary, tempHome);
       execFile("node", [path.join(repoRoot, "scripts", "patch-bytecode.js"), "restore", patchedBinary], { stdio: ["ignore", "ignore", "pipe"] });
       const restoredHash = crypto.createHash("sha256").update(fs.readFileSync(patchedBinary)).digest("hex");
       if (restoredHash !== bytecodeLifecycle.originalHash) fail("bytecode uninstall did not restore the original executable");
       bytecodeLifecycle = { noMatch: "ok", repeat: "ok", uninstall: "ok" };
       if (args.verifyInstall) {
-        if (version === require("../plugin/scripts/terminal-report.js").reportVersion) {
+        if (checkReports) {
+          bytecodeLifecycle.directReports = "ok";
           verifySessionReports(patchedBinary, tempHome);
           bytecodeLifecycle.sessionReports = "ok";
         }
