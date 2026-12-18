@@ -6,7 +6,8 @@
 
 param(
     [switch]$UpdateOnly = $false,
-    [switch]$SkipBanner = $false
+    [switch]$SkipBanner = $false,
+    [string]$InstallSource = "unknown"
 )
 
 $ErrorActionPreference = "Stop"
@@ -1315,6 +1316,10 @@ function write-metadata {
 function Main {
     banner
     check-deps
+    $newUsageInstall = "no"
+    if (-not $UpdateOnly -and -not (Test-Path $PluginDst) -and (Test-Path "$PluginSrc\scripts\usage.js")) {
+        try { $newUsageInstall = & node "$PluginSrc\scripts\usage.js" is-new $PluginDst 2>$null } catch {}
+    }
     sync-plugin
     & node "$PluginDst\scripts\migrate-plugin-id.js" $SettingsFile
     if ($LASTEXITCODE -ne 0) { throw "迁移插件标识失败，已停止安装" }
@@ -1332,8 +1337,14 @@ function Main {
     write-metadata
     if (-not $UpdateOnly) {
         initial-patch
+        if ($newUsageInstall -eq "yes") {
+            try { & node "$PluginDst\scripts\usage.js" installed powershell $InstallSource 2>$null | Out-Null } catch {}
+        }
     }
     completion
+    if (-not $UpdateOnly -and -not $SkipBanner) {
+        try { & node "$PluginDst\scripts\usage.js" offer 2>$null } catch {}
+    }
 }
 
 Main

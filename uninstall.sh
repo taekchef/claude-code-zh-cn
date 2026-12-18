@@ -412,6 +412,9 @@ if [ -f "$PLUGIN_DST/skill-i18n/restore.js" ] && command -v node >/dev/null 2>&1
 fi
 
 # 移除插件
+if [ -f "$PLUGIN_DST/scripts/usage.js" ] && command -v node >/dev/null 2>&1; then
+    node "$PLUGIN_DST/scripts/usage.js" disable >/dev/null 2>&1 || true
+fi
 if [ -d "$PLUGIN_DST" ]; then
     rm -rf "$PLUGIN_DST"
     echo -e "${GREEN}已移除插件目录${NC}"

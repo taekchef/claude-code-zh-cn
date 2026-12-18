@@ -87,7 +87,7 @@ The macOS arm64 Claude Code `2.1.296` display modules use `using` declarations. 
 **macOS / Linux / WSL**:
 
 ```bash
-curl -fsSL https://github.com/taekchef/claude-code-zh-cn/releases/latest/download/install-remote.sh | bash
+curl -fsSL https://github.com/taekchef/claude-code-zh-cn/releases/latest/download/install-remote.sh | CCZH_INSTALL_SOURCE=readme bash
 ```
 
 **Windows** (PowerShell):
@@ -95,8 +95,10 @@ curl -fsSL https://github.com/taekchef/claude-code-zh-cn/releases/latest/downloa
 ```powershell
 git clone https://github.com/taekchef/claude-code-zh-cn.git
 cd claude-code-zh-cn
-powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -InstallSource readme
 ```
+
+Optional [usage statistics](docs/usage-statistics.md) are off by default. The installer tags the source locally. Daily counts are only sent after you explicitly opt in.
 
 If you use ClawGod on Windows, run `Get-Command claude -All` in PowerShell to check which launcher runs. ClawGod's `claude.cmd` starts a separate copy that the official CLI patch cannot translate. To translate the official CLI, follow ClawGod's uninstall instructions to restore the original launcher, check the path in a new PowerShell session, then rerun `install.ps1`. No downgrade is needed.
 

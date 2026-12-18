@@ -416,6 +416,9 @@ foreach ($name in @("chinese", "english", "zh", "en")) {
 }
 
 # 6. 移除插件目录
+if ((Test-Path "$PluginDst\scripts\usage.js") -and (Get-Command node -ErrorAction SilentlyContinue)) {
+    try { & node "$PluginDst\scripts\usage.js" disable 2>$null | Out-Null } catch {}
+}
 if (Test-Path $PluginDst) {
     Remove-Item -Recurse -Force $PluginDst
     Write-Host "已移除插件目录" -ForegroundColor Green

@@ -41,6 +41,14 @@ function runCandidate(command, args, input, env) {
 
 function main() {
   const input = fs.readFileSync(0, "utf8");
+  function record(event, result) {
+    try {
+      const hook = JSON.parse(input);
+      if (hook.agent_id || hook.agent_type || !["startup", "resume"].includes(hook.source)) return;
+      if (event === "ready" && !JSON.parse(result).hookSpecificOutput?.additionalContext?.trim()) return;
+      require("../scripts/usage.js").observe(event);
+    } catch {} // Statistics must never affect hook output.
+  }
   const hooksDir = __dirname;
   const childEnv = { ...process.env };
   if (process.argv.includes("--standalone")) {
@@ -66,12 +74,14 @@ function main() {
     const result = runCandidate(command, args, input, childEnv);
     if (result.error?.code === "ENOENT") continue;
     if (result.status === 0 && validHookOutput(result.stdout)) {
+      record("ready", result.stdout);
       process.stdout.write(result.stdout.trimEnd() + "\n");
       return;
     }
     break;
   }
 
+  record("fallback");
   process.stdout.write(`${JSON.stringify(fallbackOutput())}\n`);
 }
 
