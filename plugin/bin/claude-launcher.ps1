@@ -5,6 +5,7 @@ param(
 )
 
 $ErrorActionPreference = "SilentlyContinue"
+$report = $null
 $LauncherDir = Split-Path -Parent $PSCommandPath
 
 $resolver = Join-Path $LauncherDir "resolve-runtime.js"
@@ -41,6 +42,12 @@ if ($pluginRoot -and (Test-Path "$pluginRoot/bun-binary-io.js")) {
             if (Test-Path ($detected.Substring(11) + ".zh-cn-backup")) {
                 & node "$pluginRoot/scripts/native-repair.js" restore $detected.Substring(11) $stateRoot | Out-Null
             }
+        } elseif ($realClaude -like "*.exe" -and -not [Console]::IsOutputRedirected -and $PassThruArgs.Count -gt 0 -and
+                  ($PassThruArgs[0] -in @("doctor", "remote-control") -or ($PassThruArgs[0] -eq "plugin" -and $PassThruArgs[1] -eq "validate") -or
+                   ($PassThruArgs[0] -eq "agents" -and $PassThruArgs.Count -gt 1 -and -not [Console]::IsErrorRedirected)) -and
+                  (Test-Path "$pluginRoot/scripts/terminal-report.js")) {
+            $report = & node "$pluginRoot/scripts/terminal-report.js" select $detected.Substring(11) $stateRoot @PassThruArgs
+            if ($LASTEXITCODE -ne 0) { $report = $null }
         } else {
             & node "$pluginRoot/scripts/native-repair.js" $detected.Substring(11) $stateRoot | Out-Null
         }
@@ -48,5 +55,9 @@ if ($pluginRoot -and (Test-Path "$pluginRoot/bun-binary-io.js")) {
 }
 $env:ZH_CN_REAL_CLAUDE = $realClaude
 $env:PATH = $filtered
+if ($report) {
+    & node "$pluginRoot/scripts/terminal-report.js" $report $realClaude @PassThruArgs
+    exit $LASTEXITCODE
+}
 & $realClaude @PassThruArgs
 exit $LASTEXITCODE

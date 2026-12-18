@@ -176,6 +176,7 @@ main() {
     local install_target=""
     local current_marker=""
     local language_mode=""
+    local report=""
 
     real_claude="$(find_real_claude_binary)"
     if [ -z "$real_claude" ]; then
@@ -191,7 +192,14 @@ main() {
     fi
 
     if [ "$install_kind" = "native-bun" ] && [ -n "$PLUGIN_ROOT" ]; then
-        node "$PLUGIN_ROOT/scripts/native-repair.js" "$install_target" "${CLAUDE_PLUGIN_DATA:-$HOME/.claude/plugins/claude-code-zh-cn}" >/dev/null || true
+        local state_root="${CLAUDE_PLUGIN_DATA:-$HOME/.claude/plugins/claude-code-zh-cn}"
+        if [ -t 1 ] && [ "$language_mode" != en ] && [ -f "$PLUGIN_ROOT/scripts/terminal-report.js" ] &&
+            { [ "${1:-}" = doctor ] || [ "${1:-}" = remote-control ] || [ "${1:-} ${2:-}" = "plugin validate" ] ||
+              { [ "${1:-}" = agents ] && [ "$#" -gt 1 ] && [ -t 2 ]; }; }; then
+            report="$(node "$PLUGIN_ROOT/scripts/terminal-report.js" select "$install_target" "$state_root" "$@")" || report=""
+        else
+            node "$PLUGIN_ROOT/scripts/native-repair.js" "$install_target" "$state_root" >/dev/null || true
+        fi
     fi
 
     if [ "$language_mode" != "en" ] && [ "$install_kind" = "npm" ] && [ -f "$install_target" ]; then
@@ -202,6 +210,9 @@ main() {
     fi
 
     filtered_path="$(launcher_filtered_path)"
+    if [ -n "$report" ]; then
+        exec env PATH="$filtered_path" ZH_CN_REAL_CLAUDE="$real_claude" node "$PLUGIN_ROOT/scripts/terminal-report.js" "$report" "$real_claude" "$@"
+    fi
     exec env PATH="$filtered_path" ZH_CN_REAL_CLAUDE="$real_claude" "$real_claude" "$@"
 }
 
