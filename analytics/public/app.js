@@ -142,7 +142,7 @@ function change(now,then) {
 }
 function scope() {
   const selected = Object.entries(data.meta.filter).map(([k,v])=>labels[k][v]).join(" · ");
-  return (data.meta.demo ? "演示数据，不可用于外部披露" : "自愿上报样本") + " · " +
+  return (data.meta.demo ? "演示数据，不可用于外部披露" : "实际上报的安装") + " · " +
     data.start + " 至 " + data.end + " · 北京时间 · " + (selected || "全部安装");
 }
 function chart() {
@@ -261,7 +261,7 @@ function acquire() {
       `<button data-filter="${key}" data-value="${source[i].id}">${label} ↗</button>`,...values]);
     return box(name+"明细","点名称继续筛选。区间活跃包括存量安装。",table(cols,linked));
   }
-  return cards(card("确认新装",num(s.fresh),"安装当天授权"),
+  return cards(card("确认新装",num(s.fresh),"安装当天开始统计"),
     card("可评估新装",num(s.eligible),num(s.waiting)+" 个尚未满 7 天"),
     card("七日激活率",pct(s.activation),frac(s.activated,s.eligible)+" 个新装"),
     card("激活后 D7 留存",pct(s.stableRate),frac(s.stable,s.stableBase)+" 个满期激活")) +
@@ -295,7 +295,7 @@ function brief() {
   summaryText=scope()+"。Claude Code 中文化插件在此期间观察到 "+num(s.active)+" 个活跃安装"+growth+"，共 "+num(s.sessions)+" 个会话日。"+
     "截至 "+data.end+"，最近 7 天有 "+num(week)+" 个活跃安装，最近 30 天有 "+num(month)+" 个。"+
     (s.base7?"本期首次活跃且满 7 天的 "+num(s.base7)+" 个安装中，有 "+num(s.kept7)+" 个在第 7 天回访，留存率为 "+pct(s.d7)+"。":"本期尚无满 7 天的首活样本。")+
-    "活跃指中文模式下观察到普通提交的去重安装，可能含自动化，不代表自然人数或全量用户。"+
+    "活跃指中文模式下观察到普通提交的去重安装，可能含自动化，不代表自然人数或全量用户。v2.27.0 起统计默认开启，跨版本增长可能包含上报覆盖率提升。"+
     (meta.earliest>shift(data.end,1-Math.max(30,data.n))?"观测时间不足完整周期。":"")+
     (data.end>=meta.provisionalFrom?"最近几天仍可能补报。":"");
   csv.push(["运营简报"],[summaryText]);
@@ -311,13 +311,13 @@ function manage() {
   const {meta:m,summary:s}=data;
   const defs=[
     ["接收接口","POST /v1/days，每个安装每天一条可修订的汇总记录。"],
-    ["统计范围","仅限主动开启统计的安装。更换配置、重新授权或重装可能重复，离线、旧版本和退出会漏计。"],
-    ["fresh / channel","确认新装且当天授权。安装入口与脚本类型分别保存，未知来源不猜测。"],
-    ["active / first_active","中文模式普通提交与授权后首次此类提交。首次活跃可能来自老用户。"],
+    ["统计范围","仅统计成功上报的安装。v2.27.0 起默认开启。更换配置、重开或重装可能重复，离线、旧版本和退出会漏计。"],
+    ["fresh / channel","确认新装且当天开始统计。安装入口与脚本类型分别保存，未知来源不猜测。"],
+    ["active / first_active","中文模式普通提交与开启统计后首次此类提交。首次活跃可能来自老用户。"],
     ["ready / fallback","有中文上下文的启动结果和入口兜底，二者可在同一安装日并存。"],
     ["sessions / sid_gap","按日去重会话计数与缺失标记。会话 ID 仅在本地处理。"],
     ["rev / day","只采用更高且计数不回退的同日修订。允许补传前三天，按北京时间统计。"],
-    ["保留与退出","每日清理 90 天前的日记录。用户执行 usage.js disable 可停止后续上报并清除本机数据。"],
+    ["保留与退出","每日清理 90 天前的日记录。用户输入 /zh stats off 可停止后续上报并清除本机数据。"],
     ["数据边界","服务不接收对话、密钥、代码、路径、原始会话 ID 或 IP 字段。来源标签可被复制，无法证明付费转化。"],
   ];
   csv.push(["字段","含义"],...defs);
@@ -325,7 +325,7 @@ function manage() {
     card("最早记录",m.earliest?short(m.earliest):"—",m.earliest || "尚未接入"),
     card("最近记录",m.latest?short(m.latest):"—",m.latest || "等待首条记录"),
     card("区间上报安装",num(s.received),"当前筛选范围")) +
-    box("采集协议 v1","数据以授权安装为单位。管理 API 只提供聚合结果。",
+    box("采集协议 v1","数据按上报安装去重。管理 API 只提供聚合结果。",
       '<dl class="defs">'+defs.map(([key,val])=>`<dt>${key}</dt><dd>${val}</dd>`).join("")+"</dl>")+
     box("接入验证","命令请在插件的 scripts 目录运行。",'<p>运行 node usage.js status 查看状态，node usage.js preview 查看脱敏汇总，node usage.js flush 重试待发送记录。启用前请先核对运营方和 HTTPS 接收地址。</p>');
 }
@@ -393,7 +393,7 @@ function render() {
   let content=empty?'<div class="box empty"><h2>暂无上报记录</h2><p>请检查筛选条件或在采集管理中核对接入状态。</p></div>':
     [overview,retained,acquire,quality,brief,null,manage][page]();
   if (notes.length) content='<div class="notice">'+notes.join(" ")+"</div>"+content;
-  $("content").innerHTML=content+'<div class="endnote">仅统计已授权的插件安装。活跃安装按窗口去重，无法换算自然人数。所有日期均为北京时间。</div>';
+  $("content").innerHTML=content+'<div class="endnote">仅统计成功上报的安装。活跃安装按窗口去重，无法换算自然人数。所有日期均为北京时间。</div>';
   $("download").disabled=empty;
   if ($("plot")) draw();
 }
