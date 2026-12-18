@@ -56,6 +56,9 @@ export async function aggregate(db, end, n, filter) {
   const group = (kind, key, condition, prior=false) =>
     "SELECT '"+kind+"' AS kind, "+key+" AS label, "+totals(prior?"was_":"")+", "+retention+
     ", SUM(weekly) AS week, SUM(monthly) AS month FROM people "+condition;
+  // D1 allows five terms per compound SELECT. Keep the three dimension
+  // breakdowns in a separate compound while sharing the same materialized installation rows.
+  const dimensions = Object.keys(names).map(k=>group(k,k,"WHERE received GROUP BY "+k));
   const summary = bind(`
     WITH events AS (
       SELECT *, MAX(CASE WHEN first_active THEN day END) OVER by_install AS act,
@@ -68,10 +71,12 @@ export async function aggregate(db, end, n, filter) {
         ${stats(now,"")}, ${stats(old,"was_")},
         ${ages.map(a=>"MAX(active AND day = date(act,'+"+a+" days')) AS back"+a).join(",")}
       FROM events GROUP BY subject
+    ), dimensions AS MATERIALIZED (
+      ${dimensions.join("\nUNION ALL\n")}
     )
     ${[
       group("current","NULL",""), group("previous","NULL","",true),
-      ...Object.keys(names).map(k=>group(k,k,"WHERE received GROUP BY "+k)),
+      "SELECT * FROM dimensions",
       group("cohort","date(act, '-6 days', 'weekday 1')","WHERE first_seen GROUP BY label"),
       group("frequency",bucket,"WHERE used > 0 GROUP BY label")
     ].join("\nUNION ALL\n")}`);

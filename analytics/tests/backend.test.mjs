@@ -99,7 +99,7 @@ test("D7 is exact, activation allows day 6, excludes day 7 and immature installs
   assert.deepEqual([s.kept7,s.base7,s.d7],[1,2,.5]);
 });
 
-test("SQL agrees with independent per-install calculation across dates and filters",async t=>{
+test("SQL stays within D1 compound limits and matches the per-install calculation",async t=>{
   const {DB}=setup(t);
   const rows=simulate(), insert=DB.sql.prepare(upsert);
   for (const r of rows) insert.run(...rowValues(r.subject,r));

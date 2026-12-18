@@ -8,7 +8,8 @@ import {rowValues, shift, today, upsert} from "./events.mjs";
 import {simulate} from "./sample.mjs";
 
 export function database(file = ":memory:") {
-  const sql = new DatabaseSync(file);
+  // Match D1 so a report that exceeds its UNION budget also fails locally.
+  const sql = new DatabaseSync(file, {limits: {compoundSelect: 5}});
   sql.exec(readFileSync(new URL("../migrations/0001_events.sql", import.meta.url), "utf8"));
   return {
     sql,
