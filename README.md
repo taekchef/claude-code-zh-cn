@@ -112,7 +112,7 @@ claude plugin marketplace add --scope user https://github.com/taekchef/claude-co
 claude plugin install cc-zh-cn@claude-code-zh-cn --scope user
 ```
 
-已安装 `cc-zh-cn` 的用户可以在插件市场更新，重启后在会话中输入 **`/zh doctor`** 查看中文诊断。原生 Claude Code 2.1.352 支持[会话内中文报告](./docs/dynamic-cli-2.1.352.md#会话内中文报告)，无需安装启动器。
+已安装 `cc-zh-cn` 的用户可以在插件市场更新，重启后在会话中输入 **`/zh doctor`** 查看中文诊断，无需安装启动器。[会话内中文报告](./docs/dynamic-cli-2.1.352.md#会话内中文报告)目前仅在原生版 Claude Code `2.1.352` 上验证，其他版本不会执行报告命令。
 
 如果还在使用 2.24.0 之前的旧插件名，请先用上面的安装脚本迁移一次。Claude Code 为官方插件保留了 `claude-` 前缀，因此 2.24.0 起插件标识改为 `cc-zh-cn`，市场和仓库仍叫 `claude-code-zh-cn`。脚本会迁移用户级安装记录、配置和启停状态。如果只刷新了市场，发现已启用的插件从列表消失，也可以用同一脚本修复。原来停用的用户请勿直接执行新装命令，否则会重新启用插件。
 
