@@ -10636,5 +10636,365 @@
   {
     "en": "That isn't a Project /project can use, so nothing changed. Use a claude.ai Project whose address looks like https://claude.ai/project/<ID> or https://claude.ai/code/project/<ID>, or its ID.",
     "zh": "/project 无法使用该项目，设置未更改。请输入形如 https://claude.ai/project/<ID> 或 https://claude.ai/code/project/<ID> 的项目地址，也可以直接输入项目 ID。"
+  },
+  {
+    "en": "Can't save to memory from this session. Start a new session to save.",
+    "zh": "此会话无法保存记忆。请在新会话中保存。"
+  },
+  {
+    "en": "Can't move this session to the cloud. Start a new session to move your work there.",
+    "zh": "此会话无法移至云端。请新建会话以在云端继续工作。"
+  },
+  {
+    "en": "Parentheses in an MCP rule work only in deny and ask rules on one tool, as in mcp__server__tool(param:value)",
+    "zh": "MCP 规则仅允许在针对单个工具的 deny 或 ask 规则中使用括号，例如 mcp__server__tool(param:value)"
+  },
+  {
+    "en": "the target marketplace does not list the plugin",
+    "zh": "目标插件市场未收录该插件"
+  },
+  {
+    "en": "\" not applied this load: ",
+    "zh": "\" 本次加载未生效，原因是 "
+  },
+  {
+    "en": "the target marketplace is not registered on this machine",
+    "zh": "本机尚未注册目标插件市场"
+  },
+  {
+    "en": "the marketplace policy (strictKnownMarketplaces / blockedMarketplaces) does not allow the target marketplace",
+    "zh": "插件市场策略（strictKnownMarketplaces / blockedMarketplaces）不允许使用该目标插件市场"
+  },
+  {
+    "en": "the target marketplace's catalog could not be read",
+    "zh": "无法读取目标插件市场的目录"
+  },
+  {
+    "en": "; the entry keeps its old id",
+    "zh": "，此项保留原 ID"
+  },
+  {
+    "en": "the target marketplace is not registered from the source managed settings declare under that name",
+    "zh": "目标插件市场的注册来源与托管设置中同名市场的来源不一致"
+  },
+  {
+    "en": "Managed redirect \"",
+    "zh": "托管重定向 \""
+  },
+  {
+    "en": "Managed pluginRedirects names \"",
+    "zh": "托管设置 pluginRedirects 指定了 \""
+  },
+  {
+    "en": "\" is listed in managed prependPlugins or appendPlugins. To move it, put \"",
+    "zh": "\" 已列在托管的 prependPlugins 或 appendPlugins 中。如要迁移，请将 \""
+  },
+  {
+    "en": "\" twice in different letter case; the later entry wins",
+    "zh": "\" 两次，仅大小写不同。以后面的配置为准"
+  },
+  {
+    "en": "Managed pluginRedirects entry \"",
+    "zh": "托管设置 pluginRedirects 中的条目 \""
+  },
+  {
+    "en": "\" in those keys and in enabledPlugins, and remove this entry",
+    "zh": "\" 写入这些设置和 enabledPlugins，并移除此项"
+  },
+  {
+    "en": "\" is itself a redirected id. Point \"",
+    "zh": "\" 本身也是被重定向的 ID。请将 \""
+  },
+  {
+    "en": "\" straight at the final id, or, if the two entries redirect to each other, remove one",
+    "zh": "\" 直接指向最终 ID。若两个条目互相重定向，请删除其中一个"
+  },
+  {
+    "en": "Saved memories aren't available. Start a new session",
+    "zh": "无法读取已保存的记忆。请新建会话。"
+  },
+  {
+    "en": "Send a message to try again",
+    "zh": "发送消息以重试"
+  },
+  {
+    "en": "CLAUDE_CONFIG_DIR needs a full path. With ~, each project gets its own config folder",
+    "zh": "CLAUDE_CONFIG_DIR 需要完整路径。使用 ~ 会让每个项目各自创建一个配置目录"
+  },
+  {
+    "en": "Claude picked up where it left off",
+    "zh": "Claude 已从上次中断处继续"
+  },
+  {
+    "en": "hook is configured but did not run (workspace not trusted or matcher mismatch)",
+    "zh": "已配置 Hook，但未运行（工作区未获信任或匹配条件不符）"
+  },
+  {
+    "en": "the config folder is in a temporary folder",
+    "zh": "配置目录位于临时文件夹中"
+  },
+  {
+    "en": "if that lasts, run claude in that repository",
+    "zh": "如果问题持续，请在该仓库内运行 claude"
+  },
+  {
+    "en": "the repository is gone",
+    "zh": "该仓库已不存在"
+  },
+  {
+    "en": "Pick another repository",
+    "zh": "选择其他仓库"
+  },
+  {
+    "en": "it will retry on the next change",
+    "zh": "下次发生更改时会重试"
+  },
+  {
+    "en": "That service normally uses far less. If it keeps growing, it can slow down the whole Mac.",
+    "zh": "此服务通常占用的内存少得多。如果用量持续增加，整台 Mac 都可能变慢。"
+  },
+  {
+    "en": "Shell start: not timed. To time it, run claude doctor in a project folder you've trusted",
+    "zh": "尚未测量 Shell 启动时间。请在已信任的项目目录中运行 claude doctor 进行测量"
+  },
+  {
+    "en": "Memory used by macOS's file-watching service (fseventsd): ",
+    "zh": "macOS 文件监听服务（fseventsd）占用的内存："
+  },
+  {
+    "en": "Shell start, without startup files: ",
+    "zh": "Shell 启动耗时（不加载启动文件）："
+  },
+  {
+    "en": "That command normally takes under 150 ms. Slow starts delay the commands and hooks that Claude Code runs.",
+    "zh": "这条命令通常在 150 毫秒内完成。启动缓慢会延迟 Claude Code 执行命令和 Hook。"
+  },
+  {
+    "en": "Shell start: not timed because ",
+    "zh": "未测量 Shell 启动时间，原因是 "
+  },
+  {
+    "en": " More branches are built on this one, and they are not reviewed. Check out the top one to include them.",
+    "zh": " 还有基于此分支的后续分支未纳入审查。请切换到最顶层的分支以一并审查。"
+  },
+  {
+    "en": "This review covers the ",
+    "zh": "本次审查涵盖 "
+  },
+  {
+    "en": " branches that `--stack` found.",
+    "zh": " 个由 `--stack` 识别的分支。"
+  },
+  {
+    "en": " Commits that are already in `develop` or a release branch are not reviewed.",
+    "zh": " 已进入 `develop` 或发布分支的提交不在审查范围内。"
+  },
+  {
+    "en": "`--stack` was ignored, because a target was given. To review a stack, check out its top branch and leave the target out.",
+    "zh": "已指定审查目标，因此忽略 `--stack`。要审查整组分支，请切换到最顶层的分支，并省略目标。"
+  },
+  {
+    "en": "URL or path of a signed configuration document. Claude Code exits if it cannot load it, or if it has no entry for the selected model and --allow-other-models is not set. Setting CLAUDE_CODE_CLIENT_DATA_URL instead keeps the URL out of the process list",
+    "zh": "已签名配置文件的网址或路径。如果无法加载文件，或所选模型缺少配置且未设置 --allow-other-models，Claude Code 将退出。改用 CLAUDE_CODE_CLIENT_DATA_URL 可避免网址出现在进程列表中"
+  },
+  {
+    "en": "Restart this Mac. Or run `sudo killall fseventsd` to restart only that service, then restart your open Claude Code sessions so they still detect changes to your settings.",
+    "zh": "请重启 Mac。也可以运行 `sudo killall fseventsd` 单独重启此服务，然后重启已打开的 Claude Code 会话，确保它们仍能检测到设置变化。"
+  },
+  {
+    "en": "Check again when this machine is idle. If the command is still slow, show this to your IT team. A common cause is security software that scans every new process.",
+    "zh": "请在电脑空闲时重试。如果命令仍然很慢，请将此信息提供给 IT 团队。安全软件逐个扫描新进程是常见原因。"
+  },
+  {
+    "en": "`--stack` couldn't split this branch into a stack, so this is an ordinary review. It needs the top branch checked out and restacked, and the branches beneath it fetched.",
+    "zh": "`--stack` 无法按分支拆分本次改动，已改为常规审查。请先获取下层分支，切换到最顶层的分支并重新整理分支依赖。"
+  },
+  {
+    "en": "Finishing sign-in…\n",
+    "zh": "正在完成登录…\n"
+  },
+  {
+    "en": "Native installation exists but ",
+    "zh": "检测到原生安装，但 "
+  },
+  {
+    "en": " missing or broken",
+    "zh": " 缺失或损坏"
+  },
+  {
+    "en": " missing or broken (",
+    "zh": " 缺失或损坏（"
+  },
+  {
+    "en": "claude command at ",
+    "zh": "claude 启动文件 "
+  },
+  {
+    "en": " does not exist)",
+    "zh": " 不存在）"
+  },
+  {
+    "en": "Platform: ",
+    "zh": "平台："
+  },
+  {
+    "en": "no usable credentials for the settings fetch",
+    "zh": "没有可用的凭据来获取设置"
+  },
+  {
+    "en": "set by env: ",
+    "zh": "由环境变量设置："
+  },
+  {
+    "en": "not fetched: no API key or claude.ai sign-in for the policy lookup (apiKeyHelper keys are not used for it)",
+    "zh": "未获取。没有可用于查询策略的 API 密钥或 claude.ai 登录信息（此查询不使用 apiKeyHelper 提供的密钥）"
+  },
+  {
+    "en": "claude.ai subscription auth not active",
+    "zh": "未启用 claude.ai 订阅身份验证"
+  },
+  {
+    "en": "no server response this session",
+    "zh": "本次会话未收到服务器响应"
+  },
+  {
+    "en": "Organization not found",
+    "zh": "未找到组织"
+  },
+  {
+    "en": "Sign-in is missing the user:profile scope",
+    "zh": "登录授权缺少 user:profile 权限"
+  },
+  {
+    "en": "Feature-flag evaluation disabled",
+    "zh": "功能开关检查已停用"
+  },
+  {
+    "en": "Remote Control availability could not be verified",
+    "zh": "无法确认远程控制是否可用"
+  },
+  {
+    "en": "Not signed in to claude.ai",
+    "zh": "未登录 claude.ai"
+  },
+  {
+    "en": "Run: echo 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ",
+    "zh": "运行 echo 'export PATH=\"$HOME/.local/bin:$PATH\"' >> "
+  },
+  {
+    "en": " is not in your PATH",
+    "zh": " 不在 PATH 中"
+  },
+  {
+    "en": " then open a new terminal or run: source ",
+    "zh": "，然后打开新终端，或运行 source "
+  },
+  {
+    "en": "Running native installation but config install method is '",
+    "zh": "正在运行原生版，配置中记录的安装方式为 '"
+  },
+  {
+    "en": "Native installation exists but ~/.local/bin is not in your PATH",
+    "zh": "已安装原生版，但 ~/.local/bin 不在 PATH 中"
+  },
+  {
+    "en": "macOS Keychain is not writable",
+    "zh": "无法写入 macOS 钥匙串"
+  },
+  {
+    "en": ". Console login will fail to save your API key.",
+    "zh": "。登录 Console 后将无法保存 API 密钥。"
+  },
+  {
+    "en": "Leftover npm global installation at ",
+    "zh": "发现残留的 npm 全局安装："
+  },
+  {
+    "en": "Run claude install to repair the installation.",
+    "zh": "运行 claude install 修复安装。"
+  },
+  {
+    "en": "Run: npm -g uninstall @anthropic-ai/claude-code",
+    "zh": "运行 npm -g uninstall @anthropic-ai/claude-code"
+  },
+  {
+    "en": "- Not tested: CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC is set",
+    "zh": "- 未测试，已设置 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"
+  },
+  {
+    "en": "Auto-updates: ",
+    "zh": "自动更新："
+  },
+  {
+    "en": "Managed settings (remote): ",
+    "zh": "托管设置（远程）："
+  },
+  {
+    "en": "Config install method: ",
+    "zh": "配置中的安装方式："
+  },
+  {
+    "en": "API connectivity",
+    "zh": "API 连接"
+  },
+  {
+    "en": "Last update attempt: ",
+    "zh": "上次尝试更新："
+  },
+  {
+    "en": "This machine",
+    "zh": "本机诊断"
+  },
+  {
+    "en": "Auto-update channel: ",
+    "zh": "自动更新渠道："
+  },
+  {
+    "en": "Organization policy: ",
+    "zh": "组织策略："
+  },
+  {
+    "en": "Claude Code doctor",
+    "zh": "Claude Code 诊断"
+  },
+  {
+    "en": "none recorded",
+    "zh": "暂无记录"
+  },
+  {
+    "en": "not fetched — ",
+    "zh": "未获取，"
+  },
+  {
+    "en": "For a full setup checkup that can also fix issues, run /doctor in a Claude Code session on this machine.",
+    "zh": "如需全面检查安装环境并尝试修复问题，请在本机 Claude Code 会话中运行 /doctor。"
+  },
+  {
+    "en": "Running: ",
+    "zh": "当前运行："
+  },
+  {
+    "en": "Search: ",
+    "zh": "搜索："
+  },
+  {
+    "en": "  Fix: ",
+    "zh": "  修复方法："
+  },
+  {
+    "en": "Run `claude install` to update configuration",
+    "zh": "运行 `claude install` 更新配置"
+  },
+  {
+    "en": "Remote Control requires a claude.ai subscription. Run `claude auth login` to sign in with your claude.ai account.",
+    "zh": "远程控制需要 claude.ai 订阅。请运行 `claude auth login` 登录 claude.ai 账号。"
+  },
+  {
+    "en": " Claude Code can't run the Keychain tool (normally /usr/bin/security), so other logins may fail to load or save.",
+    "zh": " Claude Code 无法运行钥匙串工具（通常为 /usr/bin/security），其他登录信息也可能无法读取或保存。"
+  },
+  {
+    "en": "In a sandbox, run `claude` outside it, or set CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`. If you're not in a sandbox, check that your PATH finds /usr/bin/security first and that security software isn't blocking it. Unlocking the Keychain won't help.",
+    "zh": "若使用沙盒，请在沙盒外运行 `claude`，或用 `claude setup-token` 的结果设置 CLAUDE_CODE_OAUTH_TOKEN。若未使用沙盒，请确认 PATH 优先找到 /usr/bin/security，且安全软件未阻止其运行。解锁钥匙串无法解决此问题。"
   }
 ]
