@@ -44,7 +44,9 @@ export async function github(env, request = fetch, force = false) {
   async function read(path, token) {
     const headers = {"User-Agent":"cczh-usage","Accept":"application/vnd.github+json"};
     if (token) headers.Authorization = "Bearer " + token;
-    const res = await request(base + path, {headers,redirect:"error",signal:AbortSignal.timeout(8000)});
+    // Workerd at the configured compatibility date supports manual redirects.
+    // Treat every 3xx as an error below, without forwarding the Traffic token.
+    const res = await request(base + path, {headers,redirect:"manual",signal:AbortSignal.timeout(8000)});
     if (!res.ok) throw Object.assign(new Error("GitHub unavailable"), {
       status:res.status, rateLimited:res.status===429 || res.headers.get("x-ratelimit-remaining")==="0"
     });

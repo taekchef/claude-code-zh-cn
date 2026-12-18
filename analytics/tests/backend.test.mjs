@@ -184,10 +184,10 @@ test("GitHub integration is opt-in, isolated, supports paging and unavailable Tr
   const page={draft:false,tag_name:"v2.1.0",published_at:"2026-10-15T00:00:00Z",
     assets:[{name:"install-remote.sh",download_count:7},{name:"uninstall-remote.sh",download_count:14}]};
   const result=await github({GITHUB_ENABLED:"1",GH_TRAFFIC_TOKEN:"test-only"},async (url,options)=>{
-    assert.equal(options.redirect,"error");
+    assert.equal(options.redirect,"manual");
     if (url.includes("traffic")) {
       assert.equal(options.headers.Authorization,"Bearer test-only");
-      if (url.includes("clones")) return new Response(null,{status:403});
+      if (url.includes("clones")) return new Response(null,{status:302,headers:{location:"https://example.invalid/private"}});
       return Response.json({count:5,uniques:3,views:[{count:5,uniques:3,timestamp:"2026-12-01T00:00:00Z"}]});
     }
     assert.equal(options.headers.Authorization,undefined);
