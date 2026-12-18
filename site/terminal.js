@@ -330,12 +330,12 @@ document.addEventListener('keydown', event => {
 const methodButtons = installer.querySelectorAll('.install-methods button');
 const installMethods = {
   unix: [
-    `curl -fsSL ${repo}/releases/latest/download/install-remote.sh | bash`,
+    `curl -fsSL ${repo}/releases/latest/download/install-remote.sh | CCZH_INSTALL_SOURCE=web bash`,
   ],
   windows: [
     `git clone ${repo}.git`,
     'cd claude-code-zh-cn',
-    'powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1',
+    'powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -InstallSource web',
   ],
   marketplace: [
     `claude plugin marketplace add --scope user ${repo}`,

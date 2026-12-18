@@ -90,7 +90,7 @@ https://github.com/user-attachments/assets/ff572893-f927-402c-9217-f68f04f4c9d5
 **macOS / Linux / WSL** 用户直接在终端粘贴回车：
 
 ```bash
-curl -fsSL https://github.com/taekchef/claude-code-zh-cn/releases/latest/download/install-remote.sh | bash
+curl -fsSL https://github.com/taekchef/claude-code-zh-cn/releases/latest/download/install-remote.sh | CCZH_INSTALL_SOURCE=readme bash
 ```
 
 **Windows** 用户通过 PowerShell 运行：
@@ -98,8 +98,10 @@ curl -fsSL https://github.com/taekchef/claude-code-zh-cn/releases/latest/downloa
 ```powershell
 git clone https://github.com/taekchef/claude-code-zh-cn.git
 cd claude-code-zh-cn
-powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -InstallSource readme
 ```
+
+可选的[使用统计](docs/usage-statistics.md)默认关闭。安装命令仅在本机标注入口，只有手动开启后才会上报每日汇总。
 
 ### 选项 B：通过 Claude Code 官方插件市场安装
 

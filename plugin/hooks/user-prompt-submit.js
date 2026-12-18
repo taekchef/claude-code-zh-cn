@@ -270,6 +270,9 @@ function main() {
   const prompt = String(input.prompt || input.user_prompt || "").trim();
   const match = /^\/(?:(?:cc-zh-cn|claude-code-zh-cn):)?(chinese|zh|english|en)(?:\s|$)/i.exec(prompt);
   if (!match) {
+    if (prompt && !prompt.startsWith("/") && !input.agent_id && !input.agent_type && !DRY_RUN) {
+      try { require("../scripts/usage.js").observe("active", input.session_id); } catch {}
+    }
     process.stdout.write("{}\n");
     return;
   }
