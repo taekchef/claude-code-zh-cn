@@ -11776,5 +11776,33 @@
   {
     "en": " Your projects on claude.ai can also ask Claude to\n  work in this directory.",
     "zh": "你的 claude.ai 项目也可以请求 Claude 在此目录工作。"
+  },
+  {
+    "en": "Operation stopped by hook",
+    "zh": "Hook 已结束本次操作"
+  },
+  {
+    "en": "not available with a custom ANTHROPIC_BASE_URL",
+    "zh": "使用自定义 ANTHROPIC_BASE_URL 时不可用"
+  },
+  {
+    "en": "not fetched with a custom ANTHROPIC_BASE_URL",
+    "zh": "使用自定义 ANTHROPIC_BASE_URL 时未获取"
+  },
+  {
+    "en": "Not connected to the Anthropic API (api.anthropic.com)",
+    "zh": "未连接到 Anthropic API (api.anthropic.com)"
+  },
+  {
+    "en": "Remote Control is only available when using Claude via api.anthropic.com.",
+    "zh": "远程控制仅支持通过 api.anthropic.com 使用 Claude。"
+  },
+  {
+    "en": " ANTHROPIC_BASE_URL is set and does not point at api.anthropic.com, so this session is using a custom endpoint — ",
+    "zh": "当前会话使用了自定义服务地址，ANTHROPIC_BASE_URL 未指向 api.anthropic.com。"
+  },
+  {
+    "en": "unset it (or run in a shell without it) to use Remote Control.",
+    "zh": "请取消该变量，或在未设置该变量的终端中使用远程控制。"
   }
 ]

@@ -112,7 +112,9 @@ claude plugin marketplace add --scope user https://github.com/taekchef/claude-co
 claude plugin install cc-zh-cn@claude-code-zh-cn --scope user
 ```
 
-从旧版升级时，请先用上面的安装脚本更新一次。Claude Code 为官方插件保留了 `claude-` 前缀，因此 2.24.0 起插件标识改为 `cc-zh-cn`，市场和仓库仍叫 `claude-code-zh-cn`。脚本会迁移用户级安装记录、配置和启停状态。如果只刷新了市场，发现已启用的插件从列表消失，也可以用同一脚本修复。原来停用的用户请勿直接执行新装命令，否则会重新启用插件。
+已安装 `cc-zh-cn` 的用户可以在插件市场更新，重启后在会话中输入 **`/zh doctor`** 查看中文诊断。原生 Claude Code 2.1.352 支持[会话内中文报告](./docs/dynamic-cli-2.1.352.md#会话内中文报告)，无需安装启动器。
+
+如果还在使用 2.24.0 之前的旧插件名，请先用上面的安装脚本迁移一次。Claude Code 为官方插件保留了 `claude-` 前缀，因此 2.24.0 起插件标识改为 `cc-zh-cn`，市场和仓库仍叫 `claude-code-zh-cn`。脚本会迁移用户级安装记录、配置和启停状态。如果只刷新了市场，发现已启用的插件从列表消失，也可以用同一脚本修复。原来停用的用户请勿直接执行新装命令，否则会重新启用插件。
 
 装好后**重启一次 Claude Code**，看到“光合作用中”或“思考中”即表示大功告成！
 
@@ -128,8 +130,11 @@ claude plugin install cc-zh-cn@claude-code-zh-cn --scope user
 |---|---|
 | `/chinese`（或 `/zh`） | 瞬间切回中文界面与趣味提示 |
 | `/english`（或 `/en`） | 瞬间切回原汁原味的英文界面 |
+| `/zh doctor` | 查看本机诊断、安装路径和实际警告数 |
+| `/zh plugin validate .` | 检查当前目录的插件，显示错误、警告和修复建议 |
+| `/zh remote-control --help` | 查看远程控制用法、参数和快捷键 |
 
-底层的 Hook 会在输入时直接拦截处理，**不消耗任何 token**，毫秒级响应。
+报告由插件的 Hook 在本机处理，无需模型生成。只输入 `/zh` 才会切换语言，查看报告会保留当前语言设置。系统终端里的独立命令不会触发这个会话入口。
 
 ---
 
@@ -159,7 +164,7 @@ claude plugin install cc-zh-cn@claude-code-zh-cn --scope user
 | Spinner 动词 | 187 个 | `spinnerVerbs` |
 | Spinner 提示 | 41 条 | `spinnerTipsOverride` |
 | 系统通知 | 6 条 | Notification Hook 拦截翻译 |
-| UI 文字中文化 | 2900 条翻译，`2.1.112` 实测 1857 处有效 patch | 字符串 Token 安全 Patch |
+| UI 文字中文化 | 2907 条翻译，`2.1.112` 实测 1858 处有效 patch | 字符串 Token 安全 Patch |
 | 防崩与降级 | 全自动 | 启动前校验，失败自动回滚英文，绝不损坏 CLI |
 
 <details>
@@ -173,7 +178,7 @@ Claude Code 的 UI 文字硬编码在 13MB 的压缩文件内。我们通过分�
 4. **Layer 4 安全 Patch**：
    - 基于 Node.js 的**字符串字面量扫描器**，只改显示文本，绝不误触代码逻辑、注释或正则表达式。
    - 永远从原始纯净备份进行补丁，拒绝“补丁叠补丁”。
-   - 包含严格的语法校验和启动自检。即使遇到未适配的全新上游版本，patch 硬编码文字（2900 条翻译；代表版本 `2.1.112` 实测 1857 处有效 patch）也能安全降级为英文，保证你的 Claude Code 永远可用。
+   - 包含严格的语法校验和启动自检。即使遇到未适配的全新上游版本，patch 硬编码文字（2907 条翻译；代表版本 `2.1.112` 实测 1858 处有效 patch）也能安全降级为英文，保证你的 Claude Code 永远可用。
 
 </details>
 
@@ -276,7 +281,7 @@ macOS arm64 的 Claude Code `2.1.296` 显示模块包含 `using` 语法，界面
 
 ## 🌐 English Description
 
-**claude-code-zh-cn** is a Simplified Chinese localization plugin for [Claude Code CLI](https://github.com/anthropics/claude-code). It translates 187 spinner verbs, 41 spinner tips, 2900 UI translations, notification messages, and more.
+**claude-code-zh-cn** is a Simplified Chinese localization plugin for [Claude Code CLI](https://github.com/anthropics/claude-code). It translates 187 spinner verbs, 41 spinner tips, 2907 UI translations, notification messages, and more.
 
 👉 **Full English documentation is available in [README.en.md](./README.en.md).**
 
