@@ -174,7 +174,7 @@ TMP_DIR="$(mktemp -d)"
 # The generator runs the compatibility checks and propagates any verification failure.
 run node scripts/generate-support-matrix.js --packages-dir "$TMP_DIR/packages"
 run git diff --exit-code docs/support-matrix.md
-tail -n 1 docs/support-matrix.md
+sed -n '/^## Compatibility Matrix/,$p' docs/support-matrix.md
 
 step "Check translation sentinels"
 VERSION="$(node -e 'const config=require("./scripts/upstream-compat.config.json"); process.stdout.write(config.support.npm.stable.representatives.slice(-1)[0]);')"
