@@ -110,13 +110,15 @@ test("test remains mandatory when scope detection fails or only the website chan
   assert.doesNotMatch(triggers, /^  push:|^    paths(-ignore)?:/m);
   assert.ok(workflow.includes("if: ${{ !cancelled() }}"));
   assert.ok(workflow.includes("if: needs.changes.result != 'success'"));
-  assert.ok(workflow.includes("if: needs.changes.outputs.scope == 'docs'"));
+  assert.ok(workflow.includes("if: needs.changes.outputs.docs == 'true'"));
+  assert.ok(workflow.includes("if: needs.changes.outputs.website == 'true'"));
   assert.ok(workflow.includes("node --test tests/preflight.test.js tests/native-display-localization.test.js"));
 });
 
-test("only known non-runtime edits reduce native verification", () => {
+test("known paths select appropriate checks and unknown files retain the full native matrix", () => {
   const { scopeFor, nativeVersions } = require("../scripts/ci-plan.js");
   assert.equal(scopeFor(["README.md", "site/index.html", "docs/guide.md"]), "docs");
+  assert.equal(scopeFor(["analytics/src/events.mjs", "tests/analytics.test.js"]), "analytics");
   assert.equal(scopeFor(["docs/support-matrix.md", "tests/preflight.test.js"]), "checks");
   assert.equal(scopeFor(["verbs/zh-CN.json", "plugin/verbs/zh-CN.json", "site/catalog.js"]), "current");
   assert.equal(scopeFor(["plugin/commands/zh.md", "plugin/tips/zh-CN.json"]), "current");
@@ -126,16 +128,100 @@ test("only known non-runtime edits reduce native verification", () => {
   }
   assert.equal(scopeFor([]), "full");
   const { support } = require("../scripts/upstream-compat.config.json");
-  for (const scope of ["docs", "checks"]) assert.deepEqual(nativeVersions(scope), {});
+  for (const scope of ["docs", "checks", "analytics"]) assert.deepEqual(nativeVersions(scope), {});
   const current = nativeVersions("current");
   assert.equal(current.macos, support.macosNativeExperimental.ceiling);
   assert.equal(current.linux, support.linuxNativeExperimental.ceiling);
   assert.deepEqual(current.windows, [{ shard: 0, versions: support.windowsNativeExperimental.ceiling }]);
   const full = nativeVersions("full");
   assert.deepEqual(full.linux.split(","), support.linuxNativeExperimental.representatives);
-  assert.deepEqual(full.macos.split(","), support.macosNativeExperimental.representatives.filter(v => Number(v.split(".")[2]) >= 242));
+  assert.deepEqual(full.macos.split(","), support.macosNativeExperimental.representatives.filter(v =>
+    v.localeCompare("2.1.242", "en", { numeric: true }) >= 0));
   const windows = full.windows.flatMap(group => group.versions.split(","));
   assert.deepEqual(windows.sort(), [...support.windowsNativeExperimental.representatives].sort());
+});
+
+test("mixed edits retain website and analytics coverage without triggering unrelated installation checks", () => {
+  const { planFor } = require("../scripts/ci-plan.js");
+  const analytics = "analytics/src/events.mjs";
+  assert.deepEqual(planFor([analytics]), { scope: "analytics", docs: false, website: false });
+  assert.deepEqual(planFor([analytics, "site/index.html", "README.md"]), { scope: "analytics", docs: true, website: true });
+  assert.deepEqual(planFor(["docs/guide.md"]), { scope: "docs", docs: true, website: true });
+  const mixed = planFor(["site/catalog.js", "plugin/scripts/usage.js", analytics]);
+  assert.equal(mixed.scope, "sample");
+  assert.equal(mixed.website, true);
+  assert.equal(mixed.docs, false);
+  assert.equal(planFor(["verbs/zh-CN.json"]).website, true);
+  assert.equal(planFor(["cli-translations.json"]).website, true);
+});
+
+test("ordinary fixes cover both ends of each platform's tested window; patching and setup still run every version", () => {
+  const { scopeFor, nativeVersions } = require("../scripts/ci-plan.js");
+  const checks = ["AGENTS.md", "scripts/verify-native-install.js", "scripts/verify-upstream-compat.js"];
+  assert.equal(scopeFor(checks), "sample");
+  assert.equal(scopeFor(["plugin/scripts/session-report.js", "plugin/commands/zh.md", "tests/session-report.test.js"]), "sample");
+  assert.equal(scopeFor(["plugin/scripts/usage.js", "analytics/src/metrics.mjs"]), "sample");
+  for (const file of ["plugin/scripts/patch-bytecode.js", "bun-binary-io.js", "plugin/bin/claude-launcher", "install.ps1", "scripts/ci-plan.js"]) {
+    assert.equal(scopeFor([...checks, file]), "full", file);
+  }
+  const sample = nativeVersions("sample");
+  const full = nativeVersions("full");
+  for (const os of ["linux", "macos"]) {
+    const versions = full[os].split(",");
+    assert.equal(sample[os], [versions[0], versions.at(-1)].join(","));
+  }
+  const { representatives } = require("../scripts/upstream-compat.config.json").support.windowsNativeExperimental;
+  assert.deepEqual(sample.windows, [{ shard: 0, versions: [representatives[0], representatives.at(-1)].join(",") }]);
+});
+
+test("version promotion includes every addition and the previously verified ceiling, even across gaps", () => {
+  const { scopeFor, nativeVersions } = require("../scripts/ci-plan.js");
+  const next = require("../scripts/upstream-compat.config.json");
+  const base = structuredClone(next);
+  const files = ["scripts/upstream-compat.config.json", "plugin/support-window.json", "docs/support-matrix.md",
+    "plugin/manifest.json", "plugin/.claude-plugin/plugin.json", "cli-translations.json", "plugin/cli-translations.json"];
+  for (const platform of ["macos", "windows"]) {
+    const entry = base.support[platform + "NativeExperimental"];
+    entry.representatives.splice(-2);
+    entry.ceiling = entry.representatives.at(-1);
+    entry.excluded = entry.excluded.filter(v => v.localeCompare(entry.ceiling, "en", { numeric: true }) < 0);
+    entry.verification = entry.verification.split(" · ").slice(0, -2).join(" · ");
+  }
+  assert.equal(scopeFor(files, base, next), "candidate");
+  const plan = nativeVersions("candidate", base, next);
+  assert.equal(plan.macos, next.support.macosNativeExperimental.representatives.slice(-3).join(","));
+  assert.equal(plan.linux, next.support.linuxNativeExperimental.ceiling);
+  assert.deepEqual(plan.windows, [{ shard: 0, versions: next.support.windowsNativeExperimental.representatives.slice(-3).join(",") }]);
+  assert.equal(scopeFor([...files, "scripts/patch-aot.js"], base, next), "full");
+  assert.equal(scopeFor(files, next, next), "full");
+  for (const change of [
+    c => c.support.macosNativeExperimental.representatives.shift(),
+    c => c.support.windowsNativeExperimental.excluded.shift(),
+    c => c.support.linuxNativeExperimental.requires.push("new dependency"),
+    c => c.checks.displayAudit.commands.pop(),
+    c => c.support.windowsNativeExperimental.verification = "rewritten",
+  ]) {
+    const edited = structuredClone(next);
+    change(edited);
+    assert.equal(scopeFor(files, base, edited), "full");
+  }
+});
+
+test("only pull requests and single-commit candidate automation use the first-parent diff", () => {
+  const { useChangedFiles } = require("../scripts/ci-plan.js");
+  const bot = { GITHUB_EVENT_NAME: "workflow_dispatch", GITHUB_ACTOR: "github-actions[bot]", GITHUB_REF_NAME: "codex/native-latest-2.1.352" };
+  assert.equal(useChangedFiles({ GITHUB_EVENT_NAME: "pull_request" }), true);
+  assert.equal(useChangedFiles(bot), true);
+  assert.equal(useChangedFiles({ ...bot, GITHUB_ACTOR: "maintainer" }), false);
+  assert.equal(useChangedFiles({ ...bot, GITHUB_REF_NAME: "main" }), false);
+  assert.equal(useChangedFiles({ ...bot, GITHUB_EVENT_NAME: "schedule" }), false);
+});
+
+test("weekly regression runs preflight and the analytics shortcut has its own test", () => {
+  const workflow = read(ciWorkflow);
+  assert.match(workflow, /^  schedule:\s*(?:#.*\s*)?- cron:/m);
+  assert.match(workflow, /if: github\.event_name != 'pull_request'\s+run: bash scripts\/preflight\.sh --skip-payload-source/);
+  assert.match(workflow, /if: needs\.changes\.outputs\.scope == 'analytics'\s+run: node --test tests\/analytics\.test\.js/);
 });
 
 test("CONTRIBUTING points contributors at the one-command preflight", () => {

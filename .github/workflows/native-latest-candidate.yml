@@ -504,5 +504,5 @@ jobs:
           已运行本地预检；自动触发分支 CI。新增文案仍需审核，不代表完整中文覆盖；本 PR 不自动合并或发布。
           BODY
           gh pr create --head "$BRANCH" --base main --title "跟进 Claude Code ${VERSION} 三平台验证" --body-file /tmp/native-pr.md
-          # GITHUB_TOKEN 创建 PR 不触发 pull_request；显式运行同一提交的完整 CI。
+          # 对刚从 main 生成的单个适配提交显式触发 CI，检查新增版本和原支持上限。
           gh workflow run ci.yml --ref "$BRANCH"
