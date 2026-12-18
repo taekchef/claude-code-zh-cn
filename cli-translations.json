@@ -10636,5 +10636,1029 @@
   {
     "en": "That isn't a Project /project can use, so nothing changed. Use a claude.ai Project whose address looks like https://claude.ai/project/<ID> or https://claude.ai/code/project/<ID>, or its ID.",
     "zh": "/project 无法使用该项目，设置未更改。请输入形如 https://claude.ai/project/<ID> 或 https://claude.ai/code/project/<ID> 的项目地址，也可以直接输入项目 ID。"
+  },
+  {
+    "en": "Can't save to memory from this session. Start a new session to save.",
+    "zh": "此会话无法保存记忆。请在新会话中保存。"
+  },
+  {
+    "en": "Can't move this session to the cloud. Start a new session to move your work there.",
+    "zh": "此会话无法移至云端。请新建会话以在云端继续工作。"
+  },
+  {
+    "en": "Parentheses in an MCP rule work only in deny and ask rules on one tool, as in mcp__server__tool(param:value)",
+    "zh": "MCP 规则仅允许在针对单个工具的 deny 或 ask 规则中使用括号，例如 mcp__server__tool(param:value)"
+  },
+  {
+    "en": "the target marketplace does not list the plugin",
+    "zh": "目标插件市场未收录该插件"
+  },
+  {
+    "en": "\" not applied this load: ",
+    "zh": "\" 本次加载未生效，原因是 "
+  },
+  {
+    "en": "the target marketplace is not registered on this machine",
+    "zh": "本机尚未注册目标插件市场"
+  },
+  {
+    "en": "the marketplace policy (strictKnownMarketplaces / blockedMarketplaces) does not allow the target marketplace",
+    "zh": "插件市场策略（strictKnownMarketplaces / blockedMarketplaces）不允许使用该目标插件市场"
+  },
+  {
+    "en": "the target marketplace's catalog could not be read",
+    "zh": "无法读取目标插件市场的目录"
+  },
+  {
+    "en": "; the entry keeps its old id",
+    "zh": "，此项保留原 ID"
+  },
+  {
+    "en": "the target marketplace is not registered from the source managed settings declare under that name",
+    "zh": "目标插件市场的注册来源与托管设置中同名市场的来源不一致"
+  },
+  {
+    "en": "Managed redirect \"",
+    "zh": "托管重定向 \""
+  },
+  {
+    "en": "Managed pluginRedirects names \"",
+    "zh": "托管设置 pluginRedirects 指定了 \""
+  },
+  {
+    "en": "\" is listed in managed prependPlugins or appendPlugins. To move it, put \"",
+    "zh": "\" 已列在托管的 prependPlugins 或 appendPlugins 中。如要迁移，请将 \""
+  },
+  {
+    "en": "\" twice in different letter case; the later entry wins",
+    "zh": "\" 两次，仅大小写不同。以后面的配置为准"
+  },
+  {
+    "en": "Managed pluginRedirects entry \"",
+    "zh": "托管设置 pluginRedirects 中的条目 \""
+  },
+  {
+    "en": "\" in those keys and in enabledPlugins, and remove this entry",
+    "zh": "\" 写入这些设置和 enabledPlugins，并移除此项"
+  },
+  {
+    "en": "\" is itself a redirected id. Point \"",
+    "zh": "\" 本身也是被重定向的 ID。请将 \""
+  },
+  {
+    "en": "\" straight at the final id, or, if the two entries redirect to each other, remove one",
+    "zh": "\" 直接指向最终 ID。若两个条目互相重定向，请删除其中一个"
+  },
+  {
+    "en": "Saved memories aren't available. Start a new session",
+    "zh": "无法读取已保存的记忆。请新建会话。"
+  },
+  {
+    "en": "Send a message to try again",
+    "zh": "发送消息以重试"
+  },
+  {
+    "en": "CLAUDE_CONFIG_DIR needs a full path. With ~, each project gets its own config folder",
+    "zh": "CLAUDE_CONFIG_DIR 需要完整路径。使用 ~ 会让每个项目各自创建一个配置目录"
+  },
+  {
+    "en": "Claude picked up where it left off",
+    "zh": "Claude 已从上次中断处继续"
+  },
+  {
+    "en": "hook is configured but did not run (workspace not trusted or matcher mismatch)",
+    "zh": "已配置 Hook，但未运行（工作区未获信任或匹配条件不符）"
+  },
+  {
+    "en": "the config folder is in a temporary folder",
+    "zh": "配置目录位于临时文件夹中"
+  },
+  {
+    "en": "if that lasts, run claude in that repository",
+    "zh": "如果问题持续，请在该仓库内运行 claude"
+  },
+  {
+    "en": "the repository is gone",
+    "zh": "该仓库已不存在"
+  },
+  {
+    "en": "Pick another repository",
+    "zh": "选择其他仓库"
+  },
+  {
+    "en": "it will retry on the next change",
+    "zh": "下次发生更改时会重试"
+  },
+  {
+    "en": "That service normally uses far less. If it keeps growing, it can slow down the whole Mac.",
+    "zh": "此服务通常占用的内存少得多。如果用量持续增加，整台 Mac 都可能变慢。"
+  },
+  {
+    "en": "Shell start: not timed. To time it, run claude doctor in a project folder you've trusted",
+    "zh": "尚未测量 Shell 启动时间。请在已信任的项目目录中运行 claude doctor 进行测量"
+  },
+  {
+    "en": "Memory used by macOS's file-watching service (fseventsd): ",
+    "zh": "macOS 文件监听服务（fseventsd）占用的内存："
+  },
+  {
+    "en": "Shell start, without startup files: ",
+    "zh": "Shell 启动耗时（不加载启动文件）："
+  },
+  {
+    "en": "That command normally takes under 150 ms. Slow starts delay the commands and hooks that Claude Code runs.",
+    "zh": "这条命令通常在 150 毫秒内完成。启动缓慢会延迟 Claude Code 执行命令和 Hook。"
+  },
+  {
+    "en": "Shell start: not timed because ",
+    "zh": "未测量 Shell 启动时间，原因是 "
+  },
+  {
+    "en": " More branches are built on this one, and they are not reviewed. Check out the top one to include them.",
+    "zh": " 还有基于此分支的后续分支未纳入审查。请切换到最顶层的分支以一并审查。"
+  },
+  {
+    "en": "This review covers the ",
+    "zh": "本次审查涵盖 "
+  },
+  {
+    "en": " branches that `--stack` found.",
+    "zh": " 个由 `--stack` 识别的分支。"
+  },
+  {
+    "en": " Commits that are already in `develop` or a release branch are not reviewed.",
+    "zh": " 已进入 `develop` 或发布分支的提交不在审查范围内。"
+  },
+  {
+    "en": "`--stack` was ignored, because a target was given. To review a stack, check out its top branch and leave the target out.",
+    "zh": "已指定审查目标，因此忽略 `--stack`。要审查整组分支，请切换到最顶层的分支，并省略目标。"
+  },
+  {
+    "en": "URL or path of a signed configuration document. Claude Code exits if it cannot load it, or if it has no entry for the selected model and --allow-other-models is not set. Setting CLAUDE_CODE_CLIENT_DATA_URL instead keeps the URL out of the process list",
+    "zh": "已签名配置文件的网址或路径。如果无法加载文件，或所选模型缺少配置且未设置 --allow-other-models，Claude Code 将退出。改用 CLAUDE_CODE_CLIENT_DATA_URL 可避免网址出现在进程列表中"
+  },
+  {
+    "en": "Restart this Mac. Or run `sudo killall fseventsd` to restart only that service, then restart your open Claude Code sessions so they still detect changes to your settings.",
+    "zh": "请重启 Mac。也可以运行 `sudo killall fseventsd` 单独重启此服务，然后重启已打开的 Claude Code 会话，确保它们仍能检测到设置变化。"
+  },
+  {
+    "en": "Check again when this machine is idle. If the command is still slow, show this to your IT team. A common cause is security software that scans every new process.",
+    "zh": "请在电脑空闲时重试。如果命令仍然很慢，请将此信息提供给 IT 团队。安全软件逐个扫描新进程是常见原因。"
+  },
+  {
+    "en": "`--stack` couldn't split this branch into a stack, so this is an ordinary review. It needs the top branch checked out and restacked, and the branches beneath it fetched.",
+    "zh": "`--stack` 无法按分支拆分本次改动，已改为常规审查。请先获取下层分支，切换到最顶层的分支并重新整理分支依赖。"
+  },
+  {
+    "en": "Finishing sign-in…\n",
+    "zh": "正在完成登录…\n"
+  },
+  {
+    "en": "Native installation exists but ",
+    "zh": "检测到原生安装，但 "
+  },
+  {
+    "en": " missing or broken",
+    "zh": " 缺失或损坏"
+  },
+  {
+    "en": " missing or broken (",
+    "zh": " 缺失或损坏（"
+  },
+  {
+    "en": "claude command at ",
+    "zh": "claude 启动文件 "
+  },
+  {
+    "en": " does not exist)",
+    "zh": " 不存在）"
+  },
+  {
+    "en": "Platform: ",
+    "zh": "平台："
+  },
+  {
+    "en": "no usable credentials for the settings fetch",
+    "zh": "没有可用的凭据来获取设置"
+  },
+  {
+    "en": "set by env: ",
+    "zh": "由环境变量设置："
+  },
+  {
+    "en": "not fetched: no API key or claude.ai sign-in for the policy lookup (apiKeyHelper keys are not used for it)",
+    "zh": "未获取。没有可用于查询策略的 API 密钥或 claude.ai 登录信息（此查询不使用 apiKeyHelper 提供的密钥）"
+  },
+  {
+    "en": "claude.ai subscription auth not active",
+    "zh": "未启用 claude.ai 订阅身份验证"
+  },
+  {
+    "en": "no server response this session",
+    "zh": "本次会话未收到服务器响应"
+  },
+  {
+    "en": "Organization not found",
+    "zh": "未找到组织"
+  },
+  {
+    "en": "Sign-in is missing the user:profile scope",
+    "zh": "登录授权缺少 user:profile 权限"
+  },
+  {
+    "en": "Feature-flag evaluation disabled",
+    "zh": "功能开关检查已停用"
+  },
+  {
+    "en": "Remote Control availability could not be verified",
+    "zh": "无法确认远程控制是否可用"
+  },
+  {
+    "en": "Not signed in to claude.ai",
+    "zh": "未登录 claude.ai"
+  },
+  {
+    "en": "Run: echo 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ",
+    "zh": "运行 echo 'export PATH=\"$HOME/.local/bin:$PATH\"' >> "
+  },
+  {
+    "en": " is not in your PATH",
+    "zh": " 不在 PATH 中"
+  },
+  {
+    "en": " then open a new terminal or run: source ",
+    "zh": "，然后打开新终端，或运行 source "
+  },
+  {
+    "en": "Running native installation but config install method is '",
+    "zh": "正在运行原生版，配置中记录的安装方式为 '"
+  },
+  {
+    "en": "Native installation exists but ~/.local/bin is not in your PATH",
+    "zh": "已安装原生版，但 ~/.local/bin 不在 PATH 中"
+  },
+  {
+    "en": "macOS Keychain is not writable",
+    "zh": "无法写入 macOS 钥匙串"
+  },
+  {
+    "en": ". Console login will fail to save your API key.",
+    "zh": "。登录 Console 后将无法保存 API 密钥。"
+  },
+  {
+    "en": "Leftover npm global installation at ",
+    "zh": "发现残留的 npm 全局安装："
+  },
+  {
+    "en": "Run claude install to repair the installation.",
+    "zh": "运行 claude install 修复安装。"
+  },
+  {
+    "en": "Run: npm -g uninstall @anthropic-ai/claude-code",
+    "zh": "运行 npm -g uninstall @anthropic-ai/claude-code"
+  },
+  {
+    "en": "- Not tested: CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC is set",
+    "zh": "- 未测试，已设置 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"
+  },
+  {
+    "en": "Auto-updates: ",
+    "zh": "自动更新："
+  },
+  {
+    "en": "Managed settings (remote): ",
+    "zh": "托管设置（远程）："
+  },
+  {
+    "en": "Config install method: ",
+    "zh": "配置中的安装方式："
+  },
+  {
+    "en": "API connectivity",
+    "zh": "API 连接"
+  },
+  {
+    "en": "Last update attempt: ",
+    "zh": "上次尝试更新："
+  },
+  {
+    "en": "This machine",
+    "zh": "本机诊断"
+  },
+  {
+    "en": "Auto-update channel: ",
+    "zh": "自动更新渠道："
+  },
+  {
+    "en": "Organization policy: ",
+    "zh": "组织策略："
+  },
+  {
+    "en": "Claude Code doctor",
+    "zh": "Claude Code 诊断"
+  },
+  {
+    "en": "none recorded",
+    "zh": "暂无记录"
+  },
+  {
+    "en": "not fetched — ",
+    "zh": "未获取，"
+  },
+  {
+    "en": "For a full setup checkup that can also fix issues, run /doctor in a Claude Code session on this machine.",
+    "zh": "如需全面检查安装环境并尝试修复问题，请在本机 Claude Code 会话中运行 /doctor。"
+  },
+  {
+    "en": "Running: ",
+    "zh": "当前运行："
+  },
+  {
+    "en": "Search: ",
+    "zh": "搜索："
+  },
+  {
+    "en": "  Fix: ",
+    "zh": "  修复方法："
+  },
+  {
+    "en": "Run `claude install` to update configuration",
+    "zh": "运行 `claude install` 更新配置"
+  },
+  {
+    "en": "Remote Control requires a claude.ai subscription. Run `claude auth login` to sign in with your claude.ai account.",
+    "zh": "远程控制需要 claude.ai 订阅。请运行 `claude auth login` 登录 claude.ai 账号。"
+  },
+  {
+    "en": " Claude Code can't run the Keychain tool (normally /usr/bin/security), so other logins may fail to load or save.",
+    "zh": " Claude Code 无法运行钥匙串工具（通常为 /usr/bin/security），其他登录信息也可能无法读取或保存。"
+  },
+  {
+    "en": "In a sandbox, run `claude` outside it, or set CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`. If you're not in a sandbox, check that your PATH finds /usr/bin/security first and that security software isn't blocking it. Unlocking the Keychain won't help.",
+    "zh": "若使用沙盒，请在沙盒外运行 `claude`，或用 `claude setup-token` 的结果设置 CLAUDE_CODE_OAUTH_TOKEN。若未使用沙盒，请确认 PATH 优先找到 /usr/bin/security，且安全软件未阻止其运行。解锁钥匙串无法解决此问题。"
+  },
+  {
+    "en": "This sometimes happens with harmless images.",
+    "zh": "无害的图片偶尔也会触发此提示。"
+  },
+  {
+    "en": "You can edit your message and try something else.",
+    "zh": "可以修改消息，换个说法再试。"
+  },
+  {
+    "en": "Claude may list, read and move the session's connector apps without asking",
+    "zh": "Claude 可直接列出、读取和移动会话的连接器应用，无需询问"
+  },
+  {
+    "en": "Can't reach cloud memory. If it persists, go local in /memory",
+    "zh": "无法连接云端记忆。若问题持续，请到 /memory 切到本地"
+  },
+  {
+    "en": "Memory was reset. Wait 5 minutes, then restart",
+    "zh": "记忆已重置。请等 5 分钟再重启"
+  },
+  {
+    "en": "Memory is unavailable. Try a new session later",
+    "zh": "记忆暂不可用。请稍后新建会话"
+  },
+  {
+    "en": "Memory is off. Check Settings on claude.ai",
+    "zh": "记忆已关闭。请查 claude.ai 设置"
+  },
+  {
+    "en": "Can't move to the background. This session isn't fully saved to disk. Run /export to keep a copy.",
+    "zh": "会话尚未完整保存到磁盘，无法转入后台。用 /export 保留副本。"
+  },
+  {
+    "en": "New or changed memories",
+    "zh": "新增或更新的记忆"
+  },
+  {
+    "en": "The script uses a tab that changed site",
+    "zh": "脚本使用的标签页已切换网站"
+  },
+  {
+    "en": "The tab is on a different site",
+    "zh": "标签页已切换网站"
+  },
+  {
+    "en": "This command would run outside the sandbox, with all that it starts",
+    "zh": "这条命令及其启动的所有进程都会在沙盒外运行"
+  },
+  {
+    "en": "The git repository this project is in isn't trusted.",
+    "zh": "此项目所在的 Git 仓库尚未受信任。"
+  },
+  {
+    "en": "If it lacks a scope above, make a new one. If not, your company's IP allowlist may block this network.",
+    "zh": "若缺少上述权限，请重新创建令牌。否则，可能是公司 IP 白名单拦截了当前网络。"
+  },
+  {
+    "en": "That isn't a Bitbucket API token. Copy it again.",
+    "zh": "Bitbucket 令牌无效，请重新复制。"
+  },
+  {
+    "en": "That isn't a GitLab token. Copy it again. If your server's tokens don't start with glpat-, skip for other steps.",
+    "zh": "GitLab 令牌无效，请重新复制。若服务器令牌不以 glpat- 开头，可跳过查看其他步骤。"
+  },
+  {
+    "en": "Check your VPN, or make one with the api scope. If you must use a fine-grained token, skip to see the permissions it needs.",
+    "zh": "请检查 VPN，或创建有 api 权限的令牌。若必须用细粒度令牌，可跳过以查看所需权限。"
+  },
+  {
+    "en": "On GitLab's token page, keep the api scope, set a later expiration date, and press Generate token. This link opens that page",
+    "zh": "此链接将打开 GitLab 令牌页面。保留 api 权限，推迟到期日，点击 Generate token"
+  },
+  {
+    "en": "A network rule in settings can't be read, so it holds the whole site",
+    "zh": "设置中有一条网络规则无法读取，因此整个网站都受限"
+  },
+  {
+    "en": "Sandbox couldn't start: ",
+    "zh": "沙盒启动失败："
+  },
+  {
+    "en": "A sandbox default of \"allow\" does nothing while the sandbox is off",
+    "zh": "沙盒关闭时，默认值 \"allow\" 不生效"
+  },
+  {
+    "en": "Only managed settings can set a sandbox default of \"allow\" on this machine",
+    "zh": "此设备仅允许托管设置把沙盒默认值设为 \"allow\""
+  },
+  {
+    "en": "This address can reach this computer or its cloud credentials",
+    "zh": "此地址可访问本机或本机的云凭据"
+  },
+  {
+    "en": "Your login expired, so nothing was sent. Run /login.",
+    "zh": "登录已过期，未发送内容。请运行 /login。"
+  },
+  {
+    "en": "Memory isn't available in this session: ",
+    "zh": "本次会话无法使用记忆，原因是"
+  },
+  {
+    "en": "Computer use is not available in this session, because ",
+    "zh": "本次会话无法操作电脑，原因是"
+  },
+  {
+    "en": "In this session Claude in Chrome can be used only by calling its tools, not through Monitor or a hook.",
+    "zh": "本次只能直接调用 Claude in Chrome 工具，禁用 Monitor 和 Hook 途径。"
+  },
+  {
+    "en": "Claude Code could not read the document",
+    "zh": "Claude Code 无法读取文档"
+  },
+  {
+    "en": "Starts outside the project. Use full paths, or run `claude mcp add` on that computer.",
+    "zh": "从项目外启动。请使用完整路径，或在该电脑上运行 claude mcp add。"
+  },
+  {
+    "en": "Can't restart while the editor is open. Send or clear your draft, then try again.",
+    "zh": "编辑器打开时无法重启。请先发送或清空草稿。"
+  },
+  {
+    "en": "A memory may not have been saved. Check /memory.",
+    "zh": "记忆可能未保存。请检查 /memory。"
+  },
+  {
+    "en": "Memory wasn't saved",
+    "zh": "记忆未保存"
+  },
+  {
+    "en": "Memory saved",
+    "zh": "已保存记忆"
+  },
+  {
+    "en": "Memory may not have been saved",
+    "zh": "记忆可能未保存"
+  },
+  {
+    "en": "A memory may not have been saved. Resume and check /memory.",
+    "zh": "记忆可能未保存。请恢复会话并检查 /memory。"
+  },
+  {
+    "en": "Couldn't finish removing your saved GitLab or Bitbucket tokens. They work until you revoke them at each service.",
+    "zh": "未能完全移除已保存的 GitLab 或 Bitbucket 令牌。在各平台撤销前，令牌仍然有效。"
+  },
+  {
+    "en": "Call ended. This computer couldn't be verified. Run /login, then /voice call.",
+    "zh": "通话结束，无法验证本机。运行 /login 后再用 /voice call。"
+  },
+  {
+    "en": "Reviewing every file in the first commit (there is nothing earlier to compare with)",
+    "zh": "正在审查首次提交中的所有文件，没有更早的版本可供比较"
+  },
+  {
+    "en": "Waiting for usage limits to reset was turned off.",
+    "zh": "已关闭等待用量限额重置的选项。"
+  },
+  {
+    "en": "Usage limit reset.",
+    "zh": "用量限额已重置。"
+  },
+  {
+    "en": "Usage limit reset. Continuing ",
+    "zh": "用量限额已重置，正在继续"
+  },
+  {
+    "en": "Bitbucket rejected your token. It may be expired, missing a scope, or for another account",
+    "zh": "Bitbucket 拒绝了令牌。令牌可能已过期、缺少权限或属于其他账号"
+  },
+  {
+    "en": "Azure DevOps rejected your sign-in. It may be expired or missing the Code (read and write) scope",
+    "zh": "Azure DevOps 登录被拒绝。凭据可能已过期或缺少 Code 读写权限"
+  },
+  {
+    "en": "GitLab rejected your sign-in. It may be expired or missing the api scope, which browser sign-ins lack",
+    "zh": "GitLab 登录被拒绝。凭据可能已过期或缺少 api 权限，浏览器登录不含此权限"
+  },
+  {
+    "en": "Bitbucket refused access to this repository. Your account or token may lack permission, or the repository may have moved",
+    "zh": "Bitbucket 拒绝访问此仓库。账号或令牌可能缺少权限，也可能是仓库已迁移"
+  },
+  {
+    "en": "Nothing started, and nothing was saved.",
+    "zh": "未启动任务，也未保存任何内容。"
+  },
+  {
+    "en": "The link wasn't saved.",
+    "zh": "链接未保存。"
+  },
+  {
+    "en": "Until you sign in, /ship won't commit your edits, push a new branch, or open your ",
+    "zh": "登录前，/ship 不会提交改动、推送新分支或创建你的 "
+  },
+  {
+    "en": "Easier, if you have the Claude Code CLI",
+    "zh": "用 CLI 更方便"
+  },
+  {
+    "en": "You don't need a new token.",
+    "zh": "无需新令牌。"
+  },
+  {
+    "en": "In another terminal, run ",
+    "zh": "在另一终端运行 "
+  },
+  {
+    "en": "Until you sign in, /steward can't see review comments.",
+    "zh": "登录前，/steward 无法查看审查评论。"
+  },
+  {
+    "en": "Claude Code needs your repository's link",
+    "zh": "Claude Code 需要仓库链接"
+  },
+  {
+    "en": "Claude Code needs a token",
+    "zh": "需要提供令牌"
+  },
+  {
+    "en": "That token's account can't open this repository. Use another account",
+    "zh": "令牌所属账号无法访问此仓库。请切换账号"
+  },
+  {
+    "en": "Couldn't save your token, so it only works until you quit. Keep a copy in your password manager to paste next time.",
+    "zh": "无法保存令牌，退出后将失效。请将令牌存入密码管理器，方便下次粘贴。"
+  },
+  {
+    "en": "Your saved token can't be read right now",
+    "zh": "暂时无法读取已保存的令牌"
+  },
+  {
+    "en": "You skipped the token. The next /ship asks again if it needs one.",
+    "zh": "已跳过令牌。下次 /ship 需要时会再次询问。"
+  },
+  {
+    "en": "If it's locked, run security unlock-keychain in a terminal, then try again.",
+    "zh": "若锁定，运行 security unlock-keychain 再试。"
+  },
+  {
+    "en": "If you're connected over SSH, sign in to Windows directly, then try again.",
+    "zh": "若通过 SSH 连接，请直接登录 Windows 后重试。"
+  },
+  {
+    "en": "Unlock it, then try again from a desktop session.",
+    "zh": "请先解锁，再从桌面会话重试。"
+  },
+  {
+    "en": "Post each finding on its branch's PR",
+    "zh": "将问题发到各分支对应的 PR"
+  },
+  {
+    "en": "Review each branch of the stack",
+    "zh": "逐个审查堆叠分支"
+  },
+  {
+    "en": "Apply the fixes",
+    "zh": "应用修复"
+  },
+  {
+    "en": "Set a limit: a number or all",
+    "zh": "设置上限，填数字或 all"
+  },
+  {
+    "en": "Also show nits",
+    "zh": "也显示小问题"
+  },
+  {
+    "en": "Post findings on the PR",
+    "zh": "将问题发到 PR"
+  },
+  {
+    "en": "Also show bugs already there",
+    "zh": "也显示已有缺陷"
+  },
+  {
+    "en": "Claude saved a memory that referenced a sensitive topic. Manage",
+    "zh": "Claude 保存的一条记忆涉及敏感话题。管理"
+  },
+  {
+    "en": "close other sessions here",
+    "zh": "关闭此处的其他会话"
+  },
+  {
+    "en": "fix its file permissions and restart",
+    "zh": "修复文件权限后重启"
+  },
+  {
+    "en": "close the program using it and restart",
+    "zh": "关闭占用它的程序后重启"
+  },
+  {
+    "en": "remove the import, hook, link or setting using it and restart",
+    "zh": "移除相关导入、Hook、链接或设置后重启"
+  },
+  {
+    "en": "rename your \"memory\" MCP server and restart",
+    "zh": "给 memory MCP 服务改名并重启"
+  },
+  {
+    "en": "unblock it in /permissions and restart",
+    "zh": "在 /permissions 解禁重启"
+  },
+  {
+    "en": "To use earlier memories, restart with their account",
+    "zh": "要使用旧记忆，请用原账号重启"
+  },
+  {
+    "en": "Memory update for another folder: ",
+    "zh": "其他目录的记忆更新："
+  },
+  {
+    "en": "Memory stays local until you ",
+    "zh": "记忆留在本地，直至你"
+  },
+  {
+    "en": "Memories are still uploading. Keep this session open",
+    "zh": "记忆仍在上传。请保持会话开启"
+  },
+  {
+    "en": "Folder is gone. Its memories are in your account",
+    "zh": "目录已移除。记忆保留在账号中"
+  },
+  {
+    "en": "New memories are local. Earlier ones stay in your account",
+    "zh": "新记忆保存在本地，旧记忆仍在账号中"
+  },
+  {
+    "en": "Restart other sessions here to use these memories",
+    "zh": "重启此处的其他会话以使用这些记忆"
+  },
+  {
+    "en": "Cloud memory is unavailable and off. Account memories are kept",
+    "zh": "云端记忆不可用，已关闭。账号记忆已保留"
+  },
+  {
+    "en": "Couldn't copy your memories back yet",
+    "zh": "暂时无法将记忆复制回本地"
+  },
+  {
+    "en": "Memory stays local: ",
+    "zh": "记忆保留在本地："
+  },
+  {
+    "en": "Memory stays local. Some may have uploaded",
+    "zh": "记忆保留在本地。部分可能已上传"
+  },
+  {
+    "en": "Memories are in your account. Cleanup is pending",
+    "zh": "记忆已存入账号，等待清理"
+  },
+  {
+    "en": "Memory move stopped: ",
+    "zh": "记忆迁移已停止："
+  },
+  {
+    "en": "Memory is local again. Some files are set aside",
+    "zh": "记忆已恢复到本地，部分文件另存"
+  },
+  {
+    "en": "Couldn't put this folder's memories back",
+    "zh": "无法将此目录的记忆恢复到本地"
+  },
+  {
+    "en": "Some local memories aren't in use",
+    "zh": "部分本地记忆未启用"
+  },
+  {
+    "en": "Memory folder is busy. Try again in a moment",
+    "zh": "记忆目录正忙，请稍后再试"
+  },
+  {
+    "en": "Memory folder problem: ",
+    "zh": "记忆目录异常："
+  },
+  {
+    "en": "Memories moved to your account, except a late change",
+    "zh": "记忆已迁入账号，最后一项改动除外"
+  },
+  {
+    "en": "This folder's memory is now in your Claude account",
+    "zh": "此目录的记忆已存入 Claude 账号"
+  },
+  {
+    "en": "There may be more above: scroll up to read it",
+    "zh": "上方可能还有内容，请向上滚动查看"
+  },
+  {
+    "en": "Trust this folder?",
+    "zh": "信任此目录？"
+  },
+  {
+    "en": "Out of usage credits",
+    "zh": "用量额度已用完"
+  },
+  {
+    "en": "Check your UserPromptSubmit hooks, or ask whoever set them up.",
+    "zh": "检查 UserPromptSubmit Hook 或问配置者"
+  },
+  {
+    "en": "Your login expired. Run /login before you move or fork this session.",
+    "zh": "登录已过期。移动或分叉会话前请先运行 /login。"
+  },
+  {
+    "en": "Until you trust this repository, Claude Code asks each time it reads from git.",
+    "zh": "信任此仓库前，Claude Code 每次读取 Git 都会询问。"
+  },
+  {
+    "en": "These questions can't be shown here. Answer them in the Claude app.",
+    "zh": "此处无法显示这些问题，请到 Claude 应用中回答。"
+  },
+  {
+    "en": "Some subagent transcripts were left out to keep the bundle small enough to save.",
+    "zh": "为缩小保存包的体积，已省略部分子代理的会话记录。"
+  },
+  {
+    "en": "Your organization requires an API key. Create one, or ask your admin.",
+    "zh": "组织要求使用 API 密钥。请创建密钥或联系管理员。"
+  },
+  {
+    "en": "This memory can't be deleted here. Remove it from the auto-memory folder.",
+    "zh": "此处无法删除这条记忆。请从自动记忆目录移除。"
+  },
+  {
+    "en": "This memory can't be shown here. Open it from the auto-memory folder.",
+    "zh": "此处无法显示这条记忆。请从自动记忆目录打开。"
+  },
+  {
+    "en": "for every project on this computer that has no setting of its own",
+    "zh": "用于本机所有未单独设置的项目"
+  },
+  {
+    "en": "Auto-memory in other projects",
+    "zh": "其他项目的自动记忆"
+  },
+  {
+    "en": "To move it to the cloud, ",
+    "zh": "要迁移到云端，请"
+  },
+  {
+    "en": "this session doesn't read user settings",
+    "zh": "此会话不读用户设置"
+  },
+  {
+    "en": "locked while off in other projects",
+    "zh": "其他项目已关闭，此处锁定"
+  },
+  {
+    "en": "for this session only, set by --settings",
+    "zh": "由 --settings 仅为本会话设置"
+  },
+  {
+    "en": "for this project only",
+    "zh": "仅用于此项目"
+  },
+  {
+    "en": "set by your organization",
+    "zh": "由组织设置"
+  },
+  {
+    "en": ". Sessions that saved or loaded it keep their copy.",
+    "zh": "。保存或加载过它的会话仍有副本。"
+  },
+  {
+    "en": "This deletes the memory file",
+    "zh": "将删除此记忆文件"
+  },
+  {
+    "en": " may still mention the deleted memory.",
+    "zh": "仍可能提到已删除的记忆。"
+  },
+  {
+    "en": " (index of saved memories)",
+    "zh": "（已保存记忆的索引）"
+  },
+  {
+    "en": "the memory folder could not be listed",
+    "zh": "无法列出记忆目录的内容"
+  },
+  {
+    "en": "context on this project",
+    "zh": "此项目的背景信息"
+  },
+  {
+    "en": "a rule for how to work",
+    "zh": "工作方式规则"
+  },
+  {
+    "en": "Still switching to local memory",
+    "zh": "仍在切换到本地记忆"
+  },
+  {
+    "en": "Open /memory again to check cloud memory",
+    "zh": "再次打开 /memory 检查云端记忆"
+  },
+  {
+    "en": "The option to switch back will show here within 2 minutes.",
+    "zh": "切回选项将在 2 分钟内出现。"
+  },
+  {
+    "en": "Claude Code won't ask to use these tools. Rules off in auto mode are hidden.",
+    "zh": "使用这些工具前不会询问。自动模式下不生效的规则已隐藏。"
+  },
+  {
+    "en": "Nothing excluded. Some settings haven't loaded.\nCheck /status, then restart Claude Code.",
+    "zh": "未排除项目。部分设置未加载。\n请检查 /status 再重启 Claude Code。"
+  },
+  {
+    "en": "This is an early experiment. It can behave differently from normal Claude Code, and it may change or be removed in any release.",
+    "zh": "此功能仍处于早期实验阶段，行为可能与常规 Claude Code 不同，后续版本可能随时调整或移除。"
+  },
+  {
+    "en": "To continue this session, log in again as",
+    "zh": "要继续此会话，请重新登录为"
+  },
+  {
+    "en": "Log in again",
+    "zh": "重新登录"
+  },
+  {
+    "en": "Expired login",
+    "zh": "登录已过期"
+  },
+  {
+    "en": "That conversation isn't available in this session: ",
+    "zh": "本次会话无法访问该对话："
+  },
+  {
+    "en": "Repository link",
+    "zh": "仓库链接"
+  },
+  {
+    "en": "Couldn't open a browser. Press c to copy the link.",
+    "zh": "无法打开浏览器。按 c 复制链接。"
+  },
+  {
+    "en": "Session paused: your login expired. To continue, run claude auth login with the same account and organization.",
+    "zh": "登录已过期，会话已暂停。请用相同账号和组织运行 claude auth login 以继续。"
+  },
+  {
+    "en": "No, don't start the session",
+    "zh": "否，不启动会话"
+  },
+  {
+    "en": "Yes, upload it and don't ask again for this repository",
+    "zh": "是，上传且此仓库不再询问"
+  },
+  {
+    "en": "This sign-in lacks the access it needs. Unset CLAUDE_CODE_OAUTH_TOKEN if it's set, then run `claude auth login`.",
+    "zh": "权限不足。取消设置 CLAUDE_CODE_OAUTH_TOKEN 后运行 claude auth login。"
+  },
+  {
+    "en": "It needs a claude.ai sign-in.",
+    "zh": "需登录 claude.ai"
+  },
+  {
+    "en": "It isn't available inside a cloud session.",
+    "zh": "在云端会话中不可用。"
+  },
+  {
+    "en": "Couldn't load feature settings. Check your connection and try again.",
+    "zh": "无法加载功能设置。请检查网络后再试。"
+  },
+  {
+    "en": "It isn't enabled for your account. If your plan changed, run `claude auth login`.",
+    "zh": "账号尚未开通。若套餐已变更，请运行 claude auth login。"
+  },
+  {
+    "en": "It isn't available in your organization's deployment.",
+    "zh": "当前组织的部署不支持此功能。"
+  },
+  {
+    "en": "This sign-in can now only run tools for your chats and update plugins.",
+    "zh": "此登录现在仅能为聊天运行工具和更新插件。"
+  },
+  {
+    "en": "Couldn't limit this sign-in to running tools and updating plugins.",
+    "zh": "无法将此登录限制为仅运行工具和更新插件。"
+  },
+  {
+    "en": "Off because it could reach hosts that the sandbox doesn't allow",
+    "zh": "已停用，以免访问沙盒禁止的主机"
+  },
+  {
+    "en": "Nothing was sent: your sign-in changed, and this session still uses the previous organization's gateway. To continue on your current sign-in, exit and run claude --resume.",
+    "zh": "登录身份已变更，但会话仍使用原组织的网关，未发送内容。请退出并运行 claude --resume，以当前身份继续。"
+  },
+  {
+    "en": "Claude Code can't use the Anthropic Console sign-in saved on this computer, usually because it isn't for a Console account · Run /login and select \"Claude account with subscription\", or set up a Console account at https://platform.claude.com and run /login again",
+    "zh": "无法使用本机的 Anthropic Console 登录信息，可能是账号类型不符。请运行 /login 选择订阅账号，或到 https://platform.claude.com 创建 Console 账号后再运行 /login"
+  },
+  {
+    "en": "Claude Code can't use your Claude subscription, usually because your plan has ended or a payment is past due · Pay or renew at https://claude.ai/settings/billing (if you just paid, try again shortly)",
+    "zh": "无法使用 Claude 订阅，可能已到期或有逾期款项。请前往 https://claude.ai/settings/billing 付款或续订。若刚付款，请稍后再试。"
+  },
+  {
+    "en": "Plugin hooks: a managed plugin was moved to an id whose hooks do not run here — hooks unknown",
+    "zh": "插件 Hook 未知。托管插件已迁移到此处不运行 Hook 的 ID"
+  },
+  {
+    "en": "Allowed for this session at most. This session ignores what .claude/settings.local.json allows, so the permission isn’t saved there.",
+    "zh": "最多仅允许本次会话。此会话忽略 .claude/settings.local.json 的允许规则，权限不会写入该文件。"
+  },
+  {
+    "en": "This server's configuration sets oauth.clientId, so sign-in may need a callback on this computer, which redirectUriOnly does not allow.",
+    "zh": "此服务配置了 oauth.clientId，登录可能需要回调到本机，但 redirectUriOnly 不允许这样做。"
+  },
+  {
+    "en": "Claude didn't save a memory from this session because it referenced a sensitive topic. You can choose to include sensitive topics in memory going forward if you'd like. Update memory settings",
+    "zh": "Claude 未保存本次会话中的一条记忆，因为它涉及敏感话题。你可以选择今后是否在记忆中包含敏感话题。更新记忆设置"
+  },
+  {
+    "en": "Claude didn't save a detail from this session because it referenced a sensitive topic. Update memory settings",
+    "zh": "Claude 未保存本次会话中的一项细节，因为它涉及敏感话题。更新记忆设置"
+  },
+  {
+    "en": "This folder's earlier memories are in a Claude account that this sign-in can't use. Claude keeps new ones in local files. To use the earlier ones, restart Claude Code with that account.",
+    "zh": "原有记忆保存在另一个 Claude 账号中，当前登录无法访问。新记忆保存在本地文件中。要使用旧记忆，请用原账号重启 Claude Code。"
+  },
+  {
+    "en": "Memories stay in local files: a CLAUDE.md import, a hook, a symlink or an autoMemoryDirectory setting points at them. To move them, remove it and restart.",
+    "zh": "CLAUDE.md 导入、Hook、符号链接或 autoMemoryDirectory 设置指向记忆文件，因此记忆留在本地。请移除相关引用并重启后再迁移。"
+  },
+  {
+    "en": "Memories stay in local files for now: another Claude Code session is using this folder. To move them, close your other sessions in it (in the desktop app, quit and reopen it), then send a message on this computer.",
+    "zh": "其他 Claude Code 会话正在使用此目录，记忆暂时留在本地。请关闭此处的其他会话（桌面应用请退出后重新打开），再在这台电脑上发送一条消息。"
+  },
+  {
+    "en": "Cloud memory is on: new memories are saved in your account. It also uses your preferences, which are shared across Claude. Manage it in /memory or Settings.",
+    "zh": "云端记忆已开启。新记忆保存在账号中，也会使用你在 Claude 各处共享的偏好。可在 /memory 或设置中管理。"
+  },
+  {
+    "en": "Your memories are still uploading while this session is open. This session uses local files until the move finishes, at a later message or start.",
+    "zh": "本会话保持打开时，记忆仍在上传。迁移会在后续消息或启动时完成，此前本会话使用本地文件。"
+  },
+  {
+    "en": "Memories stay in local files for now: claude remote-control is running in this folder. To move them, stop it, then send a message here. You can start it again once they have moved.",
+    "zh": "此目录正在运行 claude remote-control，记忆暂时留在本地。请停止它，再在此发送一条消息。迁移完成后可以重新启动。"
+  },
+  {
+    "en": "This folder's earlier memories are in your Claude account, and Claude can't use them while CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC is set. Claude keeps new ones in local files, which a later session without it may upload.",
+    "zh": "旧记忆保存在 Claude 账号中，设置了 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 时无法访问。新记忆保存在本地，之后未设置该变量的会话可能会上传它们。"
+  },
+  {
+    "en": "Other sessions open in this folder may not see the moved memories until you restart them (in the desktop app, quit and reopen it).",
+    "zh": "同目录的其他会话重启前可能看不到已迁移的记忆（桌面应用请退出后重新打开）。"
+  },
+  {
+    "en": "Nothing was uploaded and no cloud session was started.",
+    "zh": "未上传任何内容，也未启动云端会话。"
+  },
+  {
+    "en": "This cloud session isn't starting from GitHub, so Claude Code would upload your local repository instead, including unpushed commits and uncommitted changes to tracked files.",
+    "zh": "本次云端会话并非从 GitHub 启动，Claude Code 将上传本地仓库，包括未推送的提交和已跟踪文件中尚未提交的改动。"
+  },
+  {
+    "en": "Upload this repository to Anthropic?",
+    "zh": "将此仓库上传到 Anthropic？"
+  },
+  {
+    "en": "disabled by ",
+    "zh": "停用原因："
+  },
+  {
+    "en": "disabled (",
+    "zh": "已停用 ("
   }
 ]

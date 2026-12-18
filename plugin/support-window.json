@@ -26,7 +26,7 @@
   },
   "macosNativeExperimental": {
     "floor": "2.1.113",
-    "ceiling": "2.1.351",
+    "ceiling": "2.1.352",
     "excluded": [
       "2.1.115",
       "2.1.125",
@@ -268,7 +268,8 @@
       "2.1.336",
       "2.1.337",
       "2.1.345",
-      "2.1.351"
+      "2.1.351",
+      "2.1.352"
     ],
     "platform": "darwin-arm64",
     "packageName": "@anthropic-ai/claude-code-darwin-arm64",
@@ -278,7 +279,7 @@
   },
   "linuxNativeExperimental": {
     "floor": "2.1.220",
-    "ceiling": "2.1.351",
+    "ceiling": "2.1.352",
     "versions": [
       "2.1.220",
       "2.1.242",
@@ -306,7 +307,8 @@
       "2.1.336",
       "2.1.337",
       "2.1.345",
-      "2.1.351"
+      "2.1.351",
+      "2.1.352"
     ],
     "platform": "linux-x64",
     "libc": "glibc",
@@ -318,7 +320,7 @@
   },
   "windowsNativeExperimental": {
     "floor": "2.1.113",
-    "ceiling": "2.1.351",
+    "ceiling": "2.1.352",
     "excluded": [
       "2.1.115",
       "2.1.125",
@@ -552,7 +554,8 @@
       "2.1.336",
       "2.1.337",
       "2.1.345",
-      "2.1.351"
+      "2.1.351",
+      "2.1.352"
     ],
     "platform": "win32-x64",
     "packageName": "@anthropic-ai/claude-code-win32-x64",
