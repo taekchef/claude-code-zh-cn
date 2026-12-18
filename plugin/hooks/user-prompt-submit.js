@@ -268,6 +268,18 @@ function main() {
   }
 
   const prompt = String(input.prompt || input.user_prompt || "").trim();
+  const report = /^\/(?:(?:cc-zh-cn|claude-code-zh-cn):)?zh[ \t]+((?:doctor|plugin|remote-control|agents)(?:\s[\s\S]*)?)$/i.exec(prompt);
+  if (report) {
+    // 只显示这一份报告。不要进入语言切换、修改设置或将命令发给模型。
+    let reason;
+    try {
+      reason = require("../scripts/session-report.js").sessionReport(report[1], detectInstallation);
+    } catch (error) {
+      reason = "无法读取本地报告：" + error.message;
+    }
+    process.stdout.write(JSON.stringify({ continue: false, stopReason: reason }) + "\n");
+    return;
+  }
   const match = /^\/(?:(?:cc-zh-cn|claude-code-zh-cn):)?(chinese|zh|english|en)(?:\s|$)/i.exec(prompt);
   if (!match) {
     if (prompt && !prompt.startsWith("/") && !input.agent_id && !input.agent_type && !DRY_RUN) {

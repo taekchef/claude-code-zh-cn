@@ -503,6 +503,27 @@ function checkNativeDeps() {
   }).trim();
 }
 
+// 在原版程序上直接调用市场插件的 Hook，不安装启动器，不依赖已打过的界面补丁。
+function verifySessionReports(binary, home) {
+  const plugin = path.join(repoRoot, "plugin");
+  const env = {
+    ...process.env, HOME: home, USERPROFILE: home, CLAUDE_CONFIG_DIR: path.join(home, ".claude"),
+    CLAUDE_PLUGIN_ROOT: plugin, CLAUDE_BIN: binary, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
+    DISABLE_AUTOUPDATER: "1", DISABLE_TELEMETRY: "1",
+  };
+  for (const [prompt, expected] of [
+    ["/zh doctor", /Claude Code 诊断[\s\S]*平台：/],
+    ["/cc-zh-cn:zh plugin validate .", /发现 1 个错误[\s\S]*目录中没有清单文件[\s\S]*校验失败[\s\S]*命令退出码：1/],
+    ["/zh remote-control --help", /按 \S+ 可在 same-dir 和 worktree 间切换/],
+    ["/zh agents list", /实际传入了 1 个[\s\S]*命令退出码：1/],
+  ]) {
+    const output = JSON.parse(execFileSync(process.execPath, [path.join(plugin, "hooks", "user-prompt-submit.js")], {
+      cwd: home, env, input: JSON.stringify({ prompt }), encoding: "utf8", timeout: 120000,
+    }));
+    if (output.continue !== false || !expected.test(output.stopReason)) fail(`本地中文报告校验失败：${prompt}`);
+  }
+}
+
 function runNativeVerification(config, args, version, packageDir, kind) {
   if (!args.nativeMacosArm64 && !args.nativeLinuxX64 && !args.nativeWindowsX64) {
     return nativeSkipResult(version, kind, "native verification not enabled");
@@ -641,6 +662,10 @@ function runNativeVerification(config, args, version, packageDir, kind) {
       if (restoredHash !== bytecodeLifecycle.originalHash) fail("bytecode uninstall did not restore the original executable");
       bytecodeLifecycle = { noMatch: "ok", repeat: "ok", uninstall: "ok" };
       if (args.verifyInstall) {
+        if (version === require("../plugin/scripts/terminal-report.js").reportVersion) {
+          verifySessionReports(patchedBinary, tempHome);
+          bytecodeLifecycle.sessionReports = "ok";
+        }
         Object.assign(bytecodeLifecycle, JSON.parse(execFile("node", [path.join(repoRoot, "scripts", "verify-native-install.js"), patchedBinary], {
           encoding: "utf8", stdio: ["ignore", "pipe", "pipe"],
         })));

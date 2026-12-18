@@ -38,12 +38,12 @@
 
 | Version | Package shape | Result | Runtime | 汉化显示审计 | Patch count | Residue |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2.1.92 | legacy | PASS | - | PASS (11 surfaces) | 1894 | - |
-| 2.1.97 | legacy | PASS | - | PASS (11 surfaces) | 1893 | - |
-| 2.1.104 | legacy | PASS | - | PASS (11 surfaces) | 1869 | - |
-| 2.1.107 | legacy | PASS | - | PASS (11 surfaces) | 1851 | - |
-| 2.1.110 | legacy | PASS | - | PASS (11 surfaces) | 1853 | - |
-| 2.1.112 | legacy | PASS | - | PASS (11 surfaces) | 1857 | - |
+| 2.1.92 | legacy | PASS | - | PASS (11 surfaces) | 1895 | - |
+| 2.1.97 | legacy | PASS | - | PASS (11 surfaces) | 1894 | - |
+| 2.1.104 | legacy | PASS | - | PASS (11 surfaces) | 1870 | - |
+| 2.1.107 | legacy | PASS | - | PASS (11 surfaces) | 1852 | - |
+| 2.1.110 | legacy | PASS | - | PASS (11 surfaces) | 1854 | - |
+| 2.1.112 | legacy | PASS | - | PASS (11 surfaces) | 1858 | - |
 
 Summary: 6 pass / 0 fail
 

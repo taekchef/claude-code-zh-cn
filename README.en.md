@@ -111,7 +111,9 @@ claude plugin marketplace add --scope user https://github.com/taekchef/claude-co
 claude plugin install cc-zh-cn@claude-code-zh-cn --scope user
 ```
 
-Upgrading from an earlier version? Run the installer above once. Claude Code reserves the `claude-` prefix for first-party plugins, so version 2.24.0 changes the plugin ID to `cc-zh-cn`. The marketplace and repository keep their names. The installer migrates user-scope registrations, settings and enabled state. It can also repair a missing registration after a marketplace refresh. A fresh install command enables the plugin, even if you disabled the old one.
+Already using `cc-zh-cn`? Update it in the marketplace and restart Claude Code. On native Claude Code 2.1.352, enter `/zh doctor`, `/zh plugin validate .` or `/zh remote-control --help` in a session for a local Chinese report. This works in English mode and requires no extra launcher. The regular terminal commands keep their existing behavior. See the [report examples](./docs/dynamic-cli-2.1.352.md#会话内中文报告).
+
+If your plugin still uses the name from before 2.24.0, run the installer above once. Claude Code reserves the `claude-` prefix for first-party plugins, so version 2.24.0 changes the plugin ID to `cc-zh-cn`. The marketplace and repository keep their names. The installer migrates user-scope registrations, settings and enabled state. It can also repair a missing registration after a marketplace refresh. A fresh install command enables the plugin, even if you disabled the old one.
 
 Restart `claude`, and when you see "光合作用中" (Photosynthesizing) or "思考中" (Thinking), you're all set!
 

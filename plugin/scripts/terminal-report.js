@@ -3,9 +3,15 @@
 // 这些句子由数字、路径、状态值临时拼接。仅处理已验证的终端报告，
 // 不翻译常量表里与 JSON、日志共享的 warning、error、found、to 等词。
 const { spawn } = require("node:child_process");
+const reportVersion = "2.1.352";
 
 function reportKind(repair, args) {
-  if (repair.mode !== "verified" || !repair.patchedHash || repair.version !== "2.1.352") return "";
+  if (repair.mode !== "verified" || !repair.patchedHash || repair.version !== reportVersion) return "";
+  return classifyReport(args);
+}
+
+// 会话内显式请求的报告不需要改写程序，和启动器共用相同的版本与参数范围。
+function classifyReport(args) {
   if (args.length === 1 && args[0] === "doctor") return "doctor";
   // 2.1.352 的 agents 不接收位置参数。让 CLI 自己判断并报错，不处理交互菜单或带选项的调用。
   if (args[0] === "agents" && args.length > 1 && args.slice(1).every(s => /^[^-\r\n][^\r\n]*$/.test(s))) return "agents-error";
@@ -40,6 +46,8 @@ const validationMessages = new Map([
     "  ❯ 目录中没有清单文件。需要 .claude-plugin/marketplace.json 或 .claude-plugin/plugin.json"],
   ["  ❯ author: No author information provided. Consider adding author details for plugin attribution",
     "  ❯ author：未提供作者信息，建议补充插件署名。"],
+  ["  ❯ description: No description provided. Adding a description helps users understand what your plugin does",
+    "  ❯ description：未提供描述，建议说明插件的用途。"],
   ['  ❯ version: No version specified. Consider adding a version following semver (e.g., "1.0.0")',
     '  ❯ version：未指定版本，建议使用语义化版本号，例如 "1.0.0"。'],
   ["These plugin directory checks do not change the result below. To fail on problems the directory refuses a submission for, run this command with --profile directory.",
@@ -60,7 +68,23 @@ const validationMessages = new Map([
     "    修复建议：提供边长 512 至 2048 像素、小于 2 MB 的正方形 PNG（.claude-plugin/icon.png）或 JPEG（.claude-plugin/icon.jpg，需配置 plugin.json 的 icon）。不接受 SVG 和 WebP。仅首次在开发者门户保存或提交插件时会读取展示图标，之后的更改不会更新它。"],
 ]);
 
+// 同一份 Windows 程序在 PowerShell 和 Git Bash 下可能采用不同的符号。
+// 只对齐行首标记，正文共用一套规则，输出仍使用当前终端的原始标记。
+const windowsValidationMarkers = [
+  ["× ", "✘ "], ["‼ ", "⚠ "], ["√ ", "✔ "], ["  > ", "  ❯ "],
+];
+
 function validateLine(line) {
+  for (const [marker, standard] of windowsValidationMarkers) {
+    if (line.startsWith(marker)) {
+      const translated = translateValidation(standard + line.slice(marker.length));
+      return marker + translated.slice(standard.length);
+    }
+  }
+  return translateValidation(line);
+}
+
+function translateValidation(line) {
   if (validationMessages.has(line)) return validationMessages.get(line);
   return line
     .replace(/^Validating plugin manifest: /, "正在校验插件清单：")
@@ -106,7 +130,7 @@ async function runReport(kind, command, args) {
   if (tail) output.write(translateLine(kind, tail));
 }
 
-module.exports = { reportKind, translateLine };
+module.exports = { reportKind, reportVersion, classifyReport, translateLine };
 if (require.main === module) {
   const [mode, target, ...args] = process.argv.slice(2);
   if (mode === "select") {
