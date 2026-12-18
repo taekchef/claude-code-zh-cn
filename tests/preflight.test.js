@@ -93,6 +93,19 @@ test("CI uses preflight as the Ubuntu job entrypoint", () => {
   assert.match(workflow, /node --test tests\/install-smoke\.test\.js/);
 });
 
+test("the required PR check is unconditional and only native jobs depend on the changed files", () => {
+  const workflow = read(ciWorkflow).replace(/\r\n/g, "\n");
+  const triggers = workflow.split("permissions:")[0];
+  assert.match(triggers, /^  pull_request:/m);
+  assert.match(triggers, /^  workflow_dispatch:/m);
+  assert.doesNotMatch(triggers, /^  push:|^    paths(-ignore)?:/m);
+  const testJob = workflow.split("  test:\n")[1].split("\n  changes:")[0];
+  assert.doesNotMatch(testJob, /^    (needs|if):/m);
+  for (const job of ["windows-install-smoke", "linux-native-compat", "windows-native-compat", "macos-bytecode-compat"]) {
+    assert.ok(workflow.includes(`  ${job}:\n    needs: changes\n    if: needs.changes.outputs.native == 'true'`));
+  }
+});
+
 test("CONTRIBUTING points contributors at the one-command preflight", () => {
   const text = read(contributing);
 

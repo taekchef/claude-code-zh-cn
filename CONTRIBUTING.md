@@ -46,7 +46,9 @@ CI 也会显式传 `--skip-release-state`，兼容旧命令写法；release-stat
 bash scripts/preflight.sh --base <base-sha> --skip-release-state
 ```
 
-`push main` 的 CI 因为不是 PR diff，还会用 `--skip-payload-source` 跳过 PR 专用的 payload/source guard。
+每个 PR 都运行分支保护要求的 `test` 预检。仅改动官网（`site/`）、文档（`docs/`、根目录 Markdown）或根目录 `LICENSE` 时，跳过 Windows 安装测试和三平台原生兼容性检查。插件命令目录里的 Markdown 仍会触发完整检查。
+
+合并后不重复运行整套 CI。需要复验时，在 GitHub Actions 手动运行 `CI`，它会用 `--skip-payload-source` 跳过 PR 专属的文件对照，完整验证三个平台。上游新版检查保留每日定时和手动触发。
 
 ## payload 文件维护
 

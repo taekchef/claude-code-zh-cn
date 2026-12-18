@@ -18,11 +18,10 @@ test("native latest candidate workflow can be triggered manually and on schedule
   assert.match(workflow, /-\s+cron:/);
 });
 
-test("native latest candidate workflow has a push validation job instead of empty push runs", () => {
+test("candidate validation runs before version checks, not on branch or tag pushes", () => {
   const workflow = readWorkflow();
 
-  assert.match(workflow, /^\s*push:\s*\{\}/m);
-  assert.doesNotMatch(workflow, /^\s*paths:/m);
+  assert.doesNotMatch(workflow, /^  (push|pull_request):/m);
   assert.match(workflow, /name:\s*Validate native candidate workflow/);
   assert.match(workflow, /node\s+--test\s+tests\/native-latest-workflow\.test\.js/);
   assert.match(workflow, /tests\/native-release-closeout\.test\.js/);
@@ -31,7 +30,6 @@ test("native latest candidate workflow has a push validation job instead of empt
 test("native latest candidate workflow runs on macOS arm64 with native dependencies", () => {
   const workflow = readWorkflow();
 
-  assert.match(workflow, /if:\s*\$\{\{\s*github\.event_name == 'schedule' \|\| github\.event_name == 'workflow_dispatch'\s*\}\}/);
   assert.match(workflow, /runs-on:\s*macos-15\b/);
   assert.match(workflow, /macOS 15 arm64/);
   assert.match(workflow, /actions\/setup-node@v\d+/);
