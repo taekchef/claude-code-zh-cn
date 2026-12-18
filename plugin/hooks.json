@@ -13,6 +13,18 @@
         ]
       }
     ],
+    "SessionEnd": [
+      {
+        "matcher": "prompt_input_exit|other",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/session-end.js"]
+          }
+        ]
+      }
+    ],
     "Notification": [
       {
         "matcher": "",

@@ -158,11 +158,24 @@ function patchSupported(install) {
   return fs.existsSync(`${install.target}.zh-cn-backup`);
 }
 
+function deferWindowsSwitch(install) {
+  if (!DRY_RUN && process.env.CLAUDE_PLUGIN_DATA) {
+    try {
+      writeJson(path.join(STATE_ROOT, ".native-patch-pending.json"), {
+        target: install.target, reason: "language-switch",
+      });
+    } catch (error) {
+      process.stderr.write("无法记录退出后的语言切换：" + error.message + "\n");
+    }
+  }
+  return "native-pending-restart";
+}
+
 /** 中文：patch CLI 硬编码文字（npm / native 均走既有安全工具链）。 */
 function patchCliChinese(install) {
   if (!install || !fs.existsSync(PATCH_CLI) || !fs.existsSync(TRANSLATIONS)) return null;
   // Windows 锁定当前会话的 EXE；只记录语言选择，下一次启动前由统一事务修复。
-  if (install.kind === "native-bun" && process.platform === "win32") return "native-pending-restart";
+  if (install.kind === "native-bun" && process.platform === "win32") return deferWindowsSwitch(install);
   if (install.kind === "npm" && !patchSupported(install)) return null;
 
   try {
@@ -192,7 +205,7 @@ function patchCliChinese(install) {
 /** 英文：从 .zh-cn-backup 还原 CLI 原文。 */
 function restoreCliEnglish(install) {
   if (!install) return null;
-  if (install.kind === "native-bun" && process.platform === "win32") return "native-pending-restart";
+  if (install.kind === "native-bun" && process.platform === "win32") return deferWindowsSwitch(install);
   const backup = `${install.target}.zh-cn-backup`;
   if (!fs.existsSync(backup)) return null;
   if (DRY_RUN) return `${install.kind}-dry-run-restore`;
