@@ -111,6 +111,7 @@ test("test remains mandatory when scope detection fails or only the website chan
   assert.ok(workflow.includes("if: ${{ !cancelled() }}"));
   assert.ok(workflow.includes("if: needs.changes.result != 'success'"));
   assert.ok(workflow.includes("if: needs.changes.outputs.scope == 'docs'"));
+  assert.ok(workflow.includes("node --test tests/preflight.test.js tests/native-display-localization.test.js"));
 });
 
 test("only known non-runtime edits reduce native verification", () => {

@@ -61,6 +61,8 @@ jobs:
           node scripts/check-support-boundary.js
           node scripts/sync-readme-support-window.js --check
           node scripts/sync-doc-derived-counts.js --check
+          # These tests read CONTRIBUTING.md and the MCP help fixture under docs/.
+          node --test tests/preflight.test.js tests/native-display-localization.test.js
           test -s site/index.html
           test -s site/catalog.js
           for file in site/*.js; do node --check "$file"; done
