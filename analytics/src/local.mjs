@@ -11,6 +11,7 @@ export function database(file = ":memory:") {
   // Match D1 so a report that exceeds its UNION budget also fails locally.
   const sql = new DatabaseSync(file, {limits: {compoundSelect: 5}});
   sql.exec(readFileSync(new URL("../migrations/0001_events.sql", import.meta.url), "utf8"));
+  sql.exec(readFileSync(new URL("../migrations/0002_github.sql", import.meta.url), "utf8"));
   return {
     sql,
     batch(items) {

@@ -73,6 +73,8 @@ npx wrangler@4 secret put ADMIN_TOKEN --config wrangler.local.jsonc
 
 可选 GitHub 集成默认关闭。在本地设 `GITHUB_ENABLED=1` 或在 Wrangler 私有副本设置 `"vars":{"GITHUB_ENABLED":"1"}` 并重新部署。打开 GitHub 页面时服务器按需请求固定仓库的公开元数据和发布附件。只有 Traffic 需要 `GH_TRAFFIC_TOKEN`，用 `wrangler secret put` 单独设置，只给目标仓库 Administration 读取权限。未配置或无权的项目显示不可用。令牌仅送往固定的 GitHub Traffic 路径，拒绝重定向。GitHub 的 UTC 日与插件的北京时间日分开呈现。仓库数据不写入安装表。
 
+公开的 Star、Fork 和发布附件汇总单独存入 D1 的 `github_public` 表。页面在 15 分钟内复用最近一次成功的结果，点击「刷新」会重新请求 GitHub。请求失败时显示上次快照的时间，尚无快照时显示不可用。Traffic 单独按需查询，不写入缓存。即使还没有任何插件上报，也能查看 GitHub 数据。
+
 ## 接收与运维
 
 - `POST /v1/days` 接收不超过 1024 字节的 UTF-8 JSON，需要 Content-Length。只允许 v1 字段，检查 UUID v4、枚举、版本、日期、计数范围和状态组合。拒绝未来日期和早于前三天的记录。写入前用 HMAC-SHA256 转换安装 ID，数据库不保存原始 ID、提示词、原始会话、路径或 IP。

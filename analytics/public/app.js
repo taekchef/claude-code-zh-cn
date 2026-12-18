@@ -43,7 +43,7 @@ function setup() {
   $("filters").onsubmit = e => e.preventDefault();
   $("filters").onchange = () => { limits(); refresh(); };
   $("reset-filters").onclick = () => { reset(); refresh(); };
-  $("refresh").onclick = () => page===5 ? githubPage() : refresh();
+  $("refresh").onclick = () => page===5 && data ? githubPage(true) : refresh();
   $("download").onclick = download;
   $("logout").onclick = () => logout("已退出");
   $("nav").onclick = e => {
@@ -330,14 +330,14 @@ function manage() {
     box("接入验证","命令请在插件的 scripts 目录运行。",'<p>运行 node usage.js status 查看状态，node usage.js preview 查看脱敏汇总，node usage.js flush 重试待发送记录。启用前请先核对运营方和 HTTPS 接收地址。</p>');
 }
 
-async function githubPage() {
+async function githubPage(force=false) {
   const id=++generation;
   csv=[];
   $("download").disabled=true;
   $("status").textContent="正在读取 GitHub…";
   $("content").replaceChildren();
   try {
-    const response=await fetch("/api/github",{headers:{Authorization:"Bearer "+token},cache:"no-store"});
+    const response=await fetch(force?"/api/github?refresh=1":"/api/github",{headers:{Authorization:"Bearer "+token},cache:"no-store"});
     const g=await response.json();
     if (id!==generation) return;
     if (response.status===401) return logout("口令已失效");
@@ -347,7 +347,8 @@ async function githubPage() {
       $("content").innerHTML='<section class="box empty"><h2>尚未连接 GitHub</h2><p>正式服务设置 GITHUB_ENABLED=1 后可按需读取公开数据。读取 Traffic 还需单独配置只读令牌。演示模式不会连接外部服务。</p></section>';
       return;
     }
-    const note=g.repo+" · 查询于 "+dateText(g.asOf);
+    const source={live:"公开数据更新于 ",cache:"公开数据缓存于 ",stale:"公开数据刷新失败，最近快照为 "};
+    const note=g.repo+" · "+(g.asOf?source[g.source]+dateText(g.asOf):"公开数据暂不可用");
     $("status").textContent=note+" · 与插件活跃分开计算";
     const cols=["日期 · UTC","浏览量","当天访客","克隆次数","当天克隆者"];
     const days=[...new Set([...(g.views?.days||[]),...(g.clones?.days||[])].map(d=>d.day))].sort().reverse();
@@ -361,7 +362,7 @@ async function githubPage() {
       ["Star","Fork","累计下载","近 14 天浏览量","近 14 天访客","近 14 天克隆"],
       [g.stars,g.forks,g.downloads,g.views?.count,g.views?.uniques,g.clones?.count],[],cols,...rows,[],releaseCols,...versions];
     $("download").disabled=false;
-    $("content").innerHTML=cards(card("安装脚本下载",num(g.downloads),g.releases.length+" 个发布版本累计"),
+    $("content").innerHTML=cards(card("安装脚本下载",num(g.downloads),g.asOf?g.releases.length+" 个发布版本累计":"暂无可用快照"),
       card("仓库浏览量",num(g.views?.count),"GitHub 近 14 天"),card("仓库访客",num(g.views?.uniques),"窗口内去重"),
       card("克隆次数",num(g.clones?.count),"GitHub 近 14 天"))+
       box("仓库流量","Star "+num(g.stars)+" · Fork "+num(g.forks)+" · 按 GitHub 返回的 UTC 日期。每日访客不可直接相加。",
@@ -377,6 +378,9 @@ function render() {
   $("title").textContent=pages[page][0];
   [...$("nav").children].forEach((b,i)=>b.setAttribute("aria-current",i===page?"page":"false"));
   if (!data) return;
+  generation++;
+  $("filters").hidden=page===5;
+  if (page===5) return githubPage();
   const {meta:m}=data;
   csv=[[scope()],["生成于",dateText(m.generated)],["口径","按安装去重，可能含自动化；不代表自然人数。"],[]];
   $("signal").textContent=m.demo?"◉ 只读演示":m.latest?"● 最近上报 "+m.latest:"○ 暂无上报";
@@ -387,7 +391,7 @@ function render() {
   if (data.end>=m.provisionalFrom && !m.demo) notes.push(m.provisionalFrom+" 起仍可能补报。");
   const empty=!data.summary.received && page!==6;
   let content=empty?'<div class="box empty"><h2>暂无上报记录</h2><p>请检查筛选条件或在采集管理中核对接入状态。</p></div>':
-    [overview,retained,acquire,quality,brief,githubPage,manage][page]();
+    [overview,retained,acquire,quality,brief,null,manage][page]();
   if (notes.length) content='<div class="notice">'+notes.join(" ")+"</div>"+content;
   $("content").innerHTML=content+'<div class="endnote">仅统计已授权的插件安装。活跃安装按窗口去重，无法换算自然人数。所有日期均为北京时间。</div>';
   $("download").disabled=empty;

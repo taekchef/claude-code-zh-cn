@@ -146,6 +146,35 @@ test("plugin → HTTP → worker → SQLite → private aggregate", {skip:!exist
   await run("disable");
 });
 
+test("GitHub cache is independent of usage, preserves complete results and excludes private Traffic",async t=>{
+  const {github}=await import("../src/github.mjs");
+  const {env,DB}=setup(t);
+  env.GITHUB_ENABLED="1";
+  env.GH_TRAFFIC_TOKEN="private-test";
+  const denied=async()=>new Response(null,{status:403,headers:{"x-ratelimit-remaining":"0"}});
+  const absent=await github(env,denied);
+  assert.deepEqual([absent.source,absent.downloads,absent.asOf],["unavailable",null,null]);
+  const ok=async url=>{
+    if (url.includes("traffic")) return Response.json({count:398700,uniques:221,views:[],clones:[]});
+    if (url.includes("releases")) return Response.json([{tag_name:"v2.0.0",published_at:"2026-12-01T00:00:00Z",
+      assets:[{name:"install-remote.sh",download_count:52}]}]);
+    return Response.json({stargazers_count:10,forks_count:2});
+  };
+  const first=await github(env,ok);
+  assert.deepEqual([first.source,first.downloads,first.views.count],["live",52,398700]);
+  const saved=DB.sql.prepare("SELECT payload FROM github_public").get().payload;
+  assert.doesNotMatch(saved,/private-test|398700|views|clones/);
+  delete env.GH_TRAFFIC_TOKEN;
+  const cached=await github(env,()=>assert.fail("unexpected network request"));
+  assert.deepEqual([cached.source,cached.downloads,cached.views],["cache",52,null]);
+  const fallback=await github(env,url=>url.includes("releases")?denied():ok(url),true);
+  assert.deepEqual([fallback.source,fallback.downloads,fallback.asOf,fallback.failure],["stale",52,first.asOf,"rate_limit"]);
+  assert.equal(DB.sql.prepare("SELECT payload FROM github_public").get().payload,saved);
+  assert.equal(DB.sql.prepare("SELECT count(*) n FROM days").get().n,0);
+  env.GITHUB_ENABLED="0";
+  assert.deepEqual(await github(env,()=>assert.fail()),{enabled:false});
+});
+
 test("GitHub integration is opt-in, isolated, supports paging and unavailable Traffic",async t=>{
   const {github}=await import("../src/github.mjs");
   const {serve}=await import("../src/local.mjs");

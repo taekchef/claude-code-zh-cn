@@ -106,7 +106,7 @@ async function route(request, env) {
   }
   if (path === "/v1/days") return ingest(request, env);
   if (!await authorized(request, env.ADMIN_TOKEN)) return fail(401, "access_denied");
-  if (path === "/api/github") return reply(200, await github(env));
+  if (path === "/api/github") return reply(200, await github(env, fetch, url.searchParams.get("refresh") === "1"));
   return queryReport(url.searchParams, env);
 }
 
