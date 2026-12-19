@@ -213,6 +213,36 @@ test("ordinary Chinese submissions deduplicate locally, protect content, and ret
     "active channel day fallback first_active fresh install_id method os ready rev sessions sid_gap v version".split(" "));
 });
 
+test("detached uploader honors HTTPS_PROXY and NO_PROXY, keeping failed reports pending", { timeout: 15000 }, async t => {
+  const f = await fixture(t);
+  const proxy = http.createServer();
+  const targets = [];
+  const connected = new Promise(resolve => proxy.on("connect", (req, socket) => {
+    targets.push(req.url);
+    socket.end("HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\n\r\n");
+    resolve();
+  }));
+  await new Promise(resolve => proxy.listen(0, "127.0.0.1", resolve));
+  t.after(() => proxy.close());
+  const proxyUrl = "http://127.0.0.1:" + proxy.address().port;
+  const target = new URL(f.url).host;
+  let direct = 0;
+  f.server.on("connection", socket => { direct++; socket.destroy(); });
+  fs.writeFileSync(path.join(f.copy, "usage-service.json"), JSON.stringify({ origin: "https://" + target }));
+  await f.start();
+  await f.submit({ prompt: "never-upload", session_id: "private" }, { HTTPS_PROXY: proxyUrl });
+  await connected;
+  assert.deepEqual(targets, [target]);
+  assert.equal(direct, 0);
+  assert.equal((await f.view()).pending, 1);
+  assert.ok(!fs.readFileSync(f.consent, "utf8").includes(proxyUrl));
+
+  await f.run(f.usage, ["flush"], null, { https_proxy: proxyUrl, NO_PROXY: "127.0.0.1" }, 1);
+  assert.equal(direct, 1);
+  assert.deepEqual(targets, [target]);
+  assert.equal((await f.view()).pending, 1);
+});
+
 test("marketplace or legacy settings preclude counting a new installation", async t => {
   const f = await fixture(t);
   fs.mkdirSync(f.cfg, { recursive: true });
