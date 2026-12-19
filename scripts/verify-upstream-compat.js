@@ -529,7 +529,7 @@ function verifySessionReports(binary, home) {
 }
 
 // 直接调用原生文件。这里不能经过启动器或 /zh，否则会漏掉市场安装的回退。
-function verifyDirectReports(original, translated, home) {
+function verifyDirectReports(original, translated, home, version) {
   const env = {
     ...process.env, HOME: home, USERPROFILE: home, CLAUDE_CONFIG_DIR: path.join(home, ".claude"),
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1", DISABLE_AUTOUPDATER: "1", NO_COLOR: "1",
@@ -543,13 +543,28 @@ function verifyDirectReports(original, translated, home) {
     if (result.error || result.signal || result.status === null) fail(`原生命令未完成：${args.join(" ")}`);
     return result;
   }
-  for (const [args, status, pattern] of [
+  const checks = [
     [["doctor"], 0, /Claude Code 诊断[\s\S]*提交：[a-f0-9]+[\s\S]*平台：[\s\S]*路径：/],
     [["plugin", "validate", "."], 1, /正在校验 plugin 清单：[\s\S]*发现 1 error[\s\S]*校验失败/],
     [["remote-control", "--help"], 0, /在 same-dir 和 worktree 间切换/],
     [["agents", "list"], 1, /位置参数过多[\s\S]*'agents'/],
-  ]) {
+  ];
+  if (compareSemver(version, "2.1.353") >= 0) {
+    checks.push(
+      [["plugin", "migrate", "--help"], 0, /迁移到新的插件市场[\s\S]*--yes[\s\S]*执行迁移/],
+      [["plugin", "search", "--help"], 0, /在 Anthropic 目录中搜索可安装的插件/],
+      [["plugin", "disable", "--help"], 0, /默认开启的内置插件除外/],
+    );
+  }
+  for (const [args, status, pattern] of checks) {
     const result = run(translated, args);
+    if (args[0] === "doctor") {
+      const before = run(original, args);
+      const commit = before.stdout.match(/^Commit: ([0-9a-f]{12})\r?$/m)?.[1];
+      if (before.status !== status || !commit || result.stdout.match(/^提交：([0-9a-f]{12})\r?$/m)?.[1] !== commit) {
+        fail("doctor 中文报告的提交号或退出码与原版不符");
+      }
+    }
     if (result.status !== status || !pattern.test(args[0] === "agents" ? result.stderr : result.stdout)) {
       fail(`原生中文报告或退出码有误：${args.join(" ")}`);
     }
@@ -707,7 +722,7 @@ function runNativeVerification(config, args, version, packageDir, kind) {
     );
     if (bytecodeLifecycle) {
       const checkReports = args.verifyInstall && require("../plugin/scripts/terminal-report.js").reportVersions.has(version);
-      if (checkReports) verifyDirectReports(binaryPath, patchedBinary, tempHome);
+      if (checkReports) verifyDirectReports(binaryPath, patchedBinary, tempHome, version);
       execFile("node", [path.join(repoRoot, "scripts", "patch-bytecode.js"), "restore", patchedBinary], { stdio: ["ignore", "ignore", "pipe"] });
       const restoredHash = crypto.createHash("sha256").update(fs.readFileSync(patchedBinary)).digest("hex");
       if (restoredHash !== bytecodeLifecycle.originalHash) fail("bytecode uninstall did not restore the original executable");

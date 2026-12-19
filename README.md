@@ -169,7 +169,7 @@ claude plugin install cc-zh-cn@claude-code-zh-cn --scope user
 | Spinner 动词 | 187 个 | `spinnerVerbs` |
 | Spinner 提示 | 41 条 | `spinnerTipsOverride` |
 | 系统通知 | 6 条 | Notification Hook 拦截翻译 |
-| UI 文字中文化 | 2909 条翻译，`2.1.112` 实测 1858 处有效 patch | 字符串 Token 安全 Patch |
+| UI 文字中文化 | 2933 条翻译，`2.1.112` 实测 1858 处有效 patch | 字符串 Token 安全 Patch |
 | 防崩与降级 | 全自动 | 启动前校验，失败自动回滚英文，绝不损坏 CLI |
 
 <details>
@@ -183,7 +183,7 @@ Claude Code 的 UI 文字硬编码在 13MB 的压缩文件内。我们通过分�
 4. **Layer 4 安全 Patch**：
    - 基于 Node.js 的**字符串字面量扫描器**，只改显示文本，绝不误触代码逻辑、注释或正则表达式。
    - 永远从原始纯净备份进行补丁，拒绝“补丁叠补丁”。
-   - 包含严格的语法校验和启动自检。即使遇到未适配的全新上游版本，patch 硬编码文字（2909 条翻译；代表版本 `2.1.112` 实测 1858 处有效 patch）也能安全降级为英文，保证你的 Claude Code 永远可用。
+   - 包含严格的语法校验和启动自检。即使遇到未适配的全新上游版本，patch 硬编码文字（2933 条翻译；代表版本 `2.1.112` 实测 1858 处有效 patch）也能安全降级为英文，保证你的 Claude Code 永远可用。
 
 </details>
 
@@ -200,10 +200,10 @@ macOS arm64 的 Claude Code `2.1.296` 显示模块包含 `using` 语法，界面
 |------|-----------|------|
 | macOS / Linux / WSL · npm 全局安装 | `2.1.92 - 2.1.112` | 翻译最完整；launcher 启动前自修复 + `session-start` 兜底 |
 | macOS · 官方安装器（native） | `2.1.110 - 2.1.112` | 需要 `node-lief` |
-| macOS · native binary（arm64） | `2.1.113 - 2.1.353` 内的已验证版本 | 需要 `node-lief`；个别版本未收录，见支持矩阵 |
-| Linux · native binary（x64 glibc） | `2.1.220 - 2.1.353` | 需要 `node-lief >=1.3.0`；未收录版本先本机验证，不含 arm64、musl |
+| macOS · native binary（arm64） | `2.1.113 - 2.1.353` 内的已验证版本 | 除上述免装版本外，需要 `node-lief`；个别版本未收录，见支持矩阵 |
+| Linux · native binary（x64 glibc） | `2.1.220 - 2.1.353` | 除上述免装版本外，需要 `node-lief >=1.3.0`；未收录版本先本机验证，不含 arm64、musl |
 | Windows · npm（PowerShell） | `2.1.92 - 2.1.112` | 用 install.ps1，需 PowerShell 5.1+ |
-| Windows · native .exe（x64） | `2.1.113 - 2.1.353` 内的已验证版本 | 需要 `node-lief`；个别版本未收录，见支持矩阵 |
+| Windows · native .exe（x64） | `2.1.113 - 2.1.353` 内的已验证版本 | 除上述免装版本外，需要 `node-lief`；个别版本未收录，见支持矩阵 |
 | Linux · 其他官方安装器形态 | 暂无已验证版本 | 仅 Layer 1~3 生效 |
 
 > - **macOS / Windows 版本号不是运行门禁**：高于已知 native 下限、且仍能被识别的新版会先在本机临时副本上翻译并执行启动自检；通过后才替换。已有词条继续中文，新文案原样保留英文。
@@ -288,7 +288,7 @@ macOS arm64 的 Claude Code `2.1.296` 显示模块包含 `using` 语法，界面
 
 ## 🌐 English Description
 
-**claude-code-zh-cn** is a Simplified Chinese localization plugin for [Claude Code CLI](https://github.com/anthropics/claude-code). It translates 187 spinner verbs, 41 spinner tips, 2909 UI translations, notification messages, and more.
+**claude-code-zh-cn** is a Simplified Chinese localization plugin for [Claude Code CLI](https://github.com/anthropics/claude-code). It translates 187 spinner verbs, 41 spinner tips, 2933 UI translations, notification messages, and more.
 
 👉 **Full English documentation is available in [README.en.md](./README.en.md).**
 

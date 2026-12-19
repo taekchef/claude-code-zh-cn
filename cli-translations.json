@@ -11812,5 +11812,101 @@
   {
     "en": "unset it (or run in a shell without it) to use Remote Control.",
     "zh": "请取消该变量，或在未设置该变量的终端中使用远程控制。"
+  },
+  {
+    "en": "sandbox.limits \"network\" does nothing while the sandbox is off",
+    "zh": "沙盒关闭时，sandbox.limits 的 \"network\" 设置不生效"
+  },
+  {
+    "en": "Only managed settings can set sandbox.limits to \"network\" on this machine",
+    "zh": "此设备仅允许托管设置将 sandbox.limits 设为 \"network\""
+  },
+  {
+    "en": "sandbox.limits \"network\" and sandbox.network.covers \"everything\" work on macOS only",
+    "zh": "sandbox.limits 的 \"network\" 和 sandbox.network.covers 的 \"everything\" 仅在 macOS 生效"
+  },
+  {
+    "en": "Couldn't finish removing your saved GitLab, Bitbucket, or Azure DevOps tokens. They work until you revoke them at each service.",
+    "zh": "未能完全移除已保存的 GitLab、Bitbucket 或 Azure DevOps 令牌。在各平台撤销前，令牌仍然有效。"
+  },
+  {
+    "en": "Advisor has reviewed the conversation",
+    "zh": "顾问已审查对话"
+  },
+  {
+    "en": "Advisor is deprecated",
+    "zh": "顾问功能已弃用"
+  },
+  {
+    "en": "Advisor turned off",
+    "zh": "顾问已关闭"
+  },
+  {
+    "en": "Advisor turned off · /advisor",
+    "zh": "顾问已关闭 · /advisor"
+  },
+  {
+    "en": "Until you trust it, Claude Code asks each time it reads from git.",
+    "zh": "在你确认信任之前，Claude Code 每次读取 Git 都会询问。"
+  },
+  {
+    "en": "Disable all enabled plugins, except built-ins that are on by default",
+    "zh": "停用所有已启用的插件，默认开启的内置插件除外"
+  },
+  {
+    "en": "Move installed plugins to their new marketplace",
+    "zh": "将已安装的插件迁移到新的插件市场"
+  },
+  {
+    "en": "Move the plugins instead of listing them",
+    "zh": "执行迁移。省略此选项时仅列出插件"
+  },
+  {
+    "en": "Search the Anthropic Directory for plugins to install",
+    "zh": "在 Anthropic 目录中搜索可安装的插件"
+  },
+  {
+    "en": "Migrate plugins",
+    "zh": "迁移插件"
+  },
+  {
+    "en": "No plugins to move.",
+    "zh": "没有需要迁移的插件。"
+  },
+  {
+    "en": "No plugins were moved",
+    "zh": "未迁移任何插件"
+  },
+  {
+    "en": "Checking your plugins…",
+    "zh": "正在检查插件…"
+  },
+  {
+    "en": "Moving plugins…",
+    "zh": "正在迁移插件…"
+  },
+  {
+    "en": "Run `claude plugin migrate --yes` to move:",
+    "zh": "运行 `claude plugin migrate --yes` 迁移以下插件："
+  },
+  {
+    "en": "No plugins match. Try a shorter or different search.\n",
+    "zh": "没有匹配的插件。请缩短或更换搜索词。\n"
+  },
+  {
+    "en": "To turn one off, run /plugin in Claude Code and open the Built-in tab",
+    "zh": "如需停用，请在 Claude Code 中运行 /plugin，打开“内置”选项卡"
+  },
+  {
+    "en": "Trust this repository?",
+    "zh": "信任此仓库吗？"
+  },
+  {
+    "en": "Trust this repository and your home folder?",
+    "zh": "信任此仓库和你的主目录吗？"
+  },
+  {
+    "en": "Files here can run code without asking.",
+    "zh": "这里的文件可以直接执行代码，无需另行征求许可。"
   }
 ]

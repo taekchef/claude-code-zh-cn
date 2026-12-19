@@ -172,18 +172,18 @@ function renderSupportSystems(config) {
     `| macOS · 官方安装器（native） | \`${renderRange(macosInstaller)}\` | 需要 \`node-lief\` |`,
     ...(macosNative && macosNative.unsupported !== true
       ? [
-          `| macOS · native binary（arm64） | \`${renderRange(macosNative)}\` 内的已验证版本 | 需要 \`node-lief\`；个别版本未收录，见支持矩阵 |`,
+          `| macOS · native binary（arm64） | \`${renderRange(macosNative)}\` 内的已验证版本 | 除上述免装版本外，需要 \`node-lief\`；个别版本未收录，见支持矩阵 |`,
         ]
       : []),
     ...(linuxNative && linuxNative.unsupported !== true
       ? [
-          `| Linux · native binary（x64 glibc） | \`${renderRange(linuxNative)}\` | 需要 \`node-lief >=1.3.0\`；未收录版本先本机验证，不含 arm64、musl |`,
+          `| Linux · native binary（x64 glibc） | \`${renderRange(linuxNative)}\` | 除上述免装版本外，需要 \`node-lief >=1.3.0\`；未收录版本先本机验证，不含 arm64、musl |`,
         ]
       : []),
     `| Windows · npm（PowerShell） | \`${renderRange(windowsNpm)}\` | 用 install.ps1，需 PowerShell 5.1+ |`,
     ...(windowsNativeExperimental && windowsNativeExperimental.unsupported !== true
       ? [
-          `| Windows · native .exe（x64） | \`${renderRange(windowsNativeExperimental)}\` 内的已验证版本 | 需要 \`node-lief\`；个别版本未收录，见支持矩阵 |`,
+          `| Windows · native .exe（x64） | \`${renderRange(windowsNativeExperimental)}\` 内的已验证版本 | 除上述免装版本外，需要 \`node-lief\`；个别版本未收录，见支持矩阵 |`,
         ]
       : [
           "| Windows · native .exe（x64） | 暂无已验证版本 | 会明确跳过 CLI Patch，仅 Layer 1~3 生效 |",

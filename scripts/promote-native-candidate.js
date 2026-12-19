@@ -403,7 +403,7 @@ function renderNotes(entry, result, platformName) {
     ? `${result.version} 的运行边界通过，但展示文案覆盖为 PARTIAL（${coverage.issueCount} 个警告），不代表完整中文覆盖；`
     : "";
 
-  return `${platform.notesSubject}；需要 node-lief；已验证 ${verified} 的原生汉化、--version 启动自检和 ${displayCount} 个稳定显示面的运行审计；${coverageNote}${excluded}${platform.notesSuffix}`;
+  return `${platform.notesSubject}；未内置官方指纹和文字区位置的构建需要 node-lief；已验证 ${verified} 的原生汉化、--version 启动自检和 ${displayCount} 个稳定显示面的运行审计；${coverageNote}${excluded}${platform.notesSuffix}`;
 }
 
 function promote(config, result, platformName) {
