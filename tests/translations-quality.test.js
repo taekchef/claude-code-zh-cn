@@ -541,6 +541,27 @@ test("translations avoid legacy half-translated phrasing for key UX terms", () =
   }
 });
 
+test("2.1.353 help explains the examples without translating CLI or SDK identifiers", () => {
+  const entries = loadTranslations();
+  const text = fragment => {
+    const entry = entries.find(({ en }) => en.includes(fragment));
+    assert.ok(entry, fragment);
+    return entry.zh;
+  };
+  const bare = text("the hooks of your organization's managed plugins");
+  for (const option of ["--system-prompt[-file]", "--append-system-prompt[-file]", "--add-dir", "CLAUDE.md", "--mcp-config", "--settings", "--agents", "--plugin-dir"]) {
+    assert.ok(bare.includes(option), option);
+  }
+  assert.match(bare, /指定系统提示词.*追加提示词/);
+  assert.match(text("Files to download at startup."), /文件标识:相对路径.*--file file_abc:doc\.txt file_def:img\.png/);
+  const forward = text("Forward subagent text and thinking blocks");
+  assert.match(forward, /子代理.*思考.*助手或用户.*parent_tool_use_id.*--print.*--output-format=stream-json/);
+  assert.doesNotMatch(forward, /subagent|thinking/);
+  assert.match(text("Turn on prompt suggestions."), /输入建议.*prompt_suggestion/);
+  assert.match(text("Install a plugin from available"), /插件名@市场名/);
+  assert.match(text("no-plugin baseline arm). It loads the plugin"), /插件名@市场名/);
+});
+
 test("translations use Chinese marketplace wording while preserving commands and IDs", () => {
   const allowlist = new Set([" · ./path/to/marketplace"]);
 

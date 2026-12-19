@@ -694,6 +694,7 @@
       ],
       "allowedEnglishTerms": [
         "Claude Code",
+        "Claude in Chrome",
         "Claude",
         "Anthropic",
         "Agent",
@@ -725,6 +726,8 @@
         "stable",
         "latest",
         "stream-json",
+        "parent_tool_use_id",
+        "prompt_suggestion",
         "low",
         "medium",
         "high",
@@ -734,8 +737,7 @@
       "allowedEnglishLineRegexes": [
         "^\\s*[a-z][a-z0-9-]*(\\|[a-z][a-z0-9-]*)?(\\s+\\[[^\\]]+\\])?$",
         "^\\s*claude\\s+.*$",
-        "^\\s*--file\\s+file_[a-z]+:[A-Za-z0-9_.-]+(?:\\s+file_[a-z]+:[A-Za-z0-9_.-]+)?[）)]?$",
-        "^\\s*file_[a-z]+:[A-Za-z0-9_.-]+[）)]?$"
+        "^\\s*(?:--file\\s+)?file_[a-z]+:[A-Za-z0-9_.-]+(?:\\s+file_[a-z]+:[A-Za-z0-9_.-]+)*[）)]?$"
       ],
       "minEnglishWords": 2,
       "maxUntranslatedLines": 0

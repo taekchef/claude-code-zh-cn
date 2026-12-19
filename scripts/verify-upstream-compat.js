@@ -877,7 +877,8 @@ function hasCjk(text) {
 function removeAllowedEnglishTerms(text, audit) {
   let result = text;
   for (const term of audit.allowedEnglishTerms) {
-    result = result.replace(new RegExp(escapeRegExp(term), "gi"), " ");
+    // 只移除完整术语，避免 PR 把 --system-prompt 和 prompt_suggestion 拆成英文残片。
+    result = result.replace(new RegExp(`\\b${escapeRegExp(term)}\\b`, "gi"), " ");
   }
   return result;
 }
@@ -907,7 +908,8 @@ function isLikelyUntranslatedLine(line, audit, allowedLineRegexes) {
     .replace(/[\u3400-\u9fff]+/g, " ")
     .replace(/[{}[\]():,|=+*#$\\]/g, " ");
 
-  const words = scrubbed.match(/[A-Za-z][A-Za-z']{2,}/g) || [];
+  // is、in、or 和 to 也是下方识别中英文混排的词，不能在分词时丢掉。
+  const words = scrubbed.match(/[A-Za-z][A-Za-z']+/g) || [];
   const naturalWords = words.filter((word) => word !== word.toUpperCase());
   if (naturalWords.length < audit.minEnglishWords) {
     return false;
