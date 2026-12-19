@@ -567,6 +567,7 @@ printf 1
     `} else if (cmd === "repack") {\n  fs.appendFileSync(${JSON.stringify(repackCountFile)}, "1\\n");\n  fs.copyFileSync(process.argv[4], process.argv[3]);`
   );
   fs.writeFileSync(path.join(pluginRoot, "bun-binary-io.js"), helper);
+  require("./fixture-patch-index.js")(pluginRoot);
 
   const runHook = (stateRoot) => new Promise((resolve, reject) => {
     const child = spawn("bash", [hookPath], {
@@ -1333,6 +1334,7 @@ printf '1'
 `
   );
   fs.chmodSync(path.join(pluginRoot, "patch-cli.sh"), 0o755);
+  require("./fixture-patch-index.js")(pluginRoot);
 
   fs.writeFileSync(fakeBinary, nativeShellFixture("2.1.112", "UPGRADED"));
   fs.writeFileSync(backupBinary, "// Version: 2.1.110\nOLD BACKUP\n");
@@ -1390,6 +1392,7 @@ printf '1'
 `
   );
   fs.chmodSync(path.join(pluginRoot, "patch-cli.sh"), 0o755);
+  require("./fixture-patch-index.js")(pluginRoot);
 
   fs.writeFileSync(fakeBinary, nativeShellFixture("2.1.123"));
   fs.chmodSync(fakeBinary, 0o755);
@@ -1442,6 +1445,7 @@ test("session-start patches verified Linux x64 without provisional fallback", ()
     `#!/usr/bin/env bash\nprintf '\nPATCHED-LINUX\n' >> "$1"\nprintf '1'\n`,
     { mode: 0o755 }
   );
+  require("./fixture-patch-index.js")(pluginRoot);
   fs.writeFileSync(fakeBinary, nativeShellFixture("2.1.220"), { mode: 0o755 });
   fs.symlinkSync(fakeBinary, path.join(fakeBin, "claude"));
 
@@ -1518,6 +1522,7 @@ printf '1'
 `
   );
   fs.chmodSync(path.join(pluginRoot, "patch-cli.sh"), 0o755);
+  require("./fixture-patch-index.js")(pluginRoot);
 
   fs.writeFileSync(fakeBinary, "// Version: 2.1.140\nORIGINAL\n");
   fs.writeFileSync(backupBinary, "// Version: 2.1.140\nCLEAN BACKUP\n");
@@ -1600,6 +1605,7 @@ printf '1'
 `
   );
   fs.chmodSync(path.join(pluginRoot, "patch-cli.sh"), 0o755);
+  require("./fixture-patch-index.js")(pluginRoot);
 
   fs.writeFileSync(fakeBinary, nativeShellFixture("2.1.175", "ORIGINAL"));
   fs.writeFileSync(backupBinary, cleanBackup);
@@ -1790,6 +1796,7 @@ printf 'invoked' > ${JSON.stringify(invokedFile)}
 `
   );
   fs.chmodSync(path.join(pluginRoot, "patch-cli.sh"), 0o755);
+  require("./fixture-patch-index.js")(pluginRoot);
 
   fs.writeFileSync(fakeBinary, "// Version: 2.1.112\nORIGINAL\n");
   fs.chmodSync(fakeBinary, 0o755);

@@ -113,6 +113,8 @@ claude plugin marketplace add --scope user https://github.com/taekchef/claude-co
 claude plugin install cc-zh-cn@claude-code-zh-cn --scope user
 ```
 
+插件会按**当前平台和实际运行的 CC 版本**选择随包提供的补丁。升级或降级 CC 后，重新打开一次会话即可重新匹配，无需手选插件版本或另装启动器。已收录的历史版本使用对应的规则，补丁不完整时保留原程序。未收录的原生版本仍须通过本机副本自检。
+
 安装或更新后，正常打开一次 `claude`，等插件加载完成再退出。Windows 请关闭所有 Claude Code 窗口，稍等几秒。随后直接在终端运行 **`claude doctor`** 或 **`claude plugin validate .`** 即可看到中文提示，无需加前缀或安装启动器。
 
 这项功能适用于已核验的官方原生版 `2.1.352`（macOS arm64、Linux x64 glibc、Windows x64）。插件会备份并更新本机程序里的显示文字。部分错误详情和状态值与 JSON 共用，仍显示英文。[查看终端示例和会话内完整报告](./docs/dynamic-cli-2.1.352.md#直接用原来的终端命令)
@@ -207,7 +209,7 @@ macOS arm64 的 Claude Code `2.1.296` 显示模块包含 `using` 语法，界面
 > - **macOS / Windows 版本号不是运行门禁**：高于已知 native 下限、且仍能被识别的新版会先在本机临时副本上翻译并执行启动自检；通过后才替换。已有词条继续中文，新文案原样保留英文。
 > - **Linux 本机验证**：Linux x64 glibc 的未收录版本先按程序结构和启动自检验证；不支持 arm64、musl，不代表未来版本全量兼容。
 > - **失败不伤 CLI**：补丁、重打包或启动自检任一步失败，都会保留或恢复原文件；失败只影响中文覆盖，不影响 Claude Code 使用。
-> - **Windows** 请正常退出所有 Claude Code 窗口。用户范围的 Marketplace 插件会在退出后处理已核验的官方 2.1.352。已安装启动器的用户仍可在下次启动时自动完成自检和汉化。
+> - **Windows** 请正常退出所有 Claude Code 窗口。用户范围的 Marketplace 插件会在退出后核对版本与官方程序的 SHA-256，再应用匹配的补丁。部分旧版仍需 node-lief。已安装启动器的用户仍可在下次启动时自动完成自检和汉化。
 > - **格式变化才停手**：如果未来版本不再是可识别的 native 格式、依赖缺失、提取失败或启动自检失败，只跳过 Layer 4，Layer 1~3 继续生效。
 > - **矩阵只记录证据**：纯上游兼容证据可以更新支持矩阵，不要求插件升版；只有插件代码、翻译或 manifest 变化才发布新版。
 > - **已验证版本完整清单**（含个别未收录版本）见 [docs/support-matrix.md](./docs/support-matrix.md)，由脚本自动生成。

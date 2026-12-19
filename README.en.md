@@ -112,6 +112,8 @@ claude plugin marketplace add --scope user https://github.com/taekchef/claude-co
 claude plugin install cc-zh-cn@claude-code-zh-cn --scope user
 ```
 
+The plugin selects a bundled patch for the running Claude Code version and platform. After an upgrade or downgrade, open a new session to select the matching patch. No separate launcher or manual plugin version selection is required. Missing or damaged registered patches leave the executable unchanged. Unlisted native builds still require a local self-check. Older native builds may require node-lief.
+
 After installing or updating the plugin, open `claude` once, let the plugin load, then exit. On Windows, close all Claude Code windows and wait a few seconds. Run **`claude doctor`** or **`claude plugin validate .`** directly in your terminal to see Chinese labels and results. No prefix or extra launcher is required.
 
 This works on verified official 2.1.352 builds for macOS arm64, Linux x64 glibc and Windows x64. The plugin backs up the executable and updates its display text. Some details shared with JSON stay in English. In-session reports such as `/zh doctor` still provide fuller translations, even in English mode. See the [report examples](./docs/dynamic-cli-2.1.352.md#直接用原来的终端命令).

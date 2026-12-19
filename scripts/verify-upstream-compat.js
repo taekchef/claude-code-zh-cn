@@ -12,7 +12,6 @@ const isWindows = process.platform === "win32";
 const repoRoot = path.resolve(__dirname, "..");
 const defaultConfigPath = path.join(__dirname, "upstream-compat.config.json");
 const patchCliPath = path.join(repoRoot, "patch-cli.js");
-const patchCliShellPath = path.join(repoRoot, "patch-cli.sh");
 const binaryIoPath = path.join(repoRoot, "bun-binary-io.js");
 const translationsPath = path.join(repoRoot, "cli-translations.json");
 
@@ -613,7 +612,10 @@ function runNativeVerification(config, args, version, packageDir, kind) {
   const patchedBinary = path.join(tmpDir, args.nativeWindowsX64 ? "claude-patched.exe" : "claude-patched");
 
   try {
-    const detectOutput = execFile("node", [binaryIoPath, "detect", binaryPath], {
+    const patch = require("./version-patches.js").selectPatch(repoRoot, expectedPlatform, version);
+    const selectedIo = path.join(patch.root, "bun-binary-io.js");
+    const selectedTranslations = args.translations || path.join(patch.root, "cli-translations.json");
+    const detectOutput = execFile("node", [selectedIo, "detect", binaryPath], {
       cwd: repoRoot,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
@@ -629,7 +631,7 @@ function runNativeVerification(config, args, version, packageDir, kind) {
       });
     }
 
-    const container = execFile("node", [binaryIoPath, "probe", binaryPath], {
+    const container = execFile("node", [selectedIo, "probe", binaryPath], {
       cwd: repoRoot, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"],
     }).trim();
     fs.copyFileSync(binaryPath, patchedBinary);
@@ -637,34 +639,34 @@ function runNativeVerification(config, args, version, packageDir, kind) {
     let patchCount, bytecodePatch, bytecodeLifecycle;
     let residue = [], missingRequired = [];
     if (container === "bytecode") {
-      const engine = path.join(repoRoot, "scripts", "patch-bytecode.js");
+      const engine = path.join(patch.root, "scripts", "patch-bytecode.js");
       const hash = file => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
       const originalHash = hash(patchedBinary);
       const emptyTranslations = path.join(tmpDir, "empty-translations.json");
       fs.writeFileSync(emptyTranslations, "[]");
       const noMatch = spawnFile("node", [engine, "patch", patchedBinary, emptyTranslations, "--json", "--main-table-only"], { encoding: "utf8" });
       if (noMatch.status === 0 || hash(patchedBinary) !== originalHash) fail("bytecode no-match must fail without changing the executable");
-      bytecodePatch = JSON.parse(execFile("node", [engine, "patch", patchedBinary, args.translations || translationsPath, "--json"], {
+      bytecodePatch = JSON.parse(execFile("node", [engine, "patch", patchedBinary, selectedTranslations, "--json"], {
         cwd: repoRoot, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"],
       }));
       patchCount = bytecodePatch.patched;
       const patchedHash = hash(patchedBinary);
-      const repeated = JSON.parse(execFile("node", [engine, "patch", patchedBinary, args.translations || translationsPath, "--json"], { encoding: "utf8" }));
+      const repeated = JSON.parse(execFile("node", [engine, "patch", patchedBinary, selectedTranslations, "--json"], { encoding: "utf8" }));
       if (repeated.changed !== false || hash(patchedBinary) !== patchedHash) fail("repeated bytecode patch changed the executable");
       bytecodeLifecycle = { noMatch: "ok", repeat: "ok", originalHash };
     } else {
-      execFile("node", [binaryIoPath, "extract", binaryPath, extractedJs], {
+      execFile("node", [selectedIo, "extract", binaryPath, extractedJs], {
         cwd: repoRoot, stdio: ["ignore", "ignore", "pipe"],
       });
       const original = fs.readFileSync(extractedJs, "utf8");
-      const patchOutput = execFile("bash", [patchCliShellPath, extractedJs], {
+      const patchOutput = execFile("bash", [path.join(patch.root, "patch-cli.sh"), extractedJs], {
         cwd: repoRoot, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"],
       }).trim();
       patchCount = Number.parseInt(patchOutput || "0", 10) || 0;
       const patched = fs.readFileSync(extractedJs, "utf8");
       residue = collectResidue(patched, config.checks);
       missingRequired = collectMissingRequired(original, patched, config.checks);
-      execFile("node", [binaryIoPath, "repack", patchedBinary, extractedJs], {
+      execFile("node", [selectedIo, "repack", patchedBinary, extractedJs], {
         cwd: repoRoot, stdio: ["ignore", "ignore", "pipe"],
       });
     }
@@ -723,6 +725,12 @@ function runNativeVerification(config, args, version, packageDir, kind) {
       }
     }
 
+    const marketplace = args.verifyInstall && patch.verified
+      ? require("./verify-marketplace-install.js").verifyMarketplace({
+          source: binaryPath, version, platform: expectedPlatform, workDir: tmpDir, env: process.env,
+        })
+      : undefined;
+
     return {
       version,
       kind,
@@ -731,6 +739,7 @@ function runNativeVerification(config, args, version, packageDir, kind) {
       residue,
       missingRequired,
       nativeVerification: {
+        patchSet: patch.id, marketplace,
         packageName: resolvePackageName(config, args, version),
         platform: expectedPlatform,
         detect: detectOutput.split(":")[0],
