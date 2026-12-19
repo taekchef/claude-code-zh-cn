@@ -2,6 +2,15 @@ name: CI
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: "按需复验指定的原生 CC 版本，留空则验证当前支持版"
+        required: false
+        type: string
+      upgrade:
+        description: "同时验证跨版本升级"
+        type: boolean
+        default: false
   pull_request:
     branches: [main]
 
@@ -17,7 +26,10 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
+      upgrade: ${{ steps.plan.outputs.upgrade }}
       scope: ${{ steps.plan.outputs.scope }}
+      docs: ${{ steps.plan.outputs.docs }}
+      website: ${{ steps.plan.outputs.website }}
       linux: ${{ steps.plan.outputs.linux }}
       macos: ${{ steps.plan.outputs.macos }}
       windows: ${{ steps.plan.outputs.windows }}
@@ -27,6 +39,8 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
       - id: plan
+        env:
+          CI_NATIVE_VERSION: ${{ inputs.version }}
         run: node scripts/ci-plan.js >> "$GITHUB_OUTPUT"
 
   test:
@@ -54,8 +68,12 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: node scripts/check-pr-autoclose-keywords.js --body-env PR_BODY
 
-      - name: Check documentation and website
-        if: needs.changes.outputs.scope == 'docs'
+      - name: Check analytics dashboard and database
+        if: needs.changes.outputs.scope == 'analytics'
+        run: node --test tests/analytics.test.js
+
+      - name: Check documentation
+        if: needs.changes.outputs.docs == 'true'
         run: |
           node scripts/check-pr-autoclose-keywords.js
           node scripts/check-support-boundary.js
@@ -63,6 +81,10 @@ jobs:
           node scripts/sync-doc-derived-counts.js --check
           # These tests read CONTRIBUTING.md and the MCP help fixture under docs/.
           node --test tests/preflight.test.js tests/native-display-localization.test.js
+
+      - name: Check website and generated catalog
+        if: needs.changes.outputs.website == 'true'
+        run: |
           test -s site/index.html
           test -s site/catalog.js
           for file in site/*.js; do node --check "$file"; done
@@ -70,16 +92,16 @@ jobs:
           git diff --exit-code -- site/catalog.js
 
       - name: Run PR preflight
-        if: github.event_name == 'pull_request' && needs.changes.outputs.scope != 'docs'
+        if: github.event_name == 'pull_request' && needs.changes.outputs.scope != 'docs' && needs.changes.outputs.scope != 'analytics'
         run: bash scripts/preflight.sh --base "${{ github.event.pull_request.base.sha }}" --skip-release-state
 
       - name: Run manual preflight
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'pull_request'
         run: bash scripts/preflight.sh --skip-payload-source --skip-release-state
 
   windows-install-smoke:
     needs: changes
-    if: needs.changes.outputs.scope != 'docs'
+    if: needs.changes.outputs.scope != 'docs' && needs.changes.outputs.scope != 'analytics'
     name: windows-install-smoke (${{ matrix.runner }})
     runs-on: ${{ matrix.runner }}
     strategy:
@@ -124,19 +146,15 @@ jobs:
         run: node scripts/verify-upstream-compat.js --skip-latest --native-linux-x64 --fail-on-skip --json --verify-install --baseline "$VERSIONS"
 
       - name: Verify upgrade through the installed launcher
-        if: needs.changes.outputs.scope == 'full'
+        if: needs.changes.outputs.upgrade == 'true' || inputs.upgrade
         shell: bash
         run: bash scripts/verify-native-upgrade.sh
 
   windows-native-compat:
     needs: changes
     if: needs.changes.outputs.windows != ''
-    name: windows-native-compat (${{ matrix.shard }})
+    name: windows-native-compat
     runs-on: windows-2022
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.changes.outputs.windows) }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -150,14 +168,14 @@ jobs:
         run: npm install --global node-lief@1.3.2
 
       - name: Verify upgrade through the installed launcher
-        if: needs.changes.outputs.scope == 'full' && matrix.shard == 0
+        if: needs.changes.outputs.upgrade == 'true' || inputs.upgrade
         shell: bash
         run: bash scripts/verify-native-upgrade.sh
 
       - name: Verify Windows native support window
         shell: powershell
         env:
-          VERSIONS: ${{ matrix.versions }}
+          VERSIONS: ${{ needs.changes.outputs.windows }}
         run: node scripts/verify-upstream-compat.js --skip-latest --native-windows-x64 --json --baseline "$env:VERSIONS" --verify-install --fail-on-skip
 
   macos-bytecode-compat:
@@ -180,6 +198,6 @@ jobs:
         run: node scripts/verify-upstream-compat.js --baseline "$VERSIONS" --skip-latest --native-macos-arm64 --fail-on-skip --json --verify-install
 
       - name: Verify upgrade through the installed launcher
-        if: needs.changes.outputs.scope == 'full'
+        if: needs.changes.outputs.upgrade == 'true' || inputs.upgrade
         shell: bash
         run: bash scripts/verify-native-upgrade.sh

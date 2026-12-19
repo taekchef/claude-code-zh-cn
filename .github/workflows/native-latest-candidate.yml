@@ -186,7 +186,7 @@ jobs:
             echo "Runtime compatibility and display-copy coverage are recorded separately; coverage partial is a warning, not a claim of complete Chinese coverage."
           } >> "$GITHUB_STEP_SUMMARY"
           node scripts/generate-plugin-support-window.js --write
-          node scripts/generate-support-matrix.js
+          node scripts/generate-support-matrix.js --recorded
           node scripts/sync-readme-support-window.js --write
           node scripts/sync-doc-derived-counts.js --write
           node scripts/check-support-boundary.js
@@ -371,7 +371,7 @@ jobs:
 
           Invoke-LoggedNode @("scripts/promote-native-candidate.js", "--candidate", "${{ steps.verify.outputs.json_path }}", "--platform", "windows", "--write")
           Invoke-LoggedNode @("scripts/generate-plugin-support-window.js", "--write")
-          Invoke-LoggedNode @("scripts/generate-support-matrix.js")
+          Invoke-LoggedNode @("scripts/generate-support-matrix.js", "--recorded")
           Invoke-LoggedNode @("scripts/sync-readme-support-window.js", "--write")
           Invoke-LoggedNode @("scripts/sync-doc-derived-counts.js", "--write")
           Invoke-LoggedNode @("scripts/check-support-boundary.js")
@@ -487,7 +487,7 @@ jobs:
           BRANCH="codex/native-latest-${VERSION}"
           if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then exit 0; fi
           node scripts/generate-plugin-support-window.js --write
-          node scripts/generate-support-matrix.js
+          node scripts/generate-support-matrix.js --recorded
           node scripts/sync-readme-support-window.js --write
           node scripts/prepare-native-release-closeout.js --native-version "$VERSION"
           node scripts/sync-doc-derived-counts.js --write
@@ -504,5 +504,5 @@ jobs:
           已运行本地预检；自动触发分支 CI。新增文案仍需审核，不代表完整中文覆盖；本 PR 不自动合并或发布。
           BODY
           gh pr create --head "$BRANCH" --base main --title "跟进 Claude Code ${VERSION} 三平台验证" --body-file /tmp/native-pr.md
-          # GITHUB_TOKEN 创建 PR 不触发 pull_request；显式运行同一提交的完整 CI。
+          # 对刚从 main 生成的单个适配提交显式触发 CI，检查新增版本和原支持上限。
           gh workflow run ci.yml --ref "$BRANCH"
