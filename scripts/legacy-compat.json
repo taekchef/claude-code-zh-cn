@@ -1,0 +1,69 @@
+{
+  "source": "https://github.com/taekchef/claude-code-zh-cn/actions/runs/50375725299",
+  "results": [
+    {
+      "version": "2.1.92",
+      "kind": "legacy",
+      "status": "pass",
+      "displayAudit": {
+        "status": "pass",
+        "commandCount": 11
+      },
+      "patchCount": 1895
+    },
+    {
+      "version": "2.1.97",
+      "kind": "legacy",
+      "status": "pass",
+      "displayAudit": {
+        "status": "pass",
+        "commandCount": 11
+      },
+      "patchCount": 1894
+    },
+    {
+      "version": "2.1.104",
+      "kind": "legacy",
+      "status": "pass",
+      "displayAudit": {
+        "status": "pass",
+        "commandCount": 11
+      },
+      "patchCount": 1870
+    },
+    {
+      "version": "2.1.107",
+      "kind": "legacy",
+      "status": "pass",
+      "displayAudit": {
+        "status": "pass",
+        "commandCount": 11
+      },
+      "patchCount": 1852
+    },
+    {
+      "version": "2.1.110",
+      "kind": "legacy",
+      "status": "pass",
+      "displayAudit": {
+        "status": "pass",
+        "commandCount": 11
+      },
+      "patchCount": 1854
+    },
+    {
+      "version": "2.1.112",
+      "kind": "legacy",
+      "status": "pass",
+      "displayAudit": {
+        "status": "pass",
+        "commandCount": 11
+      },
+      "patchCount": 1858
+    }
+  ],
+  "summary": {
+    "pass": 6,
+    "fail": 0
+  }
+}

@@ -186,7 +186,7 @@ jobs:
             echo "Runtime compatibility and display-copy coverage are recorded separately; coverage partial is a warning, not a claim of complete Chinese coverage."
           } >> "$GITHUB_STEP_SUMMARY"
           node scripts/generate-plugin-support-window.js --write
-          node scripts/generate-support-matrix.js
+          node scripts/generate-support-matrix.js --recorded
           node scripts/sync-readme-support-window.js --write
           node scripts/sync-doc-derived-counts.js --write
           node scripts/check-support-boundary.js
@@ -371,7 +371,7 @@ jobs:
 
           Invoke-LoggedNode @("scripts/promote-native-candidate.js", "--candidate", "${{ steps.verify.outputs.json_path }}", "--platform", "windows", "--write")
           Invoke-LoggedNode @("scripts/generate-plugin-support-window.js", "--write")
-          Invoke-LoggedNode @("scripts/generate-support-matrix.js")
+          Invoke-LoggedNode @("scripts/generate-support-matrix.js", "--recorded")
           Invoke-LoggedNode @("scripts/sync-readme-support-window.js", "--write")
           Invoke-LoggedNode @("scripts/sync-doc-derived-counts.js", "--write")
           Invoke-LoggedNode @("scripts/check-support-boundary.js")
@@ -487,7 +487,7 @@ jobs:
           BRANCH="codex/native-latest-${VERSION}"
           if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then exit 0; fi
           node scripts/generate-plugin-support-window.js --write
-          node scripts/generate-support-matrix.js
+          node scripts/generate-support-matrix.js --recorded
           node scripts/sync-readme-support-window.js --write
           node scripts/prepare-native-release-closeout.js --native-version "$VERSION"
           node scripts/sync-doc-derived-counts.js --write

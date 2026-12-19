@@ -68,14 +68,19 @@ test("preflight script is the local entrypoint for repo checks", () => {
   }
 });
 
-test("the support matrix generator owns the single upstream compatibility run", () => {
+test("preflight uses historical npm evidence unless real packages are explicitly requested", () => {
   const script = read(preflightScript);
   const generator = read(path.join(repoRoot, "scripts", "generate-support-matrix.js"));
   assert.doesNotMatch(script, /^run node scripts\/verify-upstream-compat\.js/m);
-  assert.equal(script.match(/^run node scripts\/generate-support-matrix\.js/gm).length, 1);
+  assert.match(script, /VERIFY_LEGACY=0/);
+  assert.match(script, /if \[ "\$VERIFY_LEGACY" -eq 1 \]; then[\s\S]*npm pack[\s\S]*else\s+step [^\n]+\n  run node scripts\/generate-support-matrix\.js --recorded\s+fi/);
   assert.match(generator, /const compatScriptPath = path\.join\(__dirname, "verify-upstream-compat\.js"\)/);
   assert.match(generator, /const args = \[compatScriptPath, "--json"\]/);
-  assert.match(generator, /const compat = runCompatMatrix\(\)/);
+  assert.match(generator, /legacy-compat\.json.*: runCompatMatrix\(\)/);
+  const recorded = spawnSync(process.execPath, ["scripts/generate-support-matrix.js", "--recorded", "--check"], {
+    cwd: repoRoot, env: { ...process.env, PATH: "" }, encoding: "utf8"
+  });
+  assert.equal(recorded.status, 0, recorded.stderr);
 });
 
 test("release-state is an explicit maintainer gate, not default contributor preflight", () => {
@@ -115,7 +120,7 @@ test("test remains mandatory when scope detection fails or only the website chan
   assert.ok(workflow.includes("node --test tests/preflight.test.js tests/native-display-localization.test.js"));
 });
 
-test("known paths select appropriate checks and unknown files retain the full native matrix", () => {
+test("all runtime paths select current native packages, including CI, installers and unknown files", () => {
   const { scopeFor, nativeVersions } = require("../scripts/ci-plan.js");
   assert.equal(scopeFor(["README.md", "site/index.html", "docs/guide.md"]), "docs");
   assert.equal(scopeFor(["analytics/src/events.mjs", "tests/analytics.test.js"]), "analytics");
@@ -124,21 +129,15 @@ test("known paths select appropriate checks and unknown files retain the full na
   assert.equal(scopeFor(["plugin/commands/zh.md", "plugin/tips/zh-CN.json"]), "current");
   for (const file of ["cli-translations.json", "install.sh", "plugin/hooks/session-start.js",
     "plugin/skills/zh-cn-setup/SKILL.md", ".github/workflows/ci.yml", "new-file"]) {
-    assert.equal(scopeFor(["README.md", file]), "full", file);
+    assert.equal(scopeFor(["README.md", file]), "current", file);
   }
-  assert.equal(scopeFor([]), "full");
+  assert.equal(scopeFor([]), "current");
   const { support } = require("../scripts/upstream-compat.config.json");
   for (const scope of ["docs", "checks", "analytics"]) assert.deepEqual(nativeVersions(scope), {});
   const current = nativeVersions("current");
   assert.equal(current.macos, support.macosNativeExperimental.ceiling);
   assert.equal(current.linux, support.linuxNativeExperimental.ceiling);
-  assert.deepEqual(current.windows, [{ shard: 0, versions: support.windowsNativeExperimental.ceiling }]);
-  const full = nativeVersions("full");
-  assert.deepEqual(full.linux.split(","), support.linuxNativeExperimental.representatives);
-  assert.deepEqual(full.macos.split(","), support.macosNativeExperimental.representatives.filter(v =>
-    v.localeCompare("2.1.242", "en", { numeric: true }) >= 0));
-  const windows = full.windows.flatMap(group => group.versions.split(","));
-  assert.deepEqual(windows.sort(), [...support.windowsNativeExperimental.representatives].sort());
+  assert.equal(current.windows, support.windowsNativeExperimental.ceiling);
 });
 
 test("mixed edits retain website and analytics coverage without triggering unrelated installation checks", () => {
@@ -148,63 +147,39 @@ test("mixed edits retain website and analytics coverage without triggering unrel
   assert.deepEqual(planFor([analytics, "site/index.html", "README.md"]), { scope: "analytics", docs: true, website: true });
   assert.deepEqual(planFor(["docs/guide.md"]), { scope: "docs", docs: true, website: true });
   const mixed = planFor(["site/catalog.js", "plugin/scripts/usage.js", analytics]);
-  assert.equal(mixed.scope, "sample");
+  assert.equal(mixed.scope, "current");
   assert.equal(mixed.website, true);
   assert.equal(mixed.docs, false);
   assert.equal(planFor(["verbs/zh-CN.json"]).website, true);
   assert.equal(planFor(["cli-translations.json"]).website, true);
 });
 
-test("ordinary fixes cover both ends of each platform's tested window; patching and setup still run every version", () => {
-  const { scopeFor, nativeVersions } = require("../scripts/ci-plan.js");
-  const checks = ["AGENTS.md", "scripts/verify-native-install.js", "scripts/verify-upstream-compat.js"];
-  assert.equal(scopeFor(checks), "sample");
-  assert.equal(scopeFor(["plugin/scripts/session-report.js", "plugin/commands/zh.md", "tests/session-report.test.js"]), "sample");
-  assert.equal(scopeFor(["plugin/scripts/usage.js", "analytics/src/metrics.mjs"]), "sample");
-  for (const file of ["plugin/scripts/patch-bytecode.js", "bun-binary-io.js", "plugin/bin/claude-launcher", "install.ps1", "scripts/ci-plan.js"]) {
-    assert.equal(scopeFor([...checks, file]), "full", file);
-  }
-  const sample = nativeVersions("sample");
-  const full = nativeVersions("full");
-  for (const os of ["linux", "macos"]) {
-    const versions = full[os].split(",");
-    assert.equal(sample[os], [versions[0], versions.at(-1)].join(","));
-  }
-  const { representatives } = require("../scripts/upstream-compat.config.json").support.windowsNativeExperimental;
-  assert.deepEqual(sample.windows, [{ shard: 0, versions: [representatives[0], representatives.at(-1)].join(",") }]);
-});
-
-test("version promotion includes every addition and the previously verified ceiling, even across gaps", () => {
-  const { scopeFor, nativeVersions } = require("../scripts/ci-plan.js");
+test("new versions run once per supported platform without repeating the previous ceiling", () => {
+  const { planFor } = require("../scripts/ci-plan.js");
   const next = require("../scripts/upstream-compat.config.json");
   const base = structuredClone(next);
-  const files = ["scripts/upstream-compat.config.json", "plugin/support-window.json", "docs/support-matrix.md",
-    "plugin/manifest.json", "plugin/.claude-plugin/plugin.json", "cli-translations.json", "plugin/cli-translations.json"];
   for (const platform of ["macos", "windows"]) {
     const entry = base.support[platform + "NativeExperimental"];
     entry.representatives.splice(-2);
     entry.ceiling = entry.representatives.at(-1);
-    entry.excluded = entry.excluded.filter(v => v.localeCompare(entry.ceiling, "en", { numeric: true }) < 0);
-    entry.verification = entry.verification.split(" · ").slice(0, -2).join(" · ");
   }
-  assert.equal(scopeFor(files, base, next), "candidate");
-  const plan = nativeVersions("candidate", base, next);
-  assert.equal(plan.macos, next.support.macosNativeExperimental.representatives.slice(-3).join(","));
+  const plan = planFor(["scripts/upstream-compat.config.json", "scripts/patch-aot.js"], base, next);
+  assert.equal(plan.macos, next.support.macosNativeExperimental.representatives.slice(-2).join(","));
+  assert.equal(plan.windows, next.support.windowsNativeExperimental.representatives.slice(-2).join(","));
   assert.equal(plan.linux, next.support.linuxNativeExperimental.ceiling);
-  assert.deepEqual(plan.windows, [{ shard: 0, versions: next.support.windowsNativeExperimental.representatives.slice(-3).join(",") }]);
-  assert.equal(scopeFor([...files, "scripts/patch-aot.js"], base, next), "full");
-  assert.equal(scopeFor(files, next, next), "full");
-  for (const change of [
-    c => c.support.macosNativeExperimental.representatives.shift(),
-    c => c.support.windowsNativeExperimental.excluded.shift(),
-    c => c.support.linuxNativeExperimental.requires.push("new dependency"),
-    c => c.checks.displayAudit.commands.pop(),
-    c => c.support.windowsNativeExperimental.verification = "rewritten",
-  ]) {
-    const edited = structuredClone(next);
-    change(edited);
-    assert.equal(scopeFor(files, base, edited), "full");
+});
+
+test("manual reproduction selects the exact version only on verified platforms", () => {
+  const { nativeVersions } = require("../scripts/ci-plan.js");
+  const config = { support: {} };
+  for (const os of ["windows", "macos", "linux"]) {
+    config.support[os + "NativeExperimental"] = { ceiling: "2.2.0", representatives: os === "windows" ? ["2.1.1", "2.2.0"] : ["2.2.0"] };
   }
+  assert.deepEqual(nativeVersions("current", null, config, "2.1.1"), { windows: "2.1.1" });
+  assert.throws(() => nativeVersions("current", null, config, "2.1.2"), /No verified platform/);
+  assert.throws(() => nativeVersions("current", null, config, "2.1.1\nlinux=2.1.2"), /Invalid/);
+  config.support.linuxNativeExperimental.ceiling = "2.2.1";
+  assert.throws(() => nativeVersions("current", null, config), /unverified/);
 });
 
 test("only pull requests and single-commit candidate automation use the first-parent diff", () => {
@@ -217,9 +192,11 @@ test("only pull requests and single-commit candidate automation use the first-pa
   assert.equal(useChangedFiles({ ...bot, GITHUB_EVENT_NAME: "schedule" }), false);
 });
 
-test("weekly regression runs preflight and the analytics shortcut has its own test", () => {
+test("no weekly reruns, explicit reproduction, analytics stays independent", () => {
   const workflow = read(ciWorkflow);
-  assert.match(workflow, /^  schedule:\s*(?:#.*\s*)?- cron:/m);
+  assert.doesNotMatch(workflow, /^  schedule:|matrix\.shard|scope == 'full'/m);
+  assert.match(workflow, /CI_NATIVE_VERSION: .*inputs\.version/);
+  assert.equal(workflow.match(/outputs\.upgrade == 'true' \|\| inputs\.upgrade/g).length, 3);
   assert.match(workflow, /if: github\.event_name != 'pull_request'\s+run: bash scripts\/preflight\.sh --skip-payload-source/);
   assert.match(workflow, /if: needs\.changes\.outputs\.scope == 'analytics'\s+run: node --test tests\/analytics\.test\.js/);
 });
