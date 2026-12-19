@@ -84,6 +84,35 @@ test("duplicates, late revisions, immutable source, one milestone, no raw identi
   assert.doesNotMatch(JSON.stringify(r),new RegExp(saved.subject+"|"+a.install_id+"|subject|install_id"));
 });
 
+test("direct market acquisition and upgrades stay distinct, including retries, old clients and filters",async t=>{
+  const {post,get}=setup(t);
+  const old=event({channel:"unknown",method:"unknown",fresh:0,ready:1,day:shift(today(),-2)});
+  const viaMarket={upgrade:"market",upgrade_channel:"market"};
+  const market=event({channel:"market",method:"market",active:1,sessions:1,first_active:1});
+  for (const bad of [{...market,...viaMarket},{...market,method:"bash"},{...old,upgrade:"market"},
+    {...old,...viaMarket,upgrade_channel:"readme"},{...old,...viaMarket,upgrade:"private/path"},
+    {...old,upgrade:"bash",upgrade_channel:"__proto__"}]) {
+    assert.equal((await post(bad)).status,422);
+  }
+  const next={...old,...viaMarket,day:shift(today(),-1),version:"2.29.0"};
+  const latest={...old,day:today(),upgrade:"powershell",upgrade_channel:"web",version:"2.30.0"};
+  const other=event({...viaMarket,channel:"readme",fresh:0,ready:1});
+  for(const row of [market,old,latest,next,latest,other,{...old,day:today(),rev:2,version:"2.30.0"}]) {
+    assert.equal((await post(row)).status,204);
+  }
+  assert.equal((await post({...latest,rev:3,channel:"web"})).status,409);
+  const result=await (await get()).json();
+  assert.deepEqual([result.summary.received,result.summary.fresh,result.summary.upgraded],[3,1,2]);
+  assert.equal(result.channels.find(r=>r.id==="unknown").upgraded,1);
+  assert.deepEqual(result.upgrades,[
+    {channel:"market",method:"market",installs:1},{channel:"web",method:"powershell",installs:1}
+  ]);
+  const direct=await (await get("&channel=market&method=market")).json();
+  assert.deepEqual([direct.summary.fresh,direct.summary.upgraded,direct.upgrades],[1,0,[]]);
+  const readme=await (await get("&channel=readme")).json();
+  assert.deepEqual(readme.upgrades,[{channel:"market",method:"market",installs:1}]);
+});
+
 test("D7 is exact, activation allows day 6, excludes day 7 and immature installs",async t=>{
   const {DB}=setup(t);
   const insert=DB.sql.prepare(upsert);
@@ -103,9 +132,13 @@ test("SQL stays within D1 compound limits and matches the per-install calculatio
   const {DB}=setup(t);
   const rows=simulate(), insert=DB.sql.prepare(upsert);
   for (const r of rows) insert.run(...rowValues(r.subject,r));
-  for (const [n,filter] of [[7,{}],[14,{os:"win"}],[30,{channel:"readme"}],[42,{}],[30,{method:"market",os:"linux"}]]) {
+  for (const [n,filter] of [[7,{}],[14,{os:"win"}],[30,{channel:"readme"}],[42,{}],[30,{method:"market",os:"linux"}],[30,{channel:"market"}]]) {
     const expected=report(rows,"2026-12-17",n,filter);
     const sql=await aggregate(DB,"2026-12-17",n,filter);
+    const route=r=>r.channel+"/"+r.method;
+    const byRoute=(a,b)=>route(a).localeCompare(route(b));
+    assert.deepEqual(sql.upgrades.sort(byRoute),expected.upgrades.sort(byRoute));
+    assert.equal(sql.upgrades.reduce((sum,r)=>sum+r.installs,0),sql.summary.upgraded);
     for (const key of ["summary","previous","daily","cohorts","hist","week","month"]) {
       assert.deepEqual(sql[key],expected[key],key+" "+n);
     }
@@ -135,7 +168,7 @@ test("plugin → HTTP → worker → SQLite → private aggregate", {skip:!exist
   const url="http://127.0.0.1:"+server.address().port;
   const options={env:{HOME:home,USERPROFILE:home,CLAUDE_CONFIG_DIR:home,SystemRoot:process.env.SystemRoot||""}};
   const run=(...args)=>promisify(execFile)(process.execPath,[script,...args],options);
-  await run("installed","bash","web");
+  await run("installed","bash","web","new");
   await run("enable",url);
   const proc=execFile(process.execPath,[join(plugin,"hooks/user-prompt-submit.js")],options);
   proc.stdin.end(JSON.stringify({prompt:"not for storage",session_id:"local-session"}));

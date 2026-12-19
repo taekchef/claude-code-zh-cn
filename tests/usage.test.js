@@ -68,7 +68,7 @@ test("default-on notice before first ordinary submission, never inside model con
   assert.ok(offer.includes(f.url));
   assert.match(offer, /默认开启.*\/zh stats off/);
   assert.match(offer, /docs\/usage-statistics\.md/);
-  await f.cli("installed", "bash", "web");
+  await f.cli("installed", "bash", "web", "new");
   await f.submit({ prompt: "before startup" });
   assert.equal((await f.view()).waitingForSubmit, true);
   const start = await f.start();
@@ -97,8 +97,8 @@ test("marketplace: opt out before submission, persist through reinstall, explici
   assert.match((await f.start({ source: "resume" })).systemMessage, /默认开启/);
   assert.match(await f.command("/cc-zh-cn:zh stats OFF"), /已关闭/);
   await f.cli("uninstall");
-  assert.equal(await f.cli("is-new", f.plugin), "no");
-  await f.cli("installed", "powershell", "partner");
+  assert.equal(await f.cli("install-kind", f.plugin), "existing");
+  await f.cli("installed", "powershell", "partner", "new");
   assert.equal(await f.cli("offer"), "");
   assert.doesNotMatch((await f.start()).systemMessage || "", /统计/);
   await f.submit({ prompt: "ignored" });
@@ -142,7 +142,7 @@ test("no automatic reporting without a notice for this recipient, or while pause
   }
   for (const event of [{ source: "compact" }, { agent_type: "child" }]) await f.start(event);
   assert.equal(fs.existsSync(path.dirname(f.consent)), false);
-  await f.cli("installed", "powershell", "partner");
+  await f.cli("installed", "powershell", "partner", "new");
   await f.start();
   await f.submit({ prompt: "ignored" }, { CCZH_TELEMETRY: "0" });
   const serviceFile = path.join(f.copy, "usage-service.json");
@@ -160,10 +160,10 @@ test("local receipt is stable and untrusted URLs never enable", async t => {
   const f = await fixture(t);
   assert.equal(await f.submit({ prompt: "never-upload", session_id: "A" }), "{}");
   assert.equal(fs.existsSync(f.consent), false);
-  assert.equal(await f.cli("is-new", f.plugin), "yes");
-  await f.cli("installed", "bash", "web");
-  await f.cli("installed", "powershell", "partner");
-  assert.equal(await f.cli("is-new", f.plugin), "no");
+  assert.equal(await f.cli("install-kind", f.plugin), "new");
+  await f.cli("installed", "bash", "web", "new");
+  await f.cli("installed", "powershell", "partner", "new");
+  assert.equal(await f.cli("install-kind", f.plugin), "existing");
   assert.equal(fs.existsSync(f.consent), false);
   for (const url of ["http://example.org", "https://a:pw@localhost", "https://example.org/private"]) {
     await f.run(f.usage, ["enable", url], null, {}, 1);
@@ -247,7 +247,7 @@ test("marketplace or legacy settings preclude counting a new installation", asyn
   const f = await fixture(t);
   fs.mkdirSync(f.cfg, { recursive: true });
   fs.writeFileSync(path.join(f.cfg, "settings.json"), '{"enabledPlugins":{"cc-zh-cn@claude-code-zh-cn":true}}');
-  assert.equal(await f.cli("is-new", f.plugin), "no");
+  assert.equal(await f.cli("install-kind", f.plugin), "existing");
   await f.cli("enable", f.url);
   assert.equal(f.requests.length, 0);
   fs.writeFileSync(f.consent, "{bad json");
@@ -274,4 +274,137 @@ test("startup and fallback only count on real session entry", { skip: process.pl
   await f.cli("flush");
   const d = (await f.view()).days[0];
   assert.deepEqual([d.ready, d.fallback, d.active], [1, 1, 0]);
+});
+
+function registerMarket(f, fields = {}) {
+  const now = new Date().toISOString();
+  const version = JSON.parse(fs.readFileSync(path.join(f.copy, "manifest.json"), "utf8")).version;
+  fs.mkdirSync(path.join(f.cfg, "plugins"), { recursive: true });
+  fs.writeFileSync(path.join(f.cfg, "plugins/installed_plugins.json"), JSON.stringify({
+    version: 2, plugins: { "cc-zh-cn@claude-code-zh-cn": [
+      { scope: "user", installPath: f.copy, version, installedAt: now, lastUpdated: now, ...fields }
+    ] }
+  }));
+}
+
+test("direct marketplace: matching registration, first submission, no registry details sent", async t => {
+  const f = await fixture(t);
+  registerMarket(f, { projectPath: "/private/project", gitCommitSha: "private-commit" });
+  await f.start();
+  assert.equal(f.requests.length, 0);
+  assert.equal(fs.existsSync(f.consent), false);
+  await f.submit({prompt:"hello",session_id:"one"});
+  await f.cli("flush");
+  const {body:r} = f.requests.at(-1);
+  assert.deepEqual([r.channel,r.method,r.fresh,r.upgrade], ["market","market",1,undefined]);
+  assert.doesNotMatch(JSON.stringify(r), /installPath|installedAt|lastUpdated|sandbox|private-|projectPath/);
+  await f.cli("disable");
+  await f.cli("enable",f.url);
+  await f.submit({prompt:"re-enabled"});
+  assert.equal((await f.view()).days[0].fresh,0);
+});
+
+test("marketplace update before first report does not become a fresh install", async t => {
+  const f = await fixture(t);
+  registerMarket(f, {installedAt:"2025-04-03T04:00:00Z"});
+  await f.start();
+  await f.submit({prompt:"hello"});
+  await f.cli("flush");
+  const {body:r} = f.requests.at(-1);
+  assert.deepEqual([r.channel,r.method,r.fresh,r.upgrade,r.upgrade_channel,r.first_active],
+    ["unknown","market",0,"market","market",1]);
+  await f.cli("disable");
+  await f.cli("enable",f.url);
+  await f.submit({prompt:"re-enabled"});
+  assert.equal((await f.view()).days[0].upgrade,undefined);
+});
+
+test("absent dates, stale registry, script registrations and scripts with attribution", async t => {
+  for (const [kind,fields,expected] of [
+    ["missing dates",{installedAt:null,lastUpdated:null},["market","unknown",0]],
+    ["wrong copy",{installPath:"/other"},["unknown","unknown",0]],
+    ["stale version",{version:"0.0.1"},["unknown","unknown",0]],
+    ["legacy",{},["unknown","unknown",0]],
+    ["script",{},["powershell","partner",1]],
+  ]) {
+    const f = await fixture(t);
+    registerMarket(f,fields);
+    if (kind === "legacy") {
+      fs.mkdirSync(f.plugin);
+      fs.writeFileSync(path.join(f.plugin,".source-repo"),"private-repo");
+    }
+    if (kind === "script") await f.cli("installed","powershell","partner", "new");
+    await f.start();
+    await f.submit({prompt:"hello"});
+    const r=(await f.view()).days[0];
+    assert.deepEqual([r.method,r.channel,r.fresh],expected,kind);
+    assert.equal(r.upgrade,undefined);
+  }
+});
+
+test("script upgrade retains identity, original attribution and queue through a same-day update", async t => {
+  const f = await fixture(t);
+  fs.mkdirSync(f.plugin,{recursive:true});
+  const manifest=path.join(f.plugin,"manifest.json");
+  fs.copyFileSync(path.join(f.copy,"manifest.json"),manifest);
+  assert.equal(await f.cli("install-kind",f.plugin),"existing");
+  fs.writeFileSync(manifest,JSON.stringify({version:"99.0.0"}));
+  assert.equal(await f.cli("install-kind",f.plugin),"existing");
+  fs.writeFileSync(manifest,JSON.stringify({version:"2.9.0"}));
+  assert.equal(await f.cli("install-kind",f.plugin),"upgrade");
+  await f.cli("enable",f.url);
+  f.server.reply=503;
+  await f.submit({prompt:"before",session_id:"A"});
+  const s=JSON.parse(fs.readFileSync(f.consent,"utf8"));
+  s.channel="web";s.method="bash";
+  delete s.lastVersion;
+  s.days[0].version="2.9.0";
+  fs.writeFileSync(f.consent,JSON.stringify(s));
+  await f.cli("installed","powershell","readme","upgrade");
+  await f.cli("installed","bash","community","existing");
+  await f.submit({prompt:"after",session_id:"B"});
+  f.server.reply=204;
+  await f.cli("flush");
+  const {body:r}=f.requests.at(-1);
+  assert.deepEqual([r.install_id,r.channel,r.method,r.upgrade,r.upgrade_channel,r.fresh,r.sessions],
+    [s.id,"web","bash","powershell","readme",0,2]);
+  assert.equal((await f.view()).pending,0);
+  await f.cli("disable");
+  await f.cli("installed","bash","web","upgrade");
+  assert.deepEqual(fs.readdirSync(path.dirname(f.consent)),["disabled"]);
+});
+
+test("legacy script with no statistics keeps first source unknown on upgrade", async t => {
+  const f=await fixture(t);
+  await f.cli("installed","bash","readme","upgrade");
+  registerMarket(f);
+  await f.start();
+  assert.equal(f.requests.length,0);
+  await f.submit({prompt:"one"});
+  const r=(await f.view()).days[0];
+  assert.deepEqual([r.fresh,r.channel,r.method,r.upgrade,r.upgrade_channel],[0,"unknown","unknown","bash","readme"]);
+});
+
+test("old tracked installation: compare versions before pruning, do not rewrite unknowns or re-count tomorrow", async t => {
+  const f=await fixture(t);
+  await f.cli("enable",f.url);
+  await f.submit({prompt:"before"});
+  await f.cli("flush");
+  const local=()=>JSON.parse(fs.readFileSync(f.consent,"utf8"));
+  const s=local();
+  delete s.lastVersion;
+  s.days[0].day="2025-08-01";
+  s.days[0].version="2.9.0";
+  fs.writeFileSync(f.consent,JSON.stringify(s));
+  registerMarket(f);
+  await f.start();
+  await f.cli("flush");
+  const {body:r}=f.requests.at(-1);
+  assert.deepEqual([r.install_id,r.channel,r.method,r.upgrade,r.upgrade_channel,r.fresh,r.first_active],
+    [s.id,"unknown","unknown","market","market",0,0]);
+  const next=local();
+  next.days[0].day="2025-08-02";
+  fs.writeFileSync(f.consent,JSON.stringify(next));
+  await f.start();
+  assert.equal((await f.view()).days[0].upgrade,undefined);
 });

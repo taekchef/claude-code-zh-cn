@@ -12,6 +12,9 @@ export function database(file = ":memory:") {
   const sql = new DatabaseSync(file, {limits: {compoundSelect: 5}});
   sql.exec(readFileSync(new URL("../migrations/0001_events.sql", import.meta.url), "utf8"));
   sql.exec(readFileSync(new URL("../migrations/0002_github.sql", import.meta.url), "utf8"));
+  if (!sql.prepare("PRAGMA table_info(days)").all().some(c=>c.name==="upgrade")) {
+    sql.exec(readFileSync(new URL("../migrations/0003_upgrades.sql", import.meta.url), "utf8"));
+  }
   return {
     sql,
     batch(items) {

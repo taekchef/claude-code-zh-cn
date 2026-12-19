@@ -1504,9 +1504,9 @@ main() {
     print_banner
     detect_platform
     check_dependencies
-    local new_usage_install=no
-    if [ "$UPDATE_ONLY" != true ] && [ ! -e "$PLUGIN_DST" ] && [ -f "$PLUGIN_SRC/scripts/usage.js" ]; then
-        new_usage_install="$(node "$PLUGIN_SRC/scripts/usage.js" is-new "$PLUGIN_DST" 2>/dev/null || true)"
+    local usage_kind=existing
+    if [ -f "$PLUGIN_SRC/scripts/usage.js" ]; then
+        usage_kind="$(node "$PLUGIN_SRC/scripts/usage.js" install-kind "$PLUGIN_DST" 2>/dev/null || true)"
     fi
     sync_plugin_payload
     node "$PLUGIN_DST/scripts/migrate-plugin-id.js" "$SETTINGS_FILE"
@@ -1519,11 +1519,10 @@ main() {
 
     if [ "$UPDATE_ONLY" != true ]; then
         initial_patch_cli
-        if [ "$new_usage_install" = yes ]; then
-            node "$PLUGIN_DST/scripts/usage.js" installed bash "${CCZH_INSTALL_SOURCE:-unknown}" >/dev/null 2>&1 || true
-        fi
     fi
-
+    if [ "$usage_kind" = upgrade ] || { [ "$UPDATE_ONLY" != true ] && [ "$usage_kind" = new ]; }; then
+        node "$PLUGIN_DST/scripts/usage.js" installed bash "${CCZH_INSTALL_SOURCE:-unknown}" "$usage_kind" >/dev/null 2>&1 || true
+    fi
 
     print_completion
     if [ "$UPDATE_ONLY" != true ] && [ "$SKIP_BANNER" != "1" ]; then
