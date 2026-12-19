@@ -2,26 +2,46 @@ name: CI
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
 
 permissions:
   contents: read
 
-# Superseded PR commits can stop; main and manual runs keep unique groups.
+# Only superseded commits on the same PR cancel one another.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
+  changes:
     runs-on: ubuntu-latest
+    outputs:
+      scope: ${{ steps.plan.outputs.scope }}
+      linux: ${{ steps.plan.outputs.linux }}
+      macos: ${{ steps.plan.outputs.macos }}
+      windows: ${{ steps.plan.outputs.windows }}
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 0
+          fetch-depth: 2
+          persist-credentials: false
+      - id: plan
+        run: node scripts/ci-plan.js >> "$GITHUB_OUTPUT"
+
+  test:
+    # A failed classification must fail the required check instead of silently skipping it.
+    needs: changes
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a valid test scope
+        if: needs.changes.result != 'success' || needs.changes.outputs.scope == ''
+        run: exit 1
+
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
           persist-credentials: false
 
       - uses: actions/setup-node@v6
@@ -34,15 +54,32 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: node scripts/check-pr-autoclose-keywords.js --body-env PR_BODY
 
+      - name: Check documentation and website
+        if: needs.changes.outputs.scope == 'docs'
+        run: |
+          node scripts/check-pr-autoclose-keywords.js
+          node scripts/check-support-boundary.js
+          node scripts/sync-readme-support-window.js --check
+          node scripts/sync-doc-derived-counts.js --check
+          # These tests read CONTRIBUTING.md and the MCP help fixture under docs/.
+          node --test tests/preflight.test.js tests/native-display-localization.test.js
+          test -s site/index.html
+          test -s site/catalog.js
+          for file in site/*.js; do node --check "$file"; done
+          node scripts/generate-site-data.js
+          git diff --exit-code -- site/catalog.js
+
       - name: Run PR preflight
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && needs.changes.outputs.scope != 'docs'
         run: bash scripts/preflight.sh --base "${{ github.event.pull_request.base.sha }}" --skip-release-state
 
-      - name: Run main preflight
-        if: github.event_name != 'pull_request'
+      - name: Run manual preflight
+        if: github.event_name == 'workflow_dispatch'
         run: bash scripts/preflight.sh --skip-payload-source --skip-release-state
 
   windows-install-smoke:
+    needs: changes
+    if: needs.changes.outputs.scope != 'docs'
     name: windows-install-smoke (${{ matrix.runner }})
     runs-on: ${{ matrix.runner }}
     strategy:
@@ -65,6 +102,8 @@ jobs:
         run: node --test tests/install-smoke.test.js tests/hook-entrypoints.test.js tests/terminal-report.test.js tests/session-report.test.js
 
   linux-native-compat:
+    needs: changes
+    if: needs.changes.outputs.linux != ''
     name: linux-native-compat
     runs-on: ubuntu-latest
     steps:
@@ -80,19 +119,24 @@ jobs:
         run: npm install --global node-lief@1.3.2
 
       - name: Verify Linux native baseline
-        run: node scripts/verify-upstream-compat.js --skip-latest --native-linux-x64 --fail-on-skip --json --verify-install
+        env:
+          VERSIONS: ${{ needs.changes.outputs.linux }}
+        run: node scripts/verify-upstream-compat.js --skip-latest --native-linux-x64 --fail-on-skip --json --verify-install --baseline "$VERSIONS"
 
       - name: Verify upgrade through the installed launcher
+        if: needs.changes.outputs.scope == 'full'
         shell: bash
         run: bash scripts/verify-native-upgrade.sh
 
   windows-native-compat:
+    needs: changes
+    if: needs.changes.outputs.windows != ''
     name: windows-native-compat (${{ matrix.shard }})
     runs-on: windows-2022
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
+        include: ${{ fromJSON(needs.changes.outputs.windows) }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -106,21 +150,19 @@ jobs:
         run: npm install --global node-lief@1.3.2
 
       - name: Verify upgrade through the installed launcher
-        if: matrix.shard == 0
+        if: needs.changes.outputs.scope == 'full' && matrix.shard == 0
         shell: bash
         run: bash scripts/verify-native-upgrade.sh
 
       - name: Verify Windows native support window
         shell: powershell
         env:
-          SHARD: ${{ matrix.shard }}
-        run: |
-          $AllVersions = (Get-Content scripts/upstream-compat.config.json -Raw | ConvertFrom-Json).support.windowsNativeExperimental.representatives
-          $Versions = @(for ($i = [int]$env:SHARD; $i -lt $AllVersions.Count; $i += 4) { $AllVersions[$i] })
-          if ($Versions.Count -eq 0) { throw "Empty Windows verification shard" }
-          node scripts/verify-upstream-compat.js --skip-latest --native-windows-x64 --json --baseline "$($Versions -join ',')" --verify-install --fail-on-skip
+          VERSIONS: ${{ matrix.versions }}
+        run: node scripts/verify-upstream-compat.js --skip-latest --native-windows-x64 --json --baseline "$env:VERSIONS" --verify-install --fail-on-skip
 
   macos-bytecode-compat:
+    needs: changes
+    if: needs.changes.outputs.macos != ''
     name: macos-bytecode-compat
     runs-on: macos-15
     steps:
@@ -133,11 +175,11 @@ jobs:
       - name: Install native verification dependency
         run: npm install --global node-lief@1.3.2
       - name: Verify published bytecode versions
-        run: |
-          VERSIONS="$(node -p 'require("./scripts/upstream-compat.config.json").support.macosNativeExperimental.representatives.filter(v => Number(v.split(".")[2]) >= 242).join(",")')"
-          test -n "$VERSIONS"
-          node scripts/verify-upstream-compat.js --baseline "$VERSIONS" --skip-latest --native-macos-arm64 --fail-on-skip --json --verify-install
+        env:
+          VERSIONS: ${{ needs.changes.outputs.macos }}
+        run: node scripts/verify-upstream-compat.js --baseline "$VERSIONS" --skip-latest --native-macos-arm64 --fail-on-skip --json --verify-install
 
       - name: Verify upgrade through the installed launcher
+        if: needs.changes.outputs.scope == 'full'
         shell: bash
         run: bash scripts/verify-native-upgrade.sh
