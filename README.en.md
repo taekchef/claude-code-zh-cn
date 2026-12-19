@@ -13,9 +13,9 @@ Making Claude Code in your terminal finally speak human Chinese 🇨🇳
 [![GitHub](https://img.shields.io/badge/GitHub-taekchef%2Fclaude--code--zh--cn-blue?logo=github)](https://github.com/taekchef/claude-code-zh-cn)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![npm](https://img.shields.io/badge/npm-2.1.92--2.1.112-green)](./docs/support-matrix.md)
-[![macOS native](https://img.shields.io/badge/macos%20native-2.1.113--2.1.352-green)](./docs/support-matrix.md)
-[![Linux native](https://img.shields.io/badge/linux%20native-2.1.220--2.1.352-green)](./docs/support-matrix.md)
-[![Windows native](https://img.shields.io/badge/windows%20native-2.1.113--2.1.352-green)](./docs/support-matrix.md)
+[![macOS native](https://img.shields.io/badge/macos%20native-2.1.113--2.1.353-green)](./docs/support-matrix.md)
+[![Linux native](https://img.shields.io/badge/linux%20native-2.1.220--2.1.353-green)](./docs/support-matrix.md)
+[![Windows native](https://img.shields.io/badge/windows%20native-2.1.113--2.1.353-green)](./docs/support-matrix.md)
 [![Version](https://img.shields.io/github/v/tag/taekchef/claude-code-zh-cn?label=Version&color=blue)](https://github.com/taekchef/claude-code-zh-cn/releases)
 
 **macOS · Linux · WSL · Windows**
@@ -112,9 +112,11 @@ claude plugin marketplace add --scope user https://github.com/taekchef/claude-co
 claude plugin install cc-zh-cn@claude-code-zh-cn --scope user
 ```
 
+The plugin selects a bundled patch for the running Claude Code version and platform. After an upgrade or downgrade, open a new session to select the matching patch. No separate launcher or manual plugin version selection is required. Missing or damaged registered patches leave the executable unchanged. Unlisted native builds still require a local self-check. Older native builds may require node-lief.
+
 After installing or updating the plugin, open `claude` once, let the plugin load, then exit. On Windows, close all Claude Code windows and wait a few seconds. Run **`claude doctor`** or **`claude plugin validate .`** directly in your terminal to see Chinese labels and results. No prefix or extra launcher is required.
 
-This works on verified official 2.1.352 builds for macOS arm64, Linux x64 glibc and Windows x64. The plugin backs up the executable and updates its display text. Some details shared with JSON stay in English. In-session reports such as `/zh doctor` still provide fuller translations, even in English mode. See the [report examples](./docs/dynamic-cli-2.1.352.md#直接用原来的终端命令).
+This works on verified official 2.1.352 and 2.1.353 builds for macOS arm64, Linux x64 glibc and Windows x64. The plugin backs up the executable and updates its display text. Some details shared with JSON stay in English. In-session reports such as `/zh doctor` still provide fuller translations, even in English mode. See the [report examples](./docs/dynamic-cli-2.1.352.md#直接用原来的终端命令).
 
 If your plugin still uses the name from before 2.24.0, run the installer above once. Claude Code reserves the `claude-` prefix for first-party plugins, so version 2.24.0 changes the plugin ID to `cc-zh-cn`. The marketplace and repository keep their names. The installer migrates user-scope registrations, settings and enabled state. It can also repair a missing registration after a marketplace refresh. A fresh install command enables the plugin, even if you disabled the old one.
 

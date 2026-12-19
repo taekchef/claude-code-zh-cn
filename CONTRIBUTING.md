@@ -24,9 +24,7 @@ bash scripts/preflight.sh
 | PR auto-close guard | PR 描述使用 `Related to #123`，不要让 GitHub 在合并 PR 时自动关 issue |
 | support-boundary | `node scripts/check-support-boundary.js` |
 | 全量 tests | `node --test tests/*.test.js` |
-| upstream compat | `node scripts/verify-upstream-compat.js` |
-| translation sentinel | npm 拉取当前支持窗口最后一个版本，patch 后跑 `check-translation-sentinels.js` |
-| support-matrix drift | 重新生成 `docs/support-matrix.md`，再跑 `git diff --exit-code` |
+| 支持矩阵 | 根据已发布 npm 验证记录和当前原生支持清单重建，检查文件是否一致 |
 
 如果要对齐 GitHub PR 里的 base SHA：
 
@@ -46,7 +44,29 @@ CI 也会显式传 `--skip-release-state`，兼容旧命令写法；release-stat
 bash scripts/preflight.sh --base <base-sha> --skip-release-state
 ```
 
-`push main` 的 CI 因为不是 PR diff，还会用 `--skip-payload-source` 跳过 PR 专用的 payload/source guard。
+每个 PR 都会执行分支保护要求的 `test`。CI 按改动范围选择检查。多种文件一起修改时，采用覆盖全部改动的检查范围。
+
+| 改动范围 | 自动检查 |
+| --- | --- |
+| 仅官网、普通文档、根目录 Markdown 或许可证 | PR 描述、支持范围、文档统计、贡献指南、中文帮助样例、官网脚本和生成数据 |
+| 仅统计后台或其测试 | 检查 PR 描述、后台脚本和数据库行为，跳过插件安装 |
+| 测试文件或生成的支持矩阵 | 完整预检和两套 Windows 安装测试 |
+| 修改插件、翻译、安装逻辑、CI 或其他文件 | 预检、两套 Windows 安装测试、各平台的当前支持版 |
+| 支持清单增加版本 | 在当前支持版基础上，验证每个平台新增的版本，自动去重 |
+
+“当前支持版”来自各平台已验证的最高版本。升级和降级由本地测试覆盖，只有手动勾选跨版本升级才会下载旧版程序。混合修改保留官网和统计检查。合并后不重复运行，没有每周全量回归。
+
+复现旧版问题时，手动运行 GitHub Actions 的 CI，填写原生版本号。只会在有该版本记录的平台验证。跨版本升级可以单独勾选。历史 npm 的六个已发布验证结果保存在脚本目录的 legacy-compat.json 中，日常预检只核对记录。需要复验旧 npm 包与翻译哨兵时，运行 bash scripts/preflight.sh --verify-legacy。
+
+每日上游检查只查询一次版本号，三个平台都已验证该版本时停止。手动运行 `Native Latest Candidate` 可强制复验。机器人从主分支新建适配 PR 后会对该单次提交触发范围检查。
+
+## 按 CC 版本维护补丁
+
+修改译表或补丁引擎后运行 `bash scripts/sync-payload.sh`。这个命令先读取仍在发布的插件副本，为在用的历史版本保留旧规则，再更新当前版本。提交生成的 `plugin/patches/` 和同步后的插件文件。不要先手动覆盖插件副本。新增适配时先更新支持清单，候选工作流会同步补丁索引。
+
+需要专门修复旧版时，运行 `bash scripts/sync-payload.sh --refresh 版本号`，并在 CI 里复验该版本。日常检查会核对索引及全部引用文件的指纹，不会下载历史 CC 程序。
+
+Windows 用户级 Marketplace 只处理指纹匹配的官方程序。新版本的指纹由 `bash scripts/record-windows-build.sh 版本号` 从官方签名清单提取。首次整理的历史指纹也按官方公布的同一发布密钥逐份验签。密钥和签名校验只用于发布，不随插件安装。
 
 ## payload 文件维护
 

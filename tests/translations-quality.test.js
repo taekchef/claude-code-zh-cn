@@ -148,6 +148,8 @@ test("high-visibility translations use the curated wording", () => {
     ],
     ["Beta headers to include in API requests (API key users only)", "要包含在 API 请求中的 Beta header（仅 API 密钥用户）"],
     ["Load MCP servers from JSON files or strings (space-separated)", "从 JSON 文件或字符串加载 MCP 服务器（空格分隔）"],
+    ["Only use built-in MCP servers and those from --mcp-config in dispatched sessions", "分派会话仅使用内置和 --mcp-config 指定的 MCP 服务器"],
+    ["Only use built-in MCP servers and those from --mcp-config, ignoring all other MCP configurations", "仅使用内置和 --mcp-config 指定的 MCP 服务器，忽略其他 MCP 配置"],
     ["Only use MCP servers from --mcp-config, ignoring all other MCP configurations", "仅使用 --mcp-config 中的 MCP 服务器，忽略其他所有 MCP 配置"],
     ["Permission mode to use for the session", "当前会话使用的权限模式"],
     [

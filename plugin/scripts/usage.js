@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
 const crypto = require("node:crypto");
-const { spawn } = require("node:child_process");
+const { spawn, spawnSync } = require("node:child_process");
 const root = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
 const dir = path.join(root, ".cczh-usage");
 const file = path.join(dir, "consent.json");
@@ -199,13 +199,23 @@ function observe(event, sessionId) {
     return due.length > 0;
   });
   if (send !== true) return send;
-  const env = { CLAUDE_CONFIG_DIR: root };
-  if (process.env.SystemRoot) env.SystemRoot = process.env.SystemRoot;
+  const env = { CLAUDE_CONFIG_DIR: root, ...networkEnv() };
   const child = spawn(process.execPath, [__filename, "flush"], {
     stdio: "ignore", detached: true, windowsHide: true, env,
   });
   child.on("error", () => {});
   child.unref();
+}
+
+// Never pass the rest of the Claude session environment to the uploader.
+function networkEnv() {
+  const e = process.env;
+  return {
+    https_proxy: e.https_proxy || e.HTTPS_PROXY || e.all_proxy || e.ALL_PROXY || e.http_proxy || e.HTTP_PROXY,
+    no_proxy: e.no_proxy || e.NO_PROXY,
+    NODE_EXTRA_CA_CERTS: e.NODE_EXTRA_CA_CERTS,
+    SystemRoot: e.SystemRoot,
+  };
 }
 
 // Construct from a strict allowlist. No local file contents or environment on the wire.
@@ -219,9 +229,22 @@ function wire(state, d) {
 function post(address, body) {
   const url = new URL("/v1/days", origin(address));
   const data = JSON.stringify(body);
+  const env = networkEnv();
+  // Plain HTTP is allowed only for the local receiver. Never proxy its data.
+  const proxy = url.protocol === "https:" && env.https_proxy;
+  if (proxy && (!process.allowedNodeEnvironmentFlags.has("--use-env-proxy") || !/^https?:\/\//i.test(proxy))) {
+    // Older Node releases and SOCKS proxies need the system client. A failed
+    // proxy must leave the day pending, not silently retry a direct connection.
+    const curl = process.platform === "win32" ? path.join(env.SystemRoot, "System32", "curl.exe") : "/usr/bin/curl";
+    const result = spawnSync(curl, ["-q", "--silent", "--max-time", "3", "--output", os.devNull,
+      "--write-out", "%{http_code}", "--header", "Content-Type: application/json", "--data-binary", "@-", url.href],
+      { env, input: data, encoding: "utf8", windowsHide: true, timeout: 4000 });
+    return result.status === 0 && /^2\d\d$/.test(result.stdout);
+  }
   return new Promise(resolve => {
     const client = url.protocol === "https:" ? require("node:https") : require("node:http");
-    const req = client.request(url, { method: "POST", agent: false, headers: {
+    const agent = proxy ? new client.Agent({ proxyEnv: env }) : false;
+    const req = client.request(url, { method: "POST", agent, headers: {
       "content-type": "application/json", "content-length": Buffer.byteLength(data),
     } }, res => {
       res.on("error", () => {});

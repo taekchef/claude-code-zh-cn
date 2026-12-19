@@ -24,7 +24,7 @@ test("plugin hooks use cross-platform Node exec form", () => {
 });
 
 test("Windows exit consumes only a recognized local EXE request, including PowerShell's BOM", t => {
-  const { pendingRequest } = require("../plugin/hooks/session-end.js");
+  const { pendingRequest, matchesBuild } = require("../plugin/hooks/session-end.js");
   const state = fs.mkdtempSync(path.join(os.tmpdir(), "cczh-exit-"));
   t.after(() => fs.rmSync(state, { recursive: true, force: true }));
   const target = "C:\\My Tools\\claude.exe";
@@ -35,7 +35,14 @@ test("Windows exit consumes only a recognized local EXE request, including Power
   };
   assert.equal(pendingRequest(state), null);
   assert.equal(check({}), target);
-  assert.equal(check({ version: "2.1.351" }), null);
+  assert.equal(check({ version: "2.1.351" }), target);
+  assert.equal(check({ version: "9.9.999" }), null);
+  const builds = require("../plugin/patches/windows-builds.json");
+  assert.equal(matchesBuild("2.1.351", builds["2.1.351"]), true);
+  assert.equal(matchesBuild("2.1.351", builds["2.1.352"]), false);
+  assert.equal(matchesBuild(undefined, builds["2.1.352"]), true);
+  assert.equal(matchesBuild("2.1.352", "0".repeat(64)), false);
+  assert.equal(matchesBuild(undefined, "0".repeat(64)), false);
   assert.equal(check({ reason: "language-switch", version: undefined }), target);
   assert.equal(check({ reason: "unknown" }), null);
   for (const file of ["claude.exe", "\\\\server\\cli.exe", "C:\\bin\\claude.cmd"]) {

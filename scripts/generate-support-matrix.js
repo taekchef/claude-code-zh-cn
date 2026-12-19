@@ -262,9 +262,23 @@ function buildMarkdown(config, compat) {
 
 function main() {
   const config = loadJson(configPath);
-  const compat = runCompatMatrix();
+  // 只对照已发布的 npm 验证记录。手动重建矩阵时仍执行真实验证。
+  const recorded = process.argv.includes("--recorded");
+  const compat = recorded ? loadJson(path.join(__dirname, "legacy-compat.json")) : runCompatMatrix();
+  if (recorded) {
+    const versions = compat.results.map(result => result.version);
+    if (config.baseline.includeLatestFromNpm || JSON.stringify(versions) !== JSON.stringify(config.baseline.versions)
+        || compat.results.some(result => result.status !== "pass" || result.displayAudit?.status !== "pass")
+        || compat.summary.pass !== versions.length || compat.summary.fail !== 0) {
+      throw Error("旧版验证记录与支持清单不符，请重新运行旧版验证");
+    }
+  }
   const markdown = buildMarkdown(config, compat);
 
+  if (process.argv.includes("--check")) {
+    if (fs.readFileSync(outputPath, "utf8").replace(/\r\n/g, "\n") !== markdown) throw Error("支持矩阵与验证记录不一致");
+    return;
+  }
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   fs.writeFileSync(outputPath, markdown);
   process.stdout.write(`${outputPath}\n`);

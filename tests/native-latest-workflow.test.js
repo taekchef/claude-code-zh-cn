@@ -18,11 +18,10 @@ test("native latest candidate workflow can be triggered manually and on schedule
   assert.match(workflow, /-\s+cron:/);
 });
 
-test("native latest candidate workflow has a push validation job instead of empty push runs", () => {
+test("candidate validation runs before version checks, not on branch or tag pushes", () => {
   const workflow = readWorkflow();
 
-  assert.match(workflow, /^\s*push:\s*\{\}/m);
-  assert.doesNotMatch(workflow, /^\s*paths:/m);
+  assert.doesNotMatch(workflow, /^  (push|pull_request):/m);
   assert.match(workflow, /name:\s*Validate native candidate workflow/);
   assert.match(workflow, /node\s+--test\s+tests\/native-latest-workflow\.test\.js/);
   assert.match(workflow, /tests\/native-release-closeout\.test\.js/);
@@ -31,7 +30,6 @@ test("native latest candidate workflow has a push validation job instead of empt
 test("native latest candidate workflow runs on macOS arm64 with native dependencies", () => {
   const workflow = readWorkflow();
 
-  assert.match(workflow, /if:\s*\$\{\{\s*github\.event_name == 'schedule' \|\| github\.event_name == 'workflow_dispatch'\s*\}\}/);
   assert.match(workflow, /runs-on:\s*macos-15\b/);
   assert.match(workflow, /macOS 15 arm64/);
   assert.match(workflow, /actions\/setup-node@v\d+/);
@@ -53,7 +51,7 @@ test("native latest candidate workflow also verifies Windows native candidates",
   assert.doesNotMatch(windowsJob, /shell:\s*powershell/);
   assert.match(workflow, /node\s+scripts\/verify-upstream-compat\.js\s+--baseline\s+"\$Version"\s+--skip-latest\s+--native-windows-x64\s+--json\s+--verify-install/);
   assert.match(workflow, /\$Status = \$LASTEXITCODE/);
-  assert.match(workflow, /windows-native-latest-candidate-\$\{\{\s*steps\.version\.outputs\.version\s*\}\}/);
+  assert.match(workflow, /windows-native-latest-candidate-\$\{\{\s*needs\.validate\.outputs\.version\s*\}\}/);
 });
 
 test("native latest candidate verification waits for workflow validation", () => {
@@ -66,7 +64,8 @@ test("native latest candidate workflow resolves the requested or current latest 
   const workflow = readWorkflow();
 
   assert.match(workflow, /inputs\.version/);
-  assert.match(workflow, /npm\s+view\s+@anthropic-ai\/claude-code\s+version/);
+  assert.equal(workflow.match(/npm view @anthropic-ai\/claude-code version/g).length, 1);
+  assert.equal(workflow.match(/if: needs\.validate\.outputs\.version != ''/g).length, 3);
 });
 
 test("native latest candidate workflow promotes support evidence without forcing a plugin release", () => {
@@ -94,7 +93,7 @@ test("native latest candidate workflow promotes support evidence without forcing
   assert.doesNotMatch(workflow, /gh release create|gh pr merge/);
   assert.doesNotMatch(workflow, /plugin_version/);
   assert.match(workflow, /Upload native support evidence/);
-  assert.match(workflow, /native-support-evidence-\$\{\{ steps\.version\.outputs\.version \}\}/);
+  assert.match(workflow, /native-support-evidence-\$\{\{ needs\.validate\.outputs\.version \}\}/);
   assert.doesNotMatch(workflow, /peter-evans\/create-pull-request|actions\/github-script/);
   assert.match(workflow, /steps\.support_changes\.outputs\.changed == 'true'/);
   assert.doesNotMatch(workflow, /\bgh\s+release\b/);
@@ -123,7 +122,7 @@ test("native latest candidate workflow publishes an upstream text diff report", 
   assert.match(workflow, /scripts\/generate-upstream-text-diff\.js/);
   assert.match(workflow, /text_report_path/);
   assert.match(workflow, /Upload native text diff report/);
-  assert.match(workflow, /native-latest-text-diff-\$\{\{\s*steps\.version\.outputs\.version\s*\}\}/);
+  assert.match(workflow, /native-latest-text-diff-\$\{\{\s*needs\.validate\.outputs\.version\s*\}\}/);
   assert.match(workflow, /GITHUB_STEP_SUMMARY/);
   assert.match(workflow, /native-latest-text-diff-/);
 });
@@ -167,7 +166,7 @@ test("native latest candidate workflow uploads failed Windows candidates", () =>
   assert.match(workflow, /docs\/native-latest-failures\/windows-\$Version\.md/);
   assert.match(workflow, /Upload Windows native failure handoff/);
   assert.match(workflow, /windows-native-latest-failure-/);
-  assert.match(workflow, /windows-native-latest-text-diff-\$\{\{\s*steps\.version\.outputs\.version\s*\}\}/);
+  assert.match(workflow, /windows-native-latest-text-diff-\$\{\{\s*needs\.validate\.outputs\.version\s*\}\}/);
   assert.doesNotMatch(workflow, /actions\/github-script|issues:\s*write/);
 });
 
@@ -185,7 +184,7 @@ test("native latest candidate workflow prepares Windows promotion artifacts with
   assert.match(workflow, /scripts\/check-support-boundary\.js/);
   assert.match(workflow, /windows-native-support-promotion\.diff/);
   assert.match(workflow, /Upload Windows native support promotion artifacts/);
-  assert.match(workflow, /windows-native-support-promotion-\$\{\{\s*steps\.version\.outputs\.version\s*\}\}/);
+  assert.match(workflow, /windows-native-support-promotion-\$\{\{\s*needs\.validate\.outputs\.version\s*\}\}/);
 });
 
 test("native support PR requires all three platforms and explicitly dispatches commit CI", () => {

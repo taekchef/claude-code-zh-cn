@@ -8,7 +8,7 @@ const os = require("node:os");
 const crypto = require("node:crypto");
 const { execFileSync } = require("node:child_process");
 const root = path.resolve(__dirname, "..");
-const revisionFiles = ["patch-cli.sh", "patch-cli.js", "cli-translations.json", "bun-binary-io.js", "compute-patch-revision.sh", "scripts/patch-bytecode.js", "scripts/patch-aot.js", "scripts/native-repair.js"];
+const revisionFiles = ["patch-cli.sh", "patch-cli.js", "cli-translations.json", "bun-binary-io.js", "compute-patch-revision.sh", "scripts/patch-bytecode.js", "scripts/patch-aot.js", "scripts/native-repair.js", "scripts/version-patches.js", "patches/index.json"];
 function hash(file) {
   const h = crypto.createHash("sha256"), fd = fs.openSync(file, "r"), buffer = Buffer.alloc(1024 * 1024);
   try { let n; while ((n = fs.readSync(fd, buffer, 0, buffer.length, null))) h.update(buffer.subarray(0, n)); }
@@ -34,7 +34,7 @@ function platform() {
 function run(file, args, env = process.env) {
   return execFileSync(file, args, { encoding: "utf8", timeout: 60000, maxBuffer: 8 * 1024 * 1024, windowsHide: true, env, stdio: ["ignore", "pipe", "pipe"] }).trim();
 }
-function io(...args) { return run(process.execPath, [path.join(root, "bun-binary-io.js"), ...args]); }
+function io(dir, ...args) { return run(process.execPath, [path.join(dir, "bun-binary-io.js"), ...args]); }
 function atomicJson(file, value) {
   const tmp = `${file}.${process.pid}.tmp`;
   try { fs.writeFileSync(tmp, JSON.stringify(value) + "\n", { mode: 0o600 }); fs.renameSync(tmp, file); }
@@ -120,21 +120,22 @@ function repair(input, stateRoot) {
     if (hash(pristine) !== sourceHash) throw new Error("CC 在复制期间已更新，请再次启动");
     fs.copyFileSync(pristine, candidate);
     fs.chmodSync(candidate, fs.statSync(target).mode);
-    const version = io("version", candidate);
+    const version = io(root, "version", candidate);
     if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error("无法识别 CC 版本，未改动程序");
-    const layout = io("probe", candidate);
+    const patch = require("./version-patches.js").selectPatch(root, host, version);
+    const layout = io(patch.root, "probe", candidate);
     let patched, display = {};
     if (layout === "bytecode") {
-      const result = JSON.parse(run(process.execPath, [path.join(root, "scripts/patch-bytecode.js"), "patch", candidate, path.join(root, "cli-translations.json"), "--json"]));
+      const result = JSON.parse(run(process.execPath, [path.join(patch.root, "scripts/patch-bytecode.js"), "patch", candidate, path.join(patch.root, "cli-translations.json"), "--json"]));
       patched = result.patched;
       display = { sourceModules: result.sourceModules, sourceReplacements: result.sourceReplacements };
     } else if (layout === "source-js") {
       const js = path.join(work, "cli.js");
-      io("extract", candidate, js);
+      io(patch.root, "extract", candidate, js);
       patched = Number(process.platform === "win32"
-        ? run(process.execPath, [path.join(root, "patch-cli.js"), js, path.join(root, "cli-translations.json")])
-        : run("bash", [path.join(root, "patch-cli.sh"), js, "--status", path.join(work, "patch-status")]));
-      if (patched > 0) io("repack", candidate, js);
+        ? run(process.execPath, [path.join(patch.root, "patch-cli.js"), js, path.join(patch.root, "cli-translations.json")])
+        : run("bash", [path.join(patch.root, "patch-cli.sh"), js, "--status", path.join(work, "patch-status")]));
+      if (patched > 0) io(patch.root, "repack", candidate, js);
     } else throw new Error("新版程序结构尚未适配，未改动程序");
     if (!Number.isFinite(patched) || patched <= 0) throw new Error("没有命中可验证的译文，未改动程序");
     const isolatedHome = path.join(work, "home");
@@ -142,7 +143,7 @@ function repair(input, stateRoot) {
     const env = { ...process.env, HOME: isolatedHome, USERPROFILE: isolatedHome, CLAUDE_CONFIG_DIR: path.join(isolatedHome, ".claude"), DISABLE_AUTOUPDATER: "1", CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1", ZH_CN_PRELAUNCH: "1" };
     if (run(candidate, ["--version"], env).match(/\d+\.\d+\.\d+/)?.[0] !== version) throw new Error("汉化副本启动自检失败，未改动程序");
     if (!/[\u3400-\u9fff]/u.test(run(candidate, ["--help"], env))) throw new Error("汉化副本帮助界面未出现中文，未改动程序");
-    const result = { version, sourceHash, patchedHash: hash(candidate), revision: patchRevision, patched, ...display, changed: true };
+    const result = { version, patchSet: patch.id, sourceHash, patchedHash: hash(candidate), revision: patchRevision, patched, ...display, changed: true };
     if (languageMode() === "en") throw new Error("已切换为英文，未提交中文副本；请再次启动以还原界面");
     if (hash(target) !== currentHash || fs.realpathSync(input) !== target) throw new Error("CC 在验证期间已更新，请再次启动");
     if (source === target) {

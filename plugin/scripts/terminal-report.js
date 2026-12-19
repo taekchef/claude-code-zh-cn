@@ -3,17 +3,17 @@
 // 这些句子由数字、路径、状态值临时拼接。仅处理已验证的终端报告，
 // 不翻译常量表里与 JSON、日志共享的 warning、error、found、to 等词。
 const { spawn } = require("node:child_process");
-const reportVersion = "2.1.352";
+const reportVersions = new Set(["2.1.352", "2.1.353"]);
 
 function reportKind(repair, args) {
-  if (repair.mode !== "verified" || !repair.patchedHash || repair.version !== reportVersion) return "";
+  if (repair.mode !== "verified" || !repair.patchedHash || !reportVersions.has(repair.version)) return "";
   return classifyReport(args);
 }
 
 // 会话内显式请求的报告不需要改写程序，和启动器共用相同的版本与参数范围。
 function classifyReport(args) {
   if (args.length === 1 && args[0] === "doctor") return "doctor";
-  // 2.1.352 的 agents 不接收位置参数。让 CLI 自己判断并报错，不处理交互菜单或带选项的调用。
+  // 已验证版本的 agents 不接收位置参数。让 CLI 自己判断并报错，不处理交互菜单或带选项的调用。
   if (args[0] === "agents" && args.length > 1 && args.slice(1).every(s => /^[^-\r\n][^\r\n]*$/.test(s))) return "agents-error";
   if (args.length === 2 && args[0] === "remote-control" && ["-h", "--help"].includes(args[1])) return "remote-help";
   if (args[0] !== "plugin" || args[1] !== "validate") return "";
@@ -141,7 +141,7 @@ async function runReport(kind, command, args) {
   if (tail) output.write(translateLine(kind, tail));
 }
 
-module.exports = { reportKind, reportVersion, classifyReport, translateLine };
+module.exports = { reportKind, reportVersions, classifyReport, translateLine };
 if (require.main === module) {
   const [mode, target, ...args] = process.argv.slice(2);
   if (mode === "select") {

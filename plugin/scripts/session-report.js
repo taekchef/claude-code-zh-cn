@@ -3,7 +3,7 @@
 // 纯 Marketplace 安装时，只有会话内的显式命令进入这里。永远不拼接 Shell 命令。
 const { spawnSync } = require("node:child_process");
 const { readExecutableVersion } = require("../bun-binary-io.js");
-const { reportVersion, classifyReport, translateLine } = require("./terminal-report.js");
+const { reportVersions, classifyReport, translateLine } = require("./terminal-report.js");
 
 const usage = [
   "可用的中文报告",
@@ -96,7 +96,7 @@ function sessionReport(text, detectInstallation) {
   if (!kind) return usage;
   const install = detectInstallation();
   if (install?.kind !== "native-bun") return "未找到支持本地报告的原生 Claude Code，当前安装和语言设置保持不变。";
-  if (readExecutableVersion(install.target) !== reportVersion) return "当前 Claude Code 版本尚未验证会话内报告，请在终端运行原命令。";
+  if (!reportVersions.has(readExecutableVersion(install.target))) return "当前 Claude Code 版本尚未验证会话内报告，请在终端运行原命令。";
   const result = spawnSync(install.target, args, {
     shell: false, windowsHide: true, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"],
     env: { ...process.env, NO_COLOR: "1" }, timeout: 60000, maxBuffer: 8 * 1024 * 1024,

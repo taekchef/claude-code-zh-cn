@@ -802,7 +802,7 @@ function patchBinary(binaryPath, translations, { dryRun = false, mainTableOnly =
   const sameVersionBackup = fs.existsSync(backupPath) && io.readExecutableVersion(backupPath) === version;
   const sourcePath = sameVersionBackup ? backupPath : binaryPath;
   const original = fs.readFileSync(sourcePath);
-  const verified = version === "2.1.352" && io.readVerifiedAot(original);
+  const verified = io.readVerifiedAot(original, version);
   const sourceHash = verified?.sourceHash || crypto.createHash("sha256").update(original).digest("hex");
   const { bunData, format, bunOffsets, moduleStructSize } = verified
     ? { ...verified, bunData: Buffer.from(verified.bunData) }

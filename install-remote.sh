@@ -254,7 +254,6 @@ fi
 cd "$SRC_DIR"
 printf '%s\n' "$REPO" > "$SRC_DIR/plugin/.pinned-release-source"
 export ZH_CN_SOURCE_REPO="$REPO"
-export ZH_CN_MARKETPLACE_SOURCE="$SRC_DIR"
 export CCZH_INSTALLED_REF="$REF"
 export CCZH_INSTALLED_COMMIT="$SOURCE_SHA"
 

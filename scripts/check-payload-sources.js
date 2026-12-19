@@ -21,6 +21,7 @@ const payloadPairs = [
   { source: "scripts/zh-cn-doctor.js", mirror: "plugin/scripts/zh-cn-doctor.js" },
   { source: "scripts/patch-bytecode.js", mirror: "plugin/scripts/patch-bytecode.js" },
   { source: "scripts/patch-aot.js", mirror: "plugin/scripts/patch-aot.js" },
+  { source: "scripts/version-patches.js", mirror: "plugin/scripts/version-patches.js" },
   { source: "scripts/native-repair.js", mirror: "plugin/scripts/native-repair.js" },
 ];
 

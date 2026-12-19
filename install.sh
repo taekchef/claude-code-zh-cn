@@ -314,6 +314,7 @@ const pluginOk = plugins.some((entry) =>
   entry.id === process.env.ZH_CN_PLUGIN_ID &&
   entry.scope === "user" &&
   entry.enabled === true &&
+  !entry.errors?.length && !entry.errorDetails?.length &&
   (!expectedVersion || entry.version === expectedVersion)
 );
 
@@ -1113,6 +1114,14 @@ sync_plugin_payload() {
     mkdir -p "$PLUGIN_DST"
     find "$PLUGIN_DST" -mindepth 1 -maxdepth 1 ! -name '.*' -exec rm -rf {} +
     cp -R "$PLUGIN_SRC"/. "$PLUGIN_DST"/
+    # Claude Code reads a directory marketplace again at startup. The release
+    # bootstrap removes SCRIPT_DIR on exit, so retain only the pinned payload
+    # and its marketplace manifest under the installation's own lifecycle.
+    if [ -f "$PLUGIN_SRC/.pinned-release-source" ] && [ -f "$SCRIPT_DIR/.claude-plugin/marketplace.json" ]; then
+        MARKETPLACE_SOURCE_OVERRIDE="$PLUGIN_DST/release-marketplace"
+        mkdir -p "$MARKETPLACE_SOURCE_OVERRIDE"
+        cp -R "$SCRIPT_DIR/.claude-plugin" "$PLUGIN_SRC" "$MARKETPLACE_SOURCE_OVERRIDE/"
+    fi
     chmod +x "$PLUGIN_DST/patch-cli.sh" "$PLUGIN_DST/compute-patch-revision.sh" 2>/dev/null || true
     chmod +x "$PLUGIN_DST/hooks/session-start" "$PLUGIN_DST/hooks/notification" 2>/dev/null || true
     chmod +x "$PLUGIN_DST/bin/claude-launcher" "$PLUGIN_DST/bin/doctor" 2>/dev/null || true

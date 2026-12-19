@@ -7,15 +7,17 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 PAYLOAD_BASE="${PREFLIGHT_BASE:-origin/main}"
 SKIP_PAYLOAD_SOURCE=0
 RUN_RELEASE_STATE=0
+VERIFY_LEGACY=0
 
 usage() {
   cat <<'EOF'
-Usage: bash scripts/preflight.sh [--base <git-ref>] [--skip-payload-source] [--release-state] [--skip-release-state]
+Usage: bash scripts/preflight.sh [--base <git-ref>] [--skip-payload-source] [--release-state] [--skip-release-state] [--verify-legacy]
 
 Runs the local preflight suite. Tag/GitHub Release checks are opt-in because they
 only make sense during maintainer release closeout.
 
 Options:
+  --verify-legacy        Recheck historical npm packages and translation sentinels
   --base <git-ref>       Base ref for payload/source guard. Default: origin/main
   --skip-payload-source  Skip the PR-diff payload/source guard, useful outside PR branches
   --release-state        Run tag/release checks for maintainer release closeout
@@ -36,6 +38,10 @@ while [ "$#" -gt 0 ]; do
       ;;
     --skip-payload-source)
       SKIP_PAYLOAD_SOURCE=1
+      shift
+      ;;
+    --verify-legacy)
+      VERIFY_LEGACY=1
       shift
       ;;
     --release-state)
@@ -115,6 +121,8 @@ run node --check scripts/check-support-boundary.js
 run node --check scripts/check-translation-sentinels.js
 run node --check scripts/generate-plugin-support-window.js
 run node --check scripts/generate-support-matrix.js
+run node --check scripts/version-patches.js
+run node scripts/sync-patch-sets.js --check
 run node --check scripts/generate-upstream-text-diff.js
 run node --check scripts/install-json-helper.js
 run node --check scripts/prepare-native-failure-handoff.js
@@ -169,26 +177,30 @@ else
   echo "Skipped by default; run with --release-state for maintainer release gate"
 fi
 
-step "Verify upstream compatibility"
-TMP_DIR="$(mktemp -d)"
-run node scripts/verify-upstream-compat.js --packages-dir "$TMP_DIR/packages"
+if [ "$VERIFY_LEGACY" -eq 1 ]; then
+  step "Recheck historical npm packages"
+  TMP_DIR="$(mktemp -d)"
+  # The generator runs the compatibility checks and propagates any verification failure.
+  run node scripts/generate-support-matrix.js --packages-dir "$TMP_DIR/packages"
+  sed -n '/^## Compatibility Matrix/,$p' docs/support-matrix.md
 
-step "Check translation sentinels"
-VERSION="$(node -e 'const config=require("./scripts/upstream-compat.config.json"); process.stdout.write(config.support.npm.stable.representatives.slice(-1)[0]);')"
-PACK_OUTPUT="$TMP_DIR/npm-pack-output.txt"
-printf '+ npm pack @anthropic-ai/claude-code@%s --silent\n' "$VERSION"
-if ! (cd "$TMP_DIR" && npm pack @anthropic-ai/claude-code@${VERSION} --silent --cache "$TMP_DIR/npm-cache" >"$PACK_OUTPUT"); then
-  echo "preflight: npm pack failed for @anthropic-ai/claude-code@$VERSION" >&2
-  exit 1
+  step "Check translation sentinels"
+  VERSION="$(node -e 'const config=require("./scripts/upstream-compat.config.json"); process.stdout.write(config.support.npm.stable.representatives.slice(-1)[0]);')"
+  PACK_OUTPUT="$TMP_DIR/npm-pack-output.txt"
+  printf '+ npm pack @anthropic-ai/claude-code@%s --silent\n' "$VERSION"
+  if ! (cd "$TMP_DIR" && npm pack @anthropic-ai/claude-code@${VERSION} --silent --cache "$TMP_DIR/npm-cache" >"$PACK_OUTPUT"); then
+    echo "preflight: npm pack failed for @anthropic-ai/claude-code@$VERSION" >&2
+    exit 1
+  fi
+  TARBALL="$(tail -n 1 "$PACK_OUTPUT")"
+  run tar -xzf "$TMP_DIR/$TARBALL" -C "$TMP_DIR"
+  printf '+ node patch-cli.js %q cli-translations.json >/dev/null\n' "$TMP_DIR/package/cli.js"
+  node patch-cli.js "$TMP_DIR/package/cli.js" cli-translations.json >/dev/null
+  run node scripts/check-translation-sentinels.js "$TMP_DIR/package/cli.js"
+else
+  step "Check support matrix against recorded npm results (no historical downloads)"
+  run node scripts/generate-support-matrix.js --recorded
 fi
-TARBALL="$(tail -n 1 "$PACK_OUTPUT")"
-run tar -xzf "$TMP_DIR/$TARBALL" -C "$TMP_DIR"
-printf '+ node patch-cli.js %q cli-translations.json >/dev/null\n' "$TMP_DIR/package/cli.js"
-node patch-cli.js "$TMP_DIR/package/cli.js" cli-translations.json >/dev/null
-run node scripts/check-translation-sentinels.js "$TMP_DIR/package/cli.js"
-
-step "Check support matrix drift"
-run node scripts/generate-support-matrix.js --packages-dir "$TMP_DIR/packages"
 run git diff --exit-code docs/support-matrix.md
 
 step "Check README support window drift"

@@ -4607,6 +4607,14 @@
     "zh": "仅用于 STS 临时凭证。长期密钥请留空。"
   },
   {
+    "en": "Only use built-in MCP servers and those from --mcp-config in dispatched sessions",
+    "zh": "分派会话仅使用内置和 --mcp-config 指定的 MCP 服务器"
+  },
+  {
+    "en": "Only use built-in MCP servers and those from --mcp-config, ignoring all other MCP configurations",
+    "zh": "仅使用内置和 --mcp-config 指定的 MCP 服务器，忽略其他 MCP 配置"
+  },
+  {
     "en": "Only use MCP servers from --mcp-config in dispatched sessions",
     "zh": "分派会话仅使用 --mcp-config 中的 MCP 服务器"
   },

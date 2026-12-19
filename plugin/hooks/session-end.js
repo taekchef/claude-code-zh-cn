@@ -5,7 +5,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawn } = require("node:child_process");
-const { isVerifiedWindowsAot } = require("../bun-binary-io.js");
+const builds = require("../patches/windows-builds.json");
 const { hash, languageMode, repair, restore } = require("../scripts/native-repair.js");
 
 function read(file) {
@@ -16,10 +16,16 @@ function read(file) {
 function pendingRequest(state) {
   const request = read(path.join(state, ".native-patch-pending.json"));
   if (request?.reason !== "language-switch" &&
-      !(request?.reason === "running-executable-locked" && request.version === "2.1.352")) return null;
+      !(request?.reason === "running-executable-locked" && Object.hasOwn(builds, request.version))) return null;
   const target = request.target;
   if (typeof target !== "string" || !/^[A-Za-z]:[\\/]/.test(target) || !/\.exe$/i.test(target)) return null;
   return target;
+}
+
+function matchesBuild(version, sourceHash) {
+  if (!/^[a-f0-9]{64}$/.test(sourceHash)) return false;
+  // 切换语言的交接记录可能没有版本号，仍必须有完整原始文件的官方指纹。
+  return version == null ? Object.values(builds).includes(sourceHash) : builds[version] === sourceHash;
 }
 
 function finish(state, target) {
@@ -31,11 +37,13 @@ function finish(state, target) {
   if (pendingRequest(state) !== target || fs.realpathSync(target) !== target) return;
 
   // 不信任交接文件中的路径。只允许已核验的发行包，或由同一发行包生成且备份完好的副本。
+  const { version } = read(path.join(state, ".native-patch-pending.json")) || {};
   const current = hash(target);
   const receipt = read(target + ".zh-cn-repair.json");
-  const patched = receipt?.patchedHash === current && isVerifiedWindowsAot(receipt.sourceHash) &&
-    hash(target + ".zh-cn-backup") === receipt.sourceHash;
-  if (!isVerifiedWindowsAot(current) && !patched) return;
+  const patched = receipt?.patchedHash === current && receipt.sourceHash === builds[receipt.version] &&
+    typeof receipt.sourceHash === "string" && hash(target + ".zh-cn-backup") === receipt.sourceHash;
+  const sourceHash = patched ? receipt.sourceHash : current;
+  if (!matchesBuild(version, sourceHash)) return;
   if (languageMode() === "en") {
     if (patched) restore(target, state);
   } else {
@@ -77,7 +85,7 @@ function main() {
   }
 }
 
-module.exports = { pendingRequest };
+module.exports = { pendingRequest, matchesBuild };
 if (require.main === module) {
   try { main(); }
   catch (error) {

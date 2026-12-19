@@ -335,24 +335,24 @@ function isAot(bunData) {
   return bunData.toString("latin1", AOT_OFFSET, AOT_OFFSET + 8) === "BUNAOT01";
 }
 
-// 2.1.352 官方发行包。完整文件的 SHA-256 对应经各平台节表核对的 Bun 段起点。
+// 官方签名清单的 SHA-256 对应构建版本及经各平台节表核对的 Bun 段起点。
 // 直接从已验证的副本读取，无需 Marketplace 用户另外安装 node-lief。
 // 不能搜索第一个 BUNAOT01 来猜起点，运行时自身也包含这个字符串。
 const verifiedAotBuilds = new Map([
-  ["366bea1a9845844a54b928f99fb746a1c1924c3eaceac684b9f601e7a65d5148", ["MachO", 65339392]],
-  ["8bc94a846d365351c589c3e249b3c15de0f4fa7b17e32b903ad137d9cfdfa2fa", ["ELF", 85831680]],
-  ["4302cbd6697cfa9e0d91c268092968c0b1b0b4e4a3865000d87e0d8c8381a7e7", ["PE", 91975168]],
+  ["366bea1a9845844a54b928f99fb746a1c1924c3eaceac684b9f601e7a65d5148", ["MachO", 65339392, "2.1.352"]],
+  ["8bc94a846d365351c589c3e249b3c15de0f4fa7b17e32b903ad137d9cfdfa2fa", ["ELF", 85831680, "2.1.352"]],
+  ["4302cbd6697cfa9e0d91c268092968c0b1b0b4e4a3865000d87e0d8c8381a7e7", ["PE", 91975168, "2.1.352"]],
+  ["c4b5965ddbc5a048f030e4a4ffc7afe572c85de113ecaf26f1ed1dbe2b125de5", ["MachO", 65339392, "2.1.353"]],
+  ["6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399", ["ELF", 85835776, "2.1.353"]],
+  ["133e0a0bcd1da2ce0184474e050d8976e76b8697e499b46b537adb4af905c9db", ["PE", 91975680, "2.1.353"]],
 ]);
 
-function isVerifiedWindowsAot(sha256) {
-  return verifiedAotBuilds.get(sha256)?.[0] === "PE";
-}
-
-function readVerifiedAot(bytes) {
+function readVerifiedAot(bytes, version) {
   const sha256 = crypto.createHash("sha256").update(bytes).digest("hex");
   const build = verifiedAotBuilds.get(sha256);
   if (!build) return null;
-  const [format, start] = build;
+  const [format, start, expectedVersion] = build;
+  if (version !== undefined && version !== expectedVersion) throw new Error("程序版本与官方指纹不符，未改动文件");
   const end = start + 8 + Number(bytes.readBigUInt64LE(start));
   if (!Number.isSafeInteger(end) || end > bytes.length) throw new Error("无效的 Bun 文字区长度");
   const parsed = extractBunDataFromSection(bytes.subarray(start, end));
@@ -1012,7 +1012,7 @@ function cmdHash() {
 // CLI 入口
 // ============================================================================
 
-module.exports = { AOT_OFFSET, isAot, readVerifiedAot, isVerifiedWindowsAot, loadNodeLief, extractNativeBun, findClaudeModule, claudeBytecodeGuardReason, signAndVerifyMachO, readExecutableVersion, withWindowsFileRetry };
+module.exports = { AOT_OFFSET, isAot, readVerifiedAot, loadNodeLief, extractNativeBun, findClaudeModule, claudeBytecodeGuardReason, signAndVerifyMachO, readExecutableVersion, withWindowsFileRetry };
 
 if (require.main === module) {
 const command = process.argv[2];

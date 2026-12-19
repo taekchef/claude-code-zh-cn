@@ -113,9 +113,11 @@ claude plugin marketplace add --scope user https://github.com/taekchef/claude-co
 claude plugin install cc-zh-cn@claude-code-zh-cn --scope user
 ```
 
+插件会按**当前平台和实际运行的 CC 版本**选择随包提供的补丁。升级或降级 CC 后，重新打开一次会话即可重新匹配，无需手选插件版本或另装启动器。已收录的历史版本使用对应的规则，补丁不完整时保留原程序。未收录的原生版本仍须通过本机副本自检。
+
 安装或更新后，正常打开一次 `claude`，等插件加载完成再退出。Windows 请关闭所有 Claude Code 窗口，稍等几秒。随后直接在终端运行 **`claude doctor`** 或 **`claude plugin validate .`** 即可看到中文提示，无需加前缀或安装启动器。
 
-这项功能适用于已核验的官方原生版 `2.1.352`（macOS arm64、Linux x64 glibc、Windows x64）。插件会备份并更新本机程序里的显示文字。部分错误详情和状态值与 JSON 共用，仍显示英文。[查看终端示例和会话内完整报告](./docs/dynamic-cli-2.1.352.md#直接用原来的终端命令)
+这项功能适用于已核验的官方原生版 `2.1.352` 和 `2.1.353`（macOS arm64、Linux x64 glibc、Windows x64）。插件会备份并更新本机程序里的显示文字。部分错误详情和状态值与 JSON 共用，仍显示英文。[查看终端示例和会话内完整报告](./docs/dynamic-cli-2.1.352.md#直接用原来的终端命令)
 
 如果还在使用 2.24.0 之前的旧插件名，请先用上面的安装脚本迁移一次。Claude Code 为官方插件保留了 `claude-` 前缀，因此 2.24.0 起插件标识改为 `cc-zh-cn`，市场和仓库仍叫 `claude-code-zh-cn`。脚本会迁移用户级安装记录、配置和启停状态。如果只刷新了市场，发现已启用的插件从列表消失，也可以用同一脚本修复。原来停用的用户请勿直接执行新装命令，否则会重新启用插件。
 
@@ -167,7 +169,7 @@ claude plugin install cc-zh-cn@claude-code-zh-cn --scope user
 | Spinner 动词 | 187 个 | `spinnerVerbs` |
 | Spinner 提示 | 41 条 | `spinnerTipsOverride` |
 | 系统通知 | 6 条 | Notification Hook 拦截翻译 |
-| UI 文字中文化 | 2907 条翻译，`2.1.112` 实测 1858 处有效 patch | 字符串 Token 安全 Patch |
+| UI 文字中文化 | 2909 条翻译，`2.1.112` 实测 1858 处有效 patch | 字符串 Token 安全 Patch |
 | 防崩与降级 | 全自动 | 启动前校验，失败自动回滚英文，绝不损坏 CLI |
 
 <details>
@@ -181,7 +183,7 @@ Claude Code 的 UI 文字硬编码在 13MB 的压缩文件内。我们通过分�
 4. **Layer 4 安全 Patch**：
    - 基于 Node.js 的**字符串字面量扫描器**，只改显示文本，绝不误触代码逻辑、注释或正则表达式。
    - 永远从原始纯净备份进行补丁，拒绝“补丁叠补丁”。
-   - 包含严格的语法校验和启动自检。即使遇到未适配的全新上游版本，patch 硬编码文字（2907 条翻译；代表版本 `2.1.112` 实测 1858 处有效 patch）也能安全降级为英文，保证你的 Claude Code 永远可用。
+   - 包含严格的语法校验和启动自检。即使遇到未适配的全新上游版本，patch 硬编码文字（2909 条翻译；代表版本 `2.1.112` 实测 1858 处有效 patch）也能安全降级为英文，保证你的 Claude Code 永远可用。
 
 </details>
 
@@ -192,7 +194,7 @@ Claude Code 的 UI 文字硬编码在 13MB 的压缩文件内。我们通过分�
 macOS arm64 的 Claude Code `2.1.296` 显示模块包含 `using` 语法，界面补丁需用 **Node.js 24+** 运行。旧 Node 会在语法校验时拒绝该补丁并保留当前程序和备份；等待动词等设置不受影响。
 
 <!-- readme-support-window:support-systems:start -->
-下表列出常规依赖。已核验的官方原生版 `2.1.352` 在 macOS arm64、Linux x64 glibc 和 Windows x64 上可直接读取界面文字，无需安装 `node-lief`。
+下表列出常规依赖。已核验的官方原生版 `2.1.352` 和 `2.1.353` 在 macOS arm64、Linux x64 glibc 和 Windows x64 上可直接读取界面文字，无需安装 `node-lief`。
 
 | 平台 / 安装形态 | 已验证版本窗口 | 说明 |
 |------|-----------|------|
@@ -207,7 +209,7 @@ macOS arm64 的 Claude Code `2.1.296` 显示模块包含 `using` 语法，界面
 > - **macOS / Windows 版本号不是运行门禁**：高于已知 native 下限、且仍能被识别的新版会先在本机临时副本上翻译并执行启动自检；通过后才替换。已有词条继续中文，新文案原样保留英文。
 > - **Linux 本机验证**：Linux x64 glibc 的未收录版本先按程序结构和启动自检验证；不支持 arm64、musl，不代表未来版本全量兼容。
 > - **失败不伤 CLI**：补丁、重打包或启动自检任一步失败，都会保留或恢复原文件；失败只影响中文覆盖，不影响 Claude Code 使用。
-> - **Windows** 请正常退出所有 Claude Code 窗口。用户范围的 Marketplace 插件会在退出后处理已核验的官方 2.1.352。已安装启动器的用户仍可在下次启动时自动完成自检和汉化。
+> - **Windows** 请正常退出所有 Claude Code 窗口。用户范围的 Marketplace 插件会在退出后核对版本与官方程序的 SHA-256，再应用匹配的补丁。部分旧版仍需 node-lief。已安装启动器的用户仍可在下次启动时自动完成自检和汉化。
 > - **格式变化才停手**：如果未来版本不再是可识别的 native 格式、依赖缺失、提取失败或启动自检失败，只跳过 Layer 4，Layer 1~3 继续生效。
 > - **矩阵只记录证据**：纯上游兼容证据可以更新支持矩阵，不要求插件升版；只有插件代码、翻译或 manifest 变化才发布新版。
 > - **已验证版本完整清单**（含个别未收录版本）见 [docs/support-matrix.md](./docs/support-matrix.md)，由脚本自动生成。
@@ -221,8 +223,8 @@ macOS arm64 的 Claude Code `2.1.296` 显示模块包含 `using` 语法，界面
 | `npm install -g @anthropic-ai/claude-code`（latest） | macOS / Windows native 新版先本机自检；Linux x64 glibc 新版先本机自检 |
 | `curl -fsSL https://claude.ai/install.sh \| bash -s 2.1.112` | 官方安装器指定已验证旧版本（需要 `node-lief`） |
 | `curl -fsSL https://claude.ai/install.sh \| sh`（latest） | macOS 新版先本机自检；Linux x64 glibc 新版先本机自检 |
-| `curl -fsSL https://claude.ai/install.sh \| bash -s 2.1.353` | Linux x64 glibc 已验证版本（已核验的 2.1.352 免装 `node-lief`）；不含 arm64、musl 或未验证版本 |
-| `powershell -File install.ps1` | Windows：旧 npm cli.js 最完整；native .exe `2.1.113 - 2.1.353` 内的已验证版本通常需要 `node-lief`，已核验的 2.1.352 除外 |
+| `curl -fsSL https://claude.ai/install.sh \| bash -s 2.1.353` | Linux x64 glibc 已验证版本（已核验的 2.1.352 和 2.1.353 免装 `node-lief`）；不含 arm64、musl 或未验证版本 |
+| `powershell -File install.ps1` | Windows：旧 npm cli.js 最完整；native .exe `2.1.113 - 2.1.353` 内的已验证版本通常需要 `node-lief`，已核验的 2.1.352 和 2.1.353 除外 |
 
 > **native binary 说明**：官方安装器和新版 npm 包安装的是原生程序。插件会按容器格式翻译：源码构建提取并写回 JS，字节码构建在原字符串占位内写入中文；译文超过占位长度时保留英文。两条路径均在启动自检通过后记录成功，macOS 还会重新签名。已验证版本见[支持矩阵](./docs/support-matrix.md)，不代表完整中文覆盖。Linux x64 glibc 未收录版本须通过本机验证，需要 `node-lief >=1.3.0`。Windows 更新 Claude Code 后，请正常退出所有 Claude Code 窗口。
 
@@ -233,7 +235,7 @@ macOS arm64 的 Claude Code `2.1.296` 显示模块包含 `using` 语法，界面
 
 完整已验证版本列表详见 [docs/support-matrix.md](./docs/support-matrix.md)。
 
-想知道哪些带数量、路径和参数的提示能显示中文，可查看 [Claude Code 2.1.352 动态提示清单](./docs/dynamic-cli-2.1.352.md)。
+想知道哪些带数量、路径和参数的提示能显示中文，可查看 [Claude Code 2.1.352 和 2.1.353 动态提示清单](./docs/dynamic-cli-2.1.352.md)。
 
 ---
 
@@ -286,7 +288,7 @@ macOS arm64 的 Claude Code `2.1.296` 显示模块包含 `using` 语法，界面
 
 ## 🌐 English Description
 
-**claude-code-zh-cn** is a Simplified Chinese localization plugin for [Claude Code CLI](https://github.com/anthropics/claude-code). It translates 187 spinner verbs, 41 spinner tips, 2907 UI translations, notification messages, and more.
+**claude-code-zh-cn** is a Simplified Chinese localization plugin for [Claude Code CLI](https://github.com/anthropics/claude-code). It translates 187 spinner verbs, 41 spinner tips, 2909 UI translations, notification messages, and more.
 
 👉 **Full English documentation is available in [README.en.md](./README.en.md).**
 

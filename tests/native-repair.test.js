@@ -62,6 +62,44 @@ JS
   const run = (extra, input = target) => spawnSync(process.execPath, [path.join(root, 'scripts/native-repair.js'), input, state], { env: {...env, ...extra}, encoding: 'utf8', timeout: 45000 });
   return { tmp, root, target, state, original, env, run };
 }
+test('native CC uses the pinned rules after an upgrade and a downgrade, and rejects a corrupt archive', { skip: unix }, t => {
+  const f = fixture(t);
+  const { files, fingerprint } = require('../scripts/version-patches.js');
+  const archived = fingerprint(f.root);
+  const store = path.join(f.root, 'patches');
+  for (const file of files) {
+    const destination = path.join(store, archived, file);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(path.join(f.root, file), destination);
+  }
+  const script = path.join(f.root, 'patch-cli.sh');
+  fs.writeFileSync(script, fs.readFileSync(script, 'utf8').replace('中文帮助', '新版中文帮助'));
+  const current = fingerprint(f.root);
+  const latest = require('../plugin/support-window.json').linuxNativeExperimental.ceiling;
+  const previous = '2.1.351';
+  fs.writeFileSync(path.join(store, 'index.json'), JSON.stringify({ current, sets: {
+    [archived]: { 'linux-x64': [previous] }, [current]: { 'linux-x64': [latest] },
+  } }));
+  for (const [version, expected] of [[previous, archived], [latest, current], [previous, archived]]) {
+    const original = f.original(version);
+    fs.writeFileSync(f.target, original);
+    const result = f.run();
+    assert.equal(result.status, 0, result.stderr);
+    const receipt = JSON.parse(result.stdout);
+    assert.equal(receipt.mode, 'verified');
+    assert.equal(receipt.patchSet, expected);
+    assert.equal(fs.readFileSync(f.target, 'utf8'), original.replace('English help', expected === current ? '新版中文帮助' : '中文帮助'));
+    assert.equal(fs.readFileSync(f.target + '.zh-cn-backup', 'utf8'), original);
+    assert.equal(JSON.parse(f.run().stdout).changed, false);
+  }
+  fs.appendFileSync(path.join(store, archived, 'patch-cli.sh'), '# tamper');
+  fs.writeFileSync(f.target, f.original(previous));
+  const failed = f.run();
+  assert.notEqual(failed.status, 0);
+  assert.match(failed.stderr, /补丁内容与版本记录不符/);
+  assert.equal(fs.readFileSync(f.target, 'utf8'), f.original(previous));
+  assert.equal(fs.readFileSync(f.target + '.zh-cn-backup', 'utf8'), f.original(previous));
+});
 test('native prelaunch validates an unlisted version, caches by bytes, and repairs a same-version reinstall', { skip: unix }, t => {
   const f = fixture(t);
   const first = f.run();

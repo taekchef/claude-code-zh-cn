@@ -17,6 +17,8 @@ const PATCH_REVISION_FILES = [
   "scripts/patch-bytecode.js",
   "scripts/patch-aot.js",
   "scripts/native-repair.js",
+  "scripts/version-patches.js",
+  "patches/index.json",
 ];
 
 function readJson(file) {
