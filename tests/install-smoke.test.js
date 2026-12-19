@@ -182,6 +182,7 @@ printf '1'
   fs.chmodSync(path.join(sourceRepo, "plugin", "patch-cli.sh"), 0o755);
   fs.chmodSync(path.join(sourceRepo, "install.sh"), 0o755);
 
+  require("./fixture-patch-index.js")(path.join(sourceRepo, "plugin"));
   return sourceRepo;
 }
 

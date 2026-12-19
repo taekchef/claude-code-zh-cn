@@ -448,7 +448,8 @@ if ($InstallInfo -and $LanguageMode -ne "en") {
                     reason = "running-executable-locked"
                     recordedAt = [DateTimeOffset]::Now.ToUnixTimeSeconds()
                 } | ConvertTo-Json -Compress | Out-File -FilePath $NativePatchPendingFile -Encoding utf8
-                if ($env:CLAUDE_PLUGIN_DATA -and $pendingVersion -eq "2.1.352") {
+                $verifiedBuilds = Get-Content -LiteralPath "$PluginRoot\patches\windows-builds.json" -Raw | ConvertFrom-Json
+                if ($env:CLAUDE_PLUGIN_DATA -and $pendingMode -eq "verified" -and $verifiedBuilds.$pendingVersion) {
                     $AutoPatchMsg = "（Windows 不改写正在运行的 claude.exe。请正常退出所有 Claude Code 会话，插件将校验官方版本并尝试完成汉化）"
                 } else {
                     $AutoPatchMsg = "（Windows 不改写正在运行的 claude.exe；本次保持原版可用。关闭占用窗口后，通过已安装的 claude 启动器再次启动，会自动验证并补汉化，无需重装）"

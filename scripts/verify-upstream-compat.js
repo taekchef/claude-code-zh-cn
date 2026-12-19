@@ -12,8 +12,6 @@ const isWindows = process.platform === "win32";
 const repoRoot = path.resolve(__dirname, "..");
 const defaultConfigPath = path.join(__dirname, "upstream-compat.config.json");
 const patchCliPath = path.join(repoRoot, "patch-cli.js");
-const patchCliShellPath = path.join(repoRoot, "patch-cli.sh");
-const binaryIoPath = path.join(repoRoot, "bun-binary-io.js");
 const translationsPath = path.join(repoRoot, "cli-translations.json");
 
 function execFile(cmd, args, opts) {
@@ -491,7 +489,7 @@ function nativeFailResult(version, kind, error, extra = {}) {
   };
 }
 
-function checkNativeDeps() {
+function checkNativeDeps(binaryIoPath) {
   if (process.env.CCZH_NATIVE_FORCE_DEPS) {
     return process.env.CCZH_NATIVE_FORCE_DEPS;
   }
@@ -531,7 +529,7 @@ function verifySessionReports(binary, home) {
 }
 
 // 直接调用原生文件。这里不能经过启动器或 /zh，否则会漏掉市场安装的回退。
-function verifyDirectReports(original, translated, home) {
+function verifyDirectReports(original, translated, home, version) {
   const env = {
     ...process.env, HOME: home, USERPROFILE: home, CLAUDE_CONFIG_DIR: path.join(home, ".claude"),
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1", DISABLE_AUTOUPDATER: "1", NO_COLOR: "1",
@@ -545,13 +543,28 @@ function verifyDirectReports(original, translated, home) {
     if (result.error || result.signal || result.status === null) fail(`原生命令未完成：${args.join(" ")}`);
     return result;
   }
-  for (const [args, status, pattern] of [
+  const checks = [
     [["doctor"], 0, /Claude Code 诊断[\s\S]*提交：[a-f0-9]+[\s\S]*平台：[\s\S]*路径：/],
     [["plugin", "validate", "."], 1, /正在校验 plugin 清单：[\s\S]*发现 1 error[\s\S]*校验失败/],
     [["remote-control", "--help"], 0, /在 same-dir 和 worktree 间切换/],
     [["agents", "list"], 1, /位置参数过多[\s\S]*'agents'/],
-  ]) {
+  ];
+  if (compareSemver(version, "2.1.353") >= 0) {
+    checks.push(
+      [["plugin", "migrate", "--help"], 0, /迁移到新的插件市场[\s\S]*--yes[\s\S]*执行迁移/],
+      [["plugin", "search", "--help"], 0, /在 Anthropic 目录中搜索可安装的插件/],
+      [["plugin", "disable", "--help"], 0, /默认开启的内置插件除外/],
+    );
+  }
+  for (const [args, status, pattern] of checks) {
     const result = run(translated, args);
+    if (args[0] === "doctor") {
+      const before = run(original, args);
+      const commit = before.stdout.match(/^Commit: ([0-9a-f]{12})\r?$/m)?.[1];
+      if (before.status !== status || !commit || result.stdout.match(/^提交：([0-9a-f]{12})\r?$/m)?.[1] !== commit) {
+        fail("doctor 中文报告的提交号或退出码与原版不符");
+      }
+    }
     if (result.status !== status || !pattern.test(args[0] === "agents" ? result.stderr : result.stdout)) {
       fail(`原生中文报告或退出码有误：${args.join(" ")}`);
     }
@@ -588,9 +601,11 @@ function runNativeVerification(config, args, version, packageDir, kind) {
     return nativeSkipResult(version, kind, "native verification requires macOS arm64");
   }
 
+  const patch = require("./version-patches.js").selectPatch(repoRoot, expectedPlatform, version);
+  const selectedIo = path.join(patch.root, "bun-binary-io.js");
   let depStatus;
   try {
-    depStatus = checkNativeDeps();
+    depStatus = checkNativeDeps(selectedIo);
   } catch (error) {
     return nativeSkipResult(version, kind, `node-lief dependency check failed: ${compactError(error)}`);
   }
@@ -613,7 +628,8 @@ function runNativeVerification(config, args, version, packageDir, kind) {
   const patchedBinary = path.join(tmpDir, args.nativeWindowsX64 ? "claude-patched.exe" : "claude-patched");
 
   try {
-    const detectOutput = execFile("node", [binaryIoPath, "detect", binaryPath], {
+    const selectedTranslations = args.translations || path.join(patch.root, "cli-translations.json");
+    const detectOutput = execFile("node", [selectedIo, "detect", binaryPath], {
       cwd: repoRoot,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
@@ -629,7 +645,7 @@ function runNativeVerification(config, args, version, packageDir, kind) {
       });
     }
 
-    const container = execFile("node", [binaryIoPath, "probe", binaryPath], {
+    const container = execFile("node", [selectedIo, "probe", binaryPath], {
       cwd: repoRoot, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"],
     }).trim();
     fs.copyFileSync(binaryPath, patchedBinary);
@@ -637,34 +653,34 @@ function runNativeVerification(config, args, version, packageDir, kind) {
     let patchCount, bytecodePatch, bytecodeLifecycle;
     let residue = [], missingRequired = [];
     if (container === "bytecode") {
-      const engine = path.join(repoRoot, "scripts", "patch-bytecode.js");
+      const engine = path.join(patch.root, "scripts", "patch-bytecode.js");
       const hash = file => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
       const originalHash = hash(patchedBinary);
       const emptyTranslations = path.join(tmpDir, "empty-translations.json");
       fs.writeFileSync(emptyTranslations, "[]");
       const noMatch = spawnFile("node", [engine, "patch", patchedBinary, emptyTranslations, "--json", "--main-table-only"], { encoding: "utf8" });
       if (noMatch.status === 0 || hash(patchedBinary) !== originalHash) fail("bytecode no-match must fail without changing the executable");
-      bytecodePatch = JSON.parse(execFile("node", [engine, "patch", patchedBinary, args.translations || translationsPath, "--json"], {
+      bytecodePatch = JSON.parse(execFile("node", [engine, "patch", patchedBinary, selectedTranslations, "--json"], {
         cwd: repoRoot, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"],
       }));
       patchCount = bytecodePatch.patched;
       const patchedHash = hash(patchedBinary);
-      const repeated = JSON.parse(execFile("node", [engine, "patch", patchedBinary, args.translations || translationsPath, "--json"], { encoding: "utf8" }));
+      const repeated = JSON.parse(execFile("node", [engine, "patch", patchedBinary, selectedTranslations, "--json"], { encoding: "utf8" }));
       if (repeated.changed !== false || hash(patchedBinary) !== patchedHash) fail("repeated bytecode patch changed the executable");
       bytecodeLifecycle = { noMatch: "ok", repeat: "ok", originalHash };
     } else {
-      execFile("node", [binaryIoPath, "extract", binaryPath, extractedJs], {
+      execFile("node", [selectedIo, "extract", binaryPath, extractedJs], {
         cwd: repoRoot, stdio: ["ignore", "ignore", "pipe"],
       });
       const original = fs.readFileSync(extractedJs, "utf8");
-      const patchOutput = execFile("bash", [patchCliShellPath, extractedJs], {
+      const patchOutput = execFile("bash", [path.join(patch.root, "patch-cli.sh"), extractedJs], {
         cwd: repoRoot, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"],
       }).trim();
       patchCount = Number.parseInt(patchOutput || "0", 10) || 0;
       const patched = fs.readFileSync(extractedJs, "utf8");
       residue = collectResidue(patched, config.checks);
       missingRequired = collectMissingRequired(original, patched, config.checks);
-      execFile("node", [binaryIoPath, "repack", patchedBinary, extractedJs], {
+      execFile("node", [selectedIo, "repack", patchedBinary, extractedJs], {
         cwd: repoRoot, stdio: ["ignore", "ignore", "pipe"],
       });
     }
@@ -705,8 +721,8 @@ function runNativeVerification(config, args, version, packageDir, kind) {
       patchCount <= 0 || !versionOutput.includes(version)
     );
     if (bytecodeLifecycle) {
-      const checkReports = args.verifyInstall && version === require("../plugin/scripts/terminal-report.js").reportVersion;
-      if (checkReports) verifyDirectReports(binaryPath, patchedBinary, tempHome);
+      const checkReports = args.verifyInstall && require("../plugin/scripts/terminal-report.js").reportVersions.has(version);
+      if (checkReports) verifyDirectReports(binaryPath, patchedBinary, tempHome, version);
       execFile("node", [path.join(repoRoot, "scripts", "patch-bytecode.js"), "restore", patchedBinary], { stdio: ["ignore", "ignore", "pipe"] });
       const restoredHash = crypto.createHash("sha256").update(fs.readFileSync(patchedBinary)).digest("hex");
       if (restoredHash !== bytecodeLifecycle.originalHash) fail("bytecode uninstall did not restore the original executable");
@@ -723,6 +739,12 @@ function runNativeVerification(config, args, version, packageDir, kind) {
       }
     }
 
+    const marketplace = args.verifyInstall && patch.verified
+      ? require("./verify-marketplace-install.js").verifyMarketplace({
+          source: binaryPath, version, platform: expectedPlatform, workDir: tmpDir, env: process.env,
+        })
+      : undefined;
+
     return {
       version,
       kind,
@@ -731,6 +753,7 @@ function runNativeVerification(config, args, version, packageDir, kind) {
       residue,
       missingRequired,
       nativeVerification: {
+        patchSet: patch.id, marketplace,
         packageName: resolvePackageName(config, args, version),
         platform: expectedPlatform,
         detect: detectOutput.split(":")[0],

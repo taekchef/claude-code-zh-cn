@@ -92,6 +92,13 @@ test("AOT label fragments never translate bare JSON keys or shared count words",
     assert.equal(translate(word), 0, word);
     assert.equal(translate(word, [], { verifiedReports: true }), 0, word);
   }
+  for (const en of ["Commit: 123a529f7471", "Commit: c527e08953da"]) {
+    assert.equal(translate(en), 0);
+    assert.equal(translate(en, [], { verifiedReports: true }), 1);
+    assert.equal(translate(en, [], { verifiedReports: true, mainTableOnly: true }), 0);
+    assert.equal(translate(en, [{ en, zh: "跳过", skipPatch: true }], { verifiedReports: true }), 0);
+  }
+  assert.equal(translate("Commit: not-a-hash", [], { verifiedReports: true }), 0);
   assert.equal(translate("Found "), 0);
   assert.equal(translate("Found ", [], { verifiedReports: true }), 1);
   assert.equal(translate("Found ", [], { verifiedReports: true, mainTableOnly: true }), 0);

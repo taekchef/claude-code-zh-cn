@@ -186,6 +186,7 @@ jobs:
             echo "Runtime compatibility and display-copy coverage are recorded separately; coverage partial is a warning, not a claim of complete Chinese coverage."
           } >> "$GITHUB_STEP_SUMMARY"
           node scripts/generate-plugin-support-window.js --write
+          node scripts/sync-patch-sets.js
           node scripts/generate-support-matrix.js --recorded
           node scripts/sync-readme-support-window.js --write
           node scripts/sync-doc-derived-counts.js --write
@@ -371,6 +372,7 @@ jobs:
 
           Invoke-LoggedNode @("scripts/promote-native-candidate.js", "--candidate", "${{ steps.verify.outputs.json_path }}", "--platform", "windows", "--write")
           Invoke-LoggedNode @("scripts/generate-plugin-support-window.js", "--write")
+          Invoke-LoggedNode @("scripts/sync-patch-sets.js")
           Invoke-LoggedNode @("scripts/generate-support-matrix.js", "--recorded")
           Invoke-LoggedNode @("scripts/sync-readme-support-window.js", "--write")
           Invoke-LoggedNode @("scripts/sync-doc-derived-counts.js", "--write")
@@ -487,6 +489,8 @@ jobs:
           BRANCH="codex/native-latest-${VERSION}"
           if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then exit 0; fi
           node scripts/generate-plugin-support-window.js --write
+          bash scripts/record-windows-build.sh "$VERSION"
+          node scripts/sync-patch-sets.js
           node scripts/generate-support-matrix.js --recorded
           node scripts/sync-readme-support-window.js --write
           node scripts/prepare-native-release-closeout.js --native-version "$VERSION"
@@ -494,7 +498,7 @@ jobs:
           git switch -c "$BRANCH"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add scripts/upstream-compat.config.json plugin/support-window.json docs/support-matrix.md README.md plugin/manifest.json plugin/.claude-plugin/plugin.json CHANGELOG.md AGENTS.md CLAUDE.md
+          git add scripts/upstream-compat.config.json plugin/support-window.json plugin/patches docs/support-matrix.md README.md plugin/manifest.json plugin/.claude-plugin/plugin.json CHANGELOG.md AGENTS.md CLAUDE.md
           git commit -m "chore: verify Claude Code ${VERSION} on three platforms"
           bash scripts/preflight.sh --base origin/main --skip-release-state
           git push origin "$BRANCH"

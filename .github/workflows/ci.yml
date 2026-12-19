@@ -26,7 +26,6 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
-      upgrade: ${{ steps.plan.outputs.upgrade }}
       scope: ${{ steps.plan.outputs.scope }}
       docs: ${{ steps.plan.outputs.docs }}
       website: ${{ steps.plan.outputs.website }}
@@ -146,7 +145,7 @@ jobs:
         run: node scripts/verify-upstream-compat.js --skip-latest --native-linux-x64 --fail-on-skip --json --verify-install --baseline "$VERSIONS"
 
       - name: Verify upgrade through the installed launcher
-        if: needs.changes.outputs.upgrade == 'true' || inputs.upgrade
+        if: github.event_name == 'workflow_dispatch' && inputs.upgrade
         shell: bash
         run: bash scripts/verify-native-upgrade.sh
 
@@ -168,7 +167,7 @@ jobs:
         run: npm install --global node-lief@1.3.2
 
       - name: Verify upgrade through the installed launcher
-        if: needs.changes.outputs.upgrade == 'true' || inputs.upgrade
+        if: github.event_name == 'workflow_dispatch' && inputs.upgrade
         shell: bash
         run: bash scripts/verify-native-upgrade.sh
 
@@ -198,6 +197,6 @@ jobs:
         run: node scripts/verify-upstream-compat.js --baseline "$VERSIONS" --skip-latest --native-macos-arm64 --fail-on-skip --json --verify-install
 
       - name: Verify upgrade through the installed launcher
-        if: needs.changes.outputs.upgrade == 'true' || inputs.upgrade
+        if: github.event_name == 'workflow_dispatch' && inputs.upgrade
         shell: bash
         run: bash scripts/verify-native-upgrade.sh

@@ -121,6 +121,8 @@ run node --check scripts/check-support-boundary.js
 run node --check scripts/check-translation-sentinels.js
 run node --check scripts/generate-plugin-support-window.js
 run node --check scripts/generate-support-matrix.js
+run node --check scripts/version-patches.js
+run node scripts/sync-patch-sets.js --check
 run node --check scripts/generate-upstream-text-diff.js
 run node --check scripts/install-json-helper.js
 run node --check scripts/prepare-native-failure-handoff.js

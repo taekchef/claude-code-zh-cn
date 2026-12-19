@@ -409,7 +409,10 @@ test("verify-upstream-compat patches and audits the Linux platform package", { s
         {
           ...process.env,
           CCZH_NATIVE_VERIFY_PLATFORM: "linux-x64",
-          CCZH_TEST_BINARY_IO_PATH: path.join(repoRoot, "bun-binary-io.js"),
+          CCZH_TEST_BINARY_IO_PATH: path.join(
+            require("../scripts/version-patches.js").selectPatch(repoRoot, "linux-x64", "2.1.220").root,
+            "bun-binary-io.js"
+          ),
           CCZH_TEST_FAKE_BINARY_IO: fakeBinaryIo,
           CCZH_TEST_REAL_NODE: process.execPath,
         },

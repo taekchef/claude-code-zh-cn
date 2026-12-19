@@ -303,7 +303,6 @@ const AOT_DISPLAY_FRAGMENTS = [
 // 只对已核对的原版程序启用。以下是输出时才加的标题和结论。
 // warning/error、字段名、校验 message/fix/failure 也在 JSON 中，不能在这里改。
 const AOT_REPORT_LABELS = [
-  ["Commit: 123a529f7471", "提交：123a529f7471"],
   ["Platform: darwin-arm64", "平台：darwin-arm64"],
   ["Platform: linux-x64", "平台：linux-x64"],
   ["Platform: win32-x64", "平台：win32-x64"],
@@ -375,7 +374,13 @@ function patchStringPool(buffer, translations, { mainTableOnly = false, verified
         }
       }
     }
-    return require("./patch-aot.js").patchAot(buffer.subarray(io.AOT_OFFSET), table);
+    // doctor 使用 12 位短提交号。只匹配已核验构建中的完整显示行，保留原值和其他命令的长提交号。
+    const registerCommit = verifiedReports && !mainTableOnly ? text => {
+      if (/^Commit: [0-9a-f]{12}$/.test(text) && !protectedText.has(text) && !table.has(text)) {
+        table.set(text, "提交：" + text.slice("Commit: ".length));
+      }
+    } : undefined;
+    return require("./patch-aot.js").patchAot(buffer.subarray(io.AOT_OFFSET), table, registerCommit);
   }
   // 旧版字节码原地写入。只有已通过主表保护检查且完整译文放不下时才用短译。
   const shortText = new Map(translations
@@ -802,7 +807,7 @@ function patchBinary(binaryPath, translations, { dryRun = false, mainTableOnly =
   const sameVersionBackup = fs.existsSync(backupPath) && io.readExecutableVersion(backupPath) === version;
   const sourcePath = sameVersionBackup ? backupPath : binaryPath;
   const original = fs.readFileSync(sourcePath);
-  const verified = version === "2.1.352" && io.readVerifiedAot(original);
+  const verified = io.readVerifiedAot(original, version);
   const sourceHash = verified?.sourceHash || crypto.createHash("sha256").update(original).digest("hex");
   const { bunData, format, bunOffsets, moduleStructSize } = verified
     ? { ...verified, bunData: Buffer.from(verified.bunData) }

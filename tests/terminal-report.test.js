@@ -16,10 +16,13 @@ test("terminal report selection excludes JSON, interactive commands, and unverif
     ["plugin", "validate", "--profile", "directory"], ["plugin", "list", "--json"],
     ["--print", "doctor"], ["--output-format", "stream-json"],
   ]) assert.equal(reportKind(verified, args), "", args.join(" "));
-  for (const overrides of [{ mode: "english" }, { mode: "provisional" }, { version: "2.1.351" }, { patchedHash: "" }]) {
+  for (const overrides of [{ mode: "english" }, { mode: "provisional" }, { version: "2.1.351" }, { version: "2.1.354" }, { patchedHash: "" }]) {
     assert.equal(reportKind({ ...verified, ...overrides }, ["doctor"]), "");
   }
-  assert.equal(reportKind(verified, ["doctor"]), "doctor");
+  for (const version of ["2.1.352", "2.1.353"]) {
+    assert.equal(reportKind({ ...verified, version }, ["doctor"]), "doctor");
+    assert.equal(reportKind({ ...verified, version }, ["plugin", "validate", ".", "--json"]), "");
+  }
   assert.equal(reportKind(verified, ["agents", "list"]), "agents-error");
   assert.equal(reportKind(verified, ["remote-control", "--help"]), "remote-help");
   assert.equal(reportKind(verified, ["plugin", "validate", "--strict", "my plugin"]), "validate");

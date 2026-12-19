@@ -19,6 +19,8 @@ const files = [
   "scripts/patch-bytecode.js",
   "scripts/patch-aot.js",
   "scripts/native-repair.js",
+  "scripts/version-patches.js",
+  "patches/index.json",
 ];
 const hash = crypto.createHash("sha256");
 

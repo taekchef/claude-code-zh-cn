@@ -196,7 +196,8 @@ test("no weekly reruns, explicit reproduction, analytics stays independent", () 
   const workflow = read(ciWorkflow);
   assert.doesNotMatch(workflow, /^  schedule:|matrix\.shard|scope == 'full'/m);
   assert.match(workflow, /CI_NATIVE_VERSION: .*inputs\.version/);
-  assert.equal(workflow.match(/outputs\.upgrade == 'true' \|\| inputs\.upgrade/g).length, 3);
+  assert.doesNotMatch(workflow, /outputs\.upgrade/);
+  assert.equal(workflow.match(/if: github\.event_name == 'workflow_dispatch' && inputs\.upgrade/g).length, 3);
   assert.match(workflow, /if: github\.event_name != 'pull_request'\s+run: bash scripts\/preflight\.sh --skip-payload-source/);
   assert.match(workflow, /if: needs\.changes\.outputs\.scope == 'analytics'\s+run: node --test tests\/analytics\.test\.js/);
 });

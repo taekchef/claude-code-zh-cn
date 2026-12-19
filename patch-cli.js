@@ -142,6 +142,31 @@ if (!cliFile || !fs.existsSync(cliFile)) {
 }
 
 const currentContent = fs.readFileSync(cliFile, "utf8");
+// 从实际文件读取版本，先选规则，再决定是否更新同版本备份。
+// 自定义对照表和独立归档脚本按调用方明确传入的规则执行。
+const defaultTable = path.join(__dirname, "cli-translations.json");
+if (translationsFile && (path.resolve(translationsFile) === defaultTable ||
+    (fs.existsSync(translationsFile) && fs.realpathSync(translationsFile) === defaultTable)) &&
+    (fs.existsSync(path.join(__dirname, ".claude-plugin", "plugin.json")) ||
+     fs.existsSync(path.join(__dirname, "patches")) ||
+     fs.existsSync(path.join(__dirname, "support-window.json")) ||
+     fs.existsSync(path.join(__dirname, "plugin", "support-window.json")))) {
+    try {
+        const version = readVersionComment(currentContent);
+        const selected = require("./scripts/version-patches.js").selectPatch(__dirname, "npm", version);
+        if (selected.root !== __dirname) {
+            const result = require("node:child_process").spawnSync(process.execPath, [
+                path.join(selected.root, "patch-cli.js"), cliFile, path.join(selected.root, "cli-translations.json"),
+                ...Object.entries(options).flatMap(([key, value]) => ["--" + key, value]),
+            ], { stdio: "inherit", windowsHide: true });
+            if (result.error) throw result.error;
+            process.exit(result.status ?? 1);
+        }
+    } catch (error) {
+        logEvent("patch-selection-failed " + error.message);
+        exitNoChange("error");
+    }
+}
 let original = currentContent;
 
 // --backup 托管备份模式：保证每次 patch 都基于干净的英文原文，杜绝 patch 叠 patch

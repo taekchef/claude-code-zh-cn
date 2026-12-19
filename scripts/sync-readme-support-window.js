@@ -149,6 +149,16 @@ function renderBadges(config) {
   return lines.join("\n");
 }
 
+const nativeWithoutLief = ["2.1.352", "2.1.353"];
+
+function nativeDependencies(entry, dependency = "node-lief") {
+  const verified = nativeWithoutLief.filter((version) =>
+    entry.representatives?.includes(version)
+  );
+  const exception = verified.length ? `已核验的官方版 ${verified.join("、")} 免装，其余构建` : "";
+  return `${exception}需要 \`${dependency}\``;
+}
+
 function renderSupportSystems(config) {
   const {
     npmStable,
@@ -164,26 +174,24 @@ function renderSupportSystems(config) {
     (macosNative?.excluded?.length || 0) + (windowsNativeExperimental?.excluded?.length || 0) > 0;
 
   return [
-    "下表列出常规依赖。已核验的官方原生版 `2.1.352` 在 macOS arm64、Linux x64 glibc 和 Windows x64 上可直接读取界面文字，无需安装 `node-lief`。",
-    "",
     "| 平台 / 安装形态 | 已验证版本窗口 | 说明 |",
     "|------|-----------|------|",
     `| macOS / Linux / WSL · npm 全局安装 | \`${renderRange(npmStable)}\` | 翻译最完整；launcher 启动前自修复 + \`session-start\` 兜底 |`,
     `| macOS · 官方安装器（native） | \`${renderRange(macosInstaller)}\` | 需要 \`node-lief\` |`,
     ...(macosNative && macosNative.unsupported !== true
       ? [
-          `| macOS · native binary（arm64） | \`${renderRange(macosNative)}\` 内的已验证版本 | 需要 \`node-lief\`；个别版本未收录，见支持矩阵 |`,
+          `| macOS · native binary（arm64） | \`${renderRange(macosNative)}\` 内的已验证版本 | ${nativeDependencies(macosNative)}；个别版本未收录，见支持矩阵 |`,
         ]
       : []),
     ...(linuxNative && linuxNative.unsupported !== true
       ? [
-          `| Linux · native binary（x64 glibc） | \`${renderRange(linuxNative)}\` | 需要 \`node-lief >=1.3.0\`；未收录版本先本机验证，不含 arm64、musl |`,
+          `| Linux · native binary（x64 glibc） | \`${renderRange(linuxNative)}\` | ${nativeDependencies(linuxNative, "node-lief >=1.3.0")}；未收录版本先本机验证，不含 arm64、musl |`,
         ]
       : []),
     `| Windows · npm（PowerShell） | \`${renderRange(windowsNpm)}\` | 用 install.ps1，需 PowerShell 5.1+ |`,
     ...(windowsNativeExperimental && windowsNativeExperimental.unsupported !== true
       ? [
-          `| Windows · native .exe（x64） | \`${renderRange(windowsNativeExperimental)}\` 内的已验证版本 | 需要 \`node-lief\`；个别版本未收录，见支持矩阵 |`,
+          `| Windows · native .exe（x64） | \`${renderRange(windowsNativeExperimental)}\` 内的已验证版本 | ${nativeDependencies(windowsNativeExperimental)}；个别版本未收录，见支持矩阵 |`,
         ]
       : [
           "| Windows · native .exe（x64） | 暂无已验证版本 | 会明确跳过 CLI Patch，仅 Layer 1~3 生效 |",
@@ -197,7 +205,7 @@ function renderSupportSystems(config) {
         ]
       : []),
     "> - **失败不伤 CLI**：补丁、重打包或启动自检任一步失败，都会保留或恢复原文件；失败只影响中文覆盖，不影响 Claude Code 使用。",
-    "> - **Windows** 请正常退出所有 Claude Code 窗口。用户范围的 Marketplace 插件会在退出后处理已核验的官方 2.1.352。已安装启动器的用户仍可在下次启动时自动完成自检和汉化。",
+    "> - **Windows** 请正常退出所有 Claude Code 窗口。用户范围的 Marketplace 插件会在退出后核对版本与官方程序的 SHA-256，再应用匹配的补丁。部分旧版仍需 node-lief。已安装启动器的用户仍可在下次启动时自动完成自检和汉化。",
     "> - **格式变化才停手**：如果未来版本不再是可识别的 native 格式、依赖缺失、提取失败或启动自检失败，只跳过 Layer 4，Layer 1~3 继续生效。",
     "> - **矩阵只记录证据**：纯上游兼容证据可以更新支持矩阵，不要求插件升版；只有插件代码、翻译或 manifest 变化才发布新版。",
     `> - **已验证版本完整清单**${hasExcluded ? "（含个别未收录版本）" : ""}见 [docs/support-matrix.md](./docs/support-matrix.md)，由脚本自动生成。`,
@@ -227,12 +235,12 @@ function renderInstallAdvice(config) {
     "| `curl -fsSL https://claude.ai/install.sh \\| sh`（latest） | macOS 新版先本机自检；Linux x64 glibc 新版先本机自检 |",
     ...(linuxNative && linuxNative.unsupported !== true
       ? [
-          `| \`curl -fsSL https://claude.ai/install.sh \\| bash -s ${linuxNative.ceiling}\` | Linux x64 glibc 已验证版本（已核验的 2.1.352 免装 \`node-lief\`）；不含 arm64、musl 或未验证版本 |`,
+          `| \`curl -fsSL https://claude.ai/install.sh \\| bash -s ${linuxNative.ceiling}\` | Linux x64 glibc 已验证版本（${nativeWithoutLief.includes(linuxNative.ceiling) ? "已核验的官方版免装 `node-lief`" : "需要 `node-lief >=1.3.0`"}）；不含 arm64、musl 或未验证版本 |`,
         ]
       : []),
     ...(windowsNativeExperimental && windowsNativeExperimental.unsupported !== true
       ? [
-          `| \`powershell -File install.ps1\` | Windows：旧 npm cli.js 最完整；native .exe \`${renderRange(windowsNativeExperimental)}\` 内的已验证版本通常需要 \`node-lief\`，已核验的 2.1.352 除外 |`,
+          `| \`powershell -File install.ps1\` | Windows：旧 npm cli.js 最完整；native .exe \`${renderRange(windowsNativeExperimental)}\` 内的已验证版本，${nativeDependencies(windowsNativeExperimental)} |`,
         ]
       : [
           "| `powershell -File install.ps1` | Windows：旧 npm cli.js 最完整；native .exe 会跳过 CLI Patch |",

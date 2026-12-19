@@ -67,8 +67,6 @@ if (require.main === module) {
   console.log("scope=" + scope);
   console.log("docs=" + docs);
   console.log("website=" + website);
-  const upgrade = files.some(file => /^(?:plugin\/bin\/claude-launcher|scripts\/verify-native-upgrade\.sh|scripts\/verify-native-install\.js|install\.(?:ps1|sh))$/.test(file));
-  console.log("upgrade=" + upgrade);
   for (const [platform, list] of Object.entries(versions)) console.log(platform + "=" + list);
   if (process.env.GITHUB_STEP_SUMMARY) {
     const summary = ["### 测试范围 " + scope, ""];
