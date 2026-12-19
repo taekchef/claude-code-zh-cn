@@ -56,6 +56,10 @@ if [ "\${1:-}" = "plugin" ] && [ "\${2:-}" = "list" ]; then
     printf '[{"id":"cc-zh-cn@claude-code-zh-cn","scope":"user","enabled":false,"version":"%s"}]\\n' "$ZH_CN_FAKE_PLUGIN_VERSION"
     exit 0
   fi
+  if [ -n "\${ZH_CN_FAKE_LOAD_ERROR:-}" ]; then
+    printf '[{"id":"cc-zh-cn@claude-code-zh-cn","scope":"user","enabled":true,"version":"%s","errors":["cache-miss"]}]\\n' "$ZH_CN_FAKE_PLUGIN_VERSION"
+    exit 0
+  fi
   if [ "$ZH_CN_FAKE_CLAUDE_MODE" = "success" ]; then
     printf '[{"id":"cc-zh-cn@claude-code-zh-cn","scope":"user","enabled":true,"version":"%s"}]\\n' "$ZH_CN_FAKE_PLUGIN_VERSION"
     exit 0
@@ -266,6 +270,17 @@ test("install registers and verifies the official user plugin without duplicate 
   );
 });
 
+test("enabled plugin with a marketplace load error does not pass registration verification", { skip: unixShellRequired }, t => {
+  const context = createInstallContext("success");
+  t.after(() => fs.rmSync(context.tmp, { recursive: true, force: true }));
+  context.env.ZH_CN_FAKE_LOAD_ERROR = "1";
+  const result = runInstall(context);
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout, /官方插件注册已验证/);
+  const settings = JSON.parse(fs.readFileSync(context.settingsFile, "utf8"));
+  assert.equal(standaloneHooks(settings, context.pluginRoot).length, 2);
+});
+
 test("install replaces a stale enabled record with standalone hooks when official loading cannot be verified", { skip: unixShellRequired }, () => {
   const context = createInstallContext("install-fails");
   const before = JSON.parse(fs.readFileSync(context.settingsFile, "utf8"));
@@ -394,18 +409,26 @@ test("reinstall updates an existing user plugin when repeated install returns no
   assert.equal(standaloneHooks(settings, context.pluginRoot).length, 0);
 });
 
-test("pinned remote installs register the verified local snapshot", { skip: unixShellRequired }, () => {
+test("pinned remote installs keep a loadable marketplace after bootstrap cleanup", { skip: unixShellRequired }, t => {
   const context = createInstallContext("success");
+  t.after(() => fs.rmSync(context.tmp, { recursive: true, force: true }));
   context.env.ZH_CN_SOURCE_REPO = "owner/repository";
-  context.env.ZH_CN_MARKETPLACE_SOURCE = context.source;
+  fs.writeFileSync(path.join(context.source, "plugin/.pinned-release-source"), "owner/repository\n");
 
   const result = runInstall(context);
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  fs.rmSync(context.source, { recursive: true });
 
   const calls = fs.readFileSync(context.fake.log, "utf8");
   assert.match(calls, /plugin marketplace remove claude-code-zh-cn/);
-  assert.match(calls, new RegExp(`plugin marketplace add --scope user ${context.source.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
-  assert.doesNotMatch(calls, /plugin marketplace add --scope user owner\/repository/);
+  const source = calls.match(/^plugin marketplace add --scope user (.+)$/m)[1];
+  assert.ok(source.startsWith(context.pluginRoot + path.sep));
+  const manifest = JSON.parse(fs.readFileSync(path.join(source, ".claude-plugin/marketplace.json")));
+  const plugin = path.join(source, manifest.plugins.find(p => p.name === "cc-zh-cn").source);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(plugin, ".claude-plugin/plugin.json"))).version, context.env.ZH_CN_FAKE_PLUGIN_VERSION);
+  assert.equal(fs.readFileSync(path.join(plugin, ".pinned-release-source"), "utf8").trim(), "owner/repository");
+  assert.ok(fs.existsSync(path.join(plugin, "hooks/session-start.js")));
+  assert.equal(fs.existsSync(path.join(source, "install.sh")), false);
 });
 
 test("update-only refreshes an existing official plugin when staging omits the root marketplace manifest", { skip: unixShellRequired }, () => {
