@@ -152,6 +152,7 @@ test("README support window sync rewrites badges, support table, and install adv
   assert.equal(writeResult.status, 0, writeResult.stderr || writeResult.stdout);
 
   const text = fs.readFileSync(readmePath, "utf8");
+  assert.doesNotMatch(text, /2\.1\.35[23]|免装/);
   assert.match(text, /npm-2\.1\.90--2\.1\.120-green/);
   assert.match(text, /macos%20native-2\.1\.121--2\.1\.130-green/);
   assert.match(text, /linux%20native-2\.1\.220--2\.1\.220-green/);

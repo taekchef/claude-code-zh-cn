@@ -194,16 +194,14 @@ Claude Code 的 UI 文字硬编码在 13MB 的压缩文件内。我们通过分�
 macOS arm64 的 Claude Code `2.1.296` 显示模块包含 `using` 语法，界面补丁需用 **Node.js 24+** 运行。旧 Node 会在语法校验时拒绝该补丁并保留当前程序和备份；等待动词等设置不受影响。
 
 <!-- readme-support-window:support-systems:start -->
-下表列出常规依赖。已核验的官方原生版 `2.1.352` 和 `2.1.353` 在 macOS arm64、Linux x64 glibc 和 Windows x64 上可直接读取界面文字，无需安装 `node-lief`。
-
 | 平台 / 安装形态 | 已验证版本窗口 | 说明 |
 |------|-----------|------|
 | macOS / Linux / WSL · npm 全局安装 | `2.1.92 - 2.1.112` | 翻译最完整；launcher 启动前自修复 + `session-start` 兜底 |
 | macOS · 官方安装器（native） | `2.1.110 - 2.1.112` | 需要 `node-lief` |
-| macOS · native binary（arm64） | `2.1.113 - 2.1.353` 内的已验证版本 | 除上述免装版本外，需要 `node-lief`；个别版本未收录，见支持矩阵 |
-| Linux · native binary（x64 glibc） | `2.1.220 - 2.1.353` | 除上述免装版本外，需要 `node-lief >=1.3.0`；未收录版本先本机验证，不含 arm64、musl |
+| macOS · native binary（arm64） | `2.1.113 - 2.1.353` 内的已验证版本 | 已核验的官方版 2.1.352、2.1.353 免装，其余构建需要 `node-lief`；个别版本未收录，见支持矩阵 |
+| Linux · native binary（x64 glibc） | `2.1.220 - 2.1.353` | 已核验的官方版 2.1.352、2.1.353 免装，其余构建需要 `node-lief >=1.3.0`；未收录版本先本机验证，不含 arm64、musl |
 | Windows · npm（PowerShell） | `2.1.92 - 2.1.112` | 用 install.ps1，需 PowerShell 5.1+ |
-| Windows · native .exe（x64） | `2.1.113 - 2.1.353` 内的已验证版本 | 除上述免装版本外，需要 `node-lief`；个别版本未收录，见支持矩阵 |
+| Windows · native .exe（x64） | `2.1.113 - 2.1.353` 内的已验证版本 | 已核验的官方版 2.1.352、2.1.353 免装，其余构建需要 `node-lief`；个别版本未收录，见支持矩阵 |
 | Linux · 其他官方安装器形态 | 暂无已验证版本 | 仅 Layer 1~3 生效 |
 
 > - **macOS / Windows 版本号不是运行门禁**：高于已知 native 下限、且仍能被识别的新版会先在本机临时副本上翻译并执行启动自检；通过后才替换。已有词条继续中文，新文案原样保留英文。
@@ -223,8 +221,8 @@ macOS arm64 的 Claude Code `2.1.296` 显示模块包含 `using` 语法，界面
 | `npm install -g @anthropic-ai/claude-code`（latest） | macOS / Windows native 新版先本机自检；Linux x64 glibc 新版先本机自检 |
 | `curl -fsSL https://claude.ai/install.sh \| bash -s 2.1.112` | 官方安装器指定已验证旧版本（需要 `node-lief`） |
 | `curl -fsSL https://claude.ai/install.sh \| sh`（latest） | macOS 新版先本机自检；Linux x64 glibc 新版先本机自检 |
-| `curl -fsSL https://claude.ai/install.sh \| bash -s 2.1.353` | Linux x64 glibc 已验证版本（已核验的 2.1.352 和 2.1.353 免装 `node-lief`）；不含 arm64、musl 或未验证版本 |
-| `powershell -File install.ps1` | Windows：旧 npm cli.js 最完整；native .exe `2.1.113 - 2.1.353` 内的已验证版本通常需要 `node-lief`，已核验的 2.1.352 和 2.1.353 除外 |
+| `curl -fsSL https://claude.ai/install.sh \| bash -s 2.1.353` | Linux x64 glibc 已验证版本（已核验的官方版免装 `node-lief`）；不含 arm64、musl 或未验证版本 |
+| `powershell -File install.ps1` | Windows：旧 npm cli.js 最完整；native .exe `2.1.113 - 2.1.353` 内的已验证版本，已核验的官方版 2.1.352、2.1.353 免装，其余构建需要 `node-lief` |
 
 > **native binary 说明**：官方安装器和新版 npm 包安装的是原生程序。插件会按容器格式翻译：源码构建提取并写回 JS，字节码构建在原字符串占位内写入中文；译文超过占位长度时保留英文。两条路径均在启动自检通过后记录成功，macOS 还会重新签名。已验证版本见[支持矩阵](./docs/support-matrix.md)，不代表完整中文覆盖。Linux x64 glibc 未收录版本须通过本机验证，需要 `node-lief >=1.3.0`。Windows 更新 Claude Code 后，请正常退出所有 Claude Code 窗口。
 
