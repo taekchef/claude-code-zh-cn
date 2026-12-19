@@ -3116,7 +3116,7 @@
   },
   {
     "en": "Forward subagent text and thinking blocks as assistant/user messages with parent_tool_use_id set (only works with --print and --output-format=stream-json)",
-    "zh": "把 subagent 文本和 thinking 块以 parent_tool_use_id 转发（需 --print 与 stream-json）"
+    "zh": "将子代理的文本和思考内容转发为助手或用户消息，并标明父级工具调用 ID（parent_tool_use_id）。需同时使用 --print 和 --output-format=stream-json。"
   },
   {
     "en": "Free space:",
@@ -3489,7 +3489,7 @@
   },
   {
     "en": "Install a plugin from available marketplaces (use plugin@marketplace for specific marketplace)",
-    "zh": "从可用插件市场安装插件（使用 plugin@插件市场名 指定插件市场）"
+    "zh": "从可用的插件市场安装插件。用“插件名@市场名”指定来源。"
   },
   {
     "en": "Install for all collaborators on this repository (project scope)",
@@ -9346,7 +9346,7 @@
   },
   {
     "en": "Target is a path, a plugin name, or a `plugin@marketplace` id — installed and skills-dir plugins both resolve (and add a no-plugin baseline arm). ",
-    "zh": "目标可以是路径、插件名称或 plugin@marketplace 标识；支持已安装插件及技能目录中的插件，并加入无插件基线。"
+    "zh": "目标可填路径、插件名或“插件名@市场名”。支持已安装插件和技能目录中的插件，并加入不加载插件的基准测试。"
   },
   {
     "en": "Update marketplace(s) from their source - updates all if no name specified",
@@ -9429,11 +9429,11 @@
   },
   {
     "en": "Run eval cases (<eval dir>/**/case.yaml or prompt.md + graders/*.md; the eval dir is evals/ unless --eval-dir or the manifest says otherwise) against a plugin and report scored results. Target is a path, a plugin name, or a `plugin@marketplace` id — installed and skills-dir plugins both resolve (and add a no-plugin baseline arm). It loads the plugin and runs its eval suite (prompts, graders; scaffold scripts and real MCP servers only when you opt in) on your machine, as you: only evaluate plugins you trust — the run's sandboxing limits what a malicious plugin can reach but is not a guarantee, and a bundled suite passing is not a security vetting. The first run in an untrusted plugin directory asks you to confirm (--trust-plugin answers for CI)",
-    "zh": "运行插件评测并报告得分。用例位于 <eval dir>/**/case.yaml 或 prompt.md 与 graders/*.md 中。评测目录默认为 evals/，可用 --eval-dir 或插件清单指定。目标可以是路径、插件名或 plugin@marketplace 标识。已安装和技能目录下的插件都会加入一组不加载插件的基准测试。评测使用你的身份在本机加载插件、运行提示和评分程序，只有明确选择后才会运行脚手架脚本和真实 MCP 服务。仅评测你信任的插件。沙盒无法保证完全隔离，通过自带的测试也不等于通过安全审查。首次在未信任的插件目录中运行时会要求确认，CI 可用 --trust-plugin 确认。"
+    "zh": "运行插件评测并报告得分。用例位于 <eval dir>/**/case.yaml 或 prompt.md 与 graders/*.md 中。评测目录默认为 evals/，可用 --eval-dir 或插件清单指定。目标可填路径、插件名或“插件名@市场名”。已安装和技能目录下的插件都会加入一组不加载插件的基准测试。评测使用你的身份在本机加载插件、运行提示和评分程序，只有明确选择后才会运行脚手架脚本和真实 MCP 服务。仅评测你信任的插件。沙盒无法保证完全隔离，通过自带的测试也不等于通过安全审查。首次在未信任的插件目录中运行时会要求确认，CI 可用 --trust-plugin 确认。"
   },
   {
     "en": "Minimal mode: skip hooks (those defined in settings and by installed plugins; features built into Claude Code and the hooks of your organization's managed plugins are unaffected), LSP, plugin sync, attribution, auto-memory, background prefetches, keychain reads, and CLAUDE.md auto-discovery. Sets CLAUDE_CODE_SIMPLE=1. Anthropic auth is strictly ANTHROPIC_API_KEY or apiKeyHelper via --settings (OAuth and keychain are never read). Third-party providers (Bedrock/Vertex/Foundry) use their own credentials. Skills still resolve via /skill-name. Explicitly provide context via: --system-prompt[-file], --append-system-prompt[-file], --add-dir (CLAUDE.md dirs), --mcp-config, --settings, --agents, --plugin-dir.",
-    "zh": "精简模式。跳过设置和已安装插件里的 Hook、LSP、插件同步、署名、自动记忆、后台预取、钥匙串读取及 CLAUDE.md 自动发现。Claude Code 内置功能和组织托管的插件 Hook 仍生效。设置 CLAUDE_CODE_SIMPLE=1。Anthropic 仅通过 ANTHROPIC_API_KEY 或 --settings 中的 apiKeyHelper 认证，不读取 OAuth 或钥匙串。第三方服务（Bedrock/Vertex/Foundry）使用各自的凭据。仍可通过 /skill-name 调用技能。请用 --system-prompt[-file]、--append-system-prompt[-file]、--add-dir（CLAUDE.md 目录）、--mcp-config、--settings、--agents、--plugin-dir 明确提供上下文。"
+    "zh": "精简模式。跳过设置和已安装插件里的 Hook、LSP、插件同步、署名、自动记忆、后台预取、钥匙串读取及 CLAUDE.md 自动发现。Claude Code 内置功能和组织托管的插件 Hook 仍生效。设置 CLAUDE_CODE_SIMPLE=1。Anthropic 仅通过 ANTHROPIC_API_KEY 或 --settings 中的 apiKeyHelper 认证，不读取 OAuth 或钥匙串。第三方服务（Bedrock/Vertex/Foundry）使用各自的凭据。仍可通过 /skill-name 调用技能。请显式提供上下文。指定系统提示词用 --system-prompt[-file]，追加提示词用 --append-system-prompt[-file]。用 --add-dir 指定 CLAUDE.md 所在目录。还可用 --mcp-config、--settings、--agents 和 --plugin-dir。"
   },
   {
     "en": "Restricted mode: removes the built-in tools that run commands or code (Bash, PowerShell and the other code-running tools) and WebFetch unless --tools names them, and ignores user, project and local settings files (managed settings and --settings still apply; add --strict-mcp-config to skip MCP servers too). Also starts no plugin language servers, confines the file tools to the working directories (--add-dir included), refuses bypassPermissions, and lets only a person or the configured permission handler approve writes to settings, git and tool-configuration files.",
@@ -9482,7 +9482,7 @@
   },
   {
     "en": "Turn on prompt suggestions. In print/SDK mode, sends a prompt_suggestion message after each turn with a predicted next user prompt",
-    "zh": "开启提示建议。在打印或 SDK 模式下，每轮结束后发送一条 prompt_suggestion 消息，预测用户下一次输入。"
+    "zh": "开启输入建议。在打印或 SDK 模式下，每轮结束后会发送一条建议消息（prompt_suggestion），预测用户下一次输入。"
   },
   {
     "en": "Set a display name for this session (shown in the prompt box, /resume picker, and terminal title). Also names a new cloud session.",
@@ -9522,7 +9522,7 @@
   },
   {
     "en": "Files to download at startup. Format: file_id:relative_path (e.g., --file file_abc:doc.txt file_def:img.png)",
-    "zh": "启动时下载的文件。格式为 file_id:relative_path（如 --file file_abc:doc.txt file_def:img.png）",
+    "zh": "启动时下载文件，格式为“文件标识:相对路径”。下载两个文件的示例： --file file_abc:doc.txt file_def:img.png",
     "shortZh": "启动时下载的文件。格式 file_id:relative_path（例 --file a:doc.txt）"
   },
   {

@@ -104,6 +104,40 @@ test("verify-upstream-compat supports --baseline override without touching confi
   assert.equal(payload.summary.fail, 0);
 });
 
+test("wrapped help keeps protocol tokens intact and still flags English prose beside them", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cczh-wrapped-help-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const config = JSON.parse(fs.readFileSync(productionConfig, "utf8"));
+  const audit = config.checks.displayAudit;
+  audit.commands = [{ id: "sample_help", args: ["--help"] }];
+  const sample = [
+    "--system-prompt[-file]、--append-system-prompt[-file]、--add-dir（CLAUDE.md",
+    "file_abc:doc.txt file_def:img.png）",
+    "parent_tool_use_id 字段中标明父级工具调用的 ID",
+    "prompt_suggestion",
+    "开启 Claude in Chrome",
+    "插件名@市场名",
+  ];
+  const leaks = [
+    "--system-prompt[-file] Set the system prompt",
+    "file_abc:doc.txt file_def:img.png download these files",
+    "parent_tool_use_id is missing",
+    "prompt_suggestion is enabled",
+    "plugin@marketplace Install a plugin",
+    "Claude in Chrome is enabled",
+    "Pro tip", // 普通单词开头的 Pr 不能被当作独立的 PR。
+  ];
+  fs.mkdirSync(path.join(dir, "1.0.0"));
+  fs.writeFileSync(path.join(dir, "1.0.0", "cli.js"),
+    `console.log(${JSON.stringify([...sample, ...leaks].join("\n"))});`);
+  const configPath = path.join(dir, "config.json");
+  fs.writeFileSync(configPath, JSON.stringify(config));
+  const result = runCompat(["--config", configPath, "--fixtures-dir", dir, "--baseline", "1.0.0", "--skip-latest", "--json"]);
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  const [entry] = JSON.parse(result.stdout).results;
+  assert.deepEqual(entry.coverage.issues.map(issue => issue.match), leaks);
+});
+
 test("verify-upstream-compat appends latest version and reports display residue as partial coverage", () => {
   const result = runCompat(["--baseline", "1.0.0,1.0.1", "--latest-version", "1.0.2", "--json"]);
 
