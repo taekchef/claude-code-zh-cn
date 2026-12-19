@@ -205,7 +205,7 @@ test('install-remote uses fake repo tarball, records source metadata, and only r
   const marker = fs.readFileSync(env.TEST_REMOTE_MARKER, 'utf8');
   assert.match(marker, /script=install/);
   assert.match(marker, /repo=local\/fake-repo/);
-  assert.match(marker, /marketplace_source=.+repo-root/);
+  assert.doesNotMatch(marker, /marketplace_source=.+repo-root/, 'never register the temporary extraction directory');
   assert.match(marker, /ref=v-test-install/);
   assert.match(marker, new RegExp(`commit=${fakeCommit}`));
   assert.match(marker, /args=--dry-run-for-test/);

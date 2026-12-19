@@ -45,6 +45,12 @@ node "$HOME\.claude\plugins\claude-code-zh-cn\scripts\usage.js" enable
 - 在启动 Claude Code 的环境中设置 `CCZH_TELEMETRY=0`（例如 `CCZH_TELEMETRY=0 claude`，PowerShell 先运行 `$env:CCZH_TELEMETRY="0"`）可暂停本进程的统计。设置 `DISABLE_TELEMETRY` 或 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 为任意非空值，或 `DO_NOT_TRACK=1` 也有效。CI、dry run 和内部技能翻译调用同样跳过。这些设置不会删除本机队列。要永久关闭请用 `/zh stats off`。
 - 配置目录默认为 `~/.claude`，支持 `CLAUDE_CONFIG_DIR`。其中 `.cczh-usage/install.json` 暂存脚本安装来源、类型、日期以及启动提示的目标地址、日期和启动标记，不含标识。启用上报后 `consent.json` 保存本机去重密钥、安装标识与最多四个自然日的状态。过期记录不再发送，下一次有效写入清理。关闭后仅保留无标识的 `disabled` 标记，删除它和目录会重置偏好。
 
+## 代理和直连
+
+后台发送进程依次使用 `HTTPS_PROXY`、`ALL_PROXY`、`HTTP_PROXY` 中第一个非空的代理配置，遵循 `NO_PROXY` 指定的直连例外。同名变量优先读取小写形式。代理不可用时保留待发记录，不自动改为直连。回环地址的本地 HTTP 接收器始终直连。
+
+支持环境代理的 Node.js 使用内置 HTTPS 客户端。较旧的 Node.js 或 SOCKS 代理需要系统提供 curl。代理配置和认证信息不写入统计记录。可用 `/zh stats` 查看待发天数。
+
 ## 具体发送什么
 
 启用后，插件将日汇总以 JSON 发至指定服务的 `POST /v1/days`。本机使用随机 UUID v4，在同一配置目录内稳定。标识可关联多天，属于假名化统计。网络提供者和接收端可能看到连接 IP，默认服务用它限流，不将它写入统计表。自建服务的保留期和日志策略由相应运营者决定。
