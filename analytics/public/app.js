@@ -1,7 +1,7 @@
 "use strict";
 
 const $ = id => document.getElementById(id);
-const pages = [
+const claudePages = [
   ["使用概览","M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z"],
   ["活跃与留存","M2 12H6L9 4L14 20L17 12H22"],
   ["来源与激活","M3 4H21L14 13V19L10 21V13Z"],
@@ -10,6 +10,11 @@ const pages = [
   ["GitHub 流量","M4 4V20H21M8 15L12 11L15 14L21 7"],
   ["采集管理","M4 6H9M13 6H20M4 12H15M19 12H20M4 18H6M10 18H20M9 4H13V8H9ZM15 10H19V14H15ZM6 16H10V20H6Z"],
 ];
+const genuiPages = ["使用概览","使用频率","组件与交互","版本与质量","运营简报","GitHub 流量","采集管理"]
+  .map((name,i)=>[name,claudePages[i][1]]);
+let project, pages;
+const isGenui = () => project==="genui";
+const projectDay = () => isGenui()?new Date().toISOString().slice(0,10):shanghai();
 const labels = {
   channel: {market:"插件市场",readme:"GitHub README",web:"项目官网",community:"社区内容",partner:"合作入口",unknown:"未知来源"},
   method: {bash:"Shell 脚本",powershell:"PowerShell",market:"插件市场",manual:"手动安装",unknown:"未知方式"},
@@ -28,7 +33,29 @@ let csv = [], summaryText = "";
 const loginHint = "此浏览器会保持登录，连续 90 天未使用后需重新登录。";
 const tabs = typeof BroadcastChannel === "function" ? new BroadcastChannel("cczh-admin") : null;
 
-function setup() {
+function selectProject(id) {
+  project = id==="genui"?"genui":"cczh";
+  const gen = isGenui();
+  pages = gen ? genuiPages : claudePages;
+  page=0;
+  series=gen?"cards":"active";
+  data=null;
+  summaryText="";
+  csv=[];
+  generation++;
+  $("signal").textContent="";
+  $("filters").hidden=false;
+  $("title").textContent=pages[0][0];
+  $("mark").textContent=gen?"G":"中";
+  $("product").textContent=gen?"GenUI":"Claude Code";
+  $("subtitle").textContent=gen?"DSH · 运营后台":"中文化 · 运营后台";
+  document.title=(gen?"GenUI":"Claude Code 中文化")+" · 运营后台";
+  for(const b of $("projects").children) b.setAttribute("aria-pressed",b.dataset.project===project);
+  for (const k of ["channel","method"]) {
+    filter(k).disabled=gen;
+    filter(k).closest("label").hidden=gen;
+  }
+  labels.os=gen?{mac:"macOS",win:"Windows",linux:"Linux",other:"其他系统"}:{mac:"macOS",win:"Windows",linux:"Linux",wsl:"WSL",unknown:"未知平台"};
   $("nav").innerHTML = pages.map(([title,icon],i) =>
     `<button data-page="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg>${title}</button>`).join("");
   for (const [key,entries] of Object.entries(labels)) {
@@ -36,6 +63,20 @@ function setup() {
       Object.entries(entries).map(([id,name])=>`<option value="${id}">${name}</option>`).join("");
   }
   reset();
+  $("nav").firstElementChild.setAttribute("aria-current","page");
+}
+function setup() {
+  let saved;
+  try { saved = localStorage.getItem("usage-project"); } catch {}
+  selectProject(new URLSearchParams(location.search).get("project") || saved);
+  $("projects").onclick=e=>{
+    const id=e.target.closest("[data-project]")?.dataset.project;
+    if (!id || id===project) return;
+    selectProject(id);
+    try { localStorage.setItem("usage-project",id); } catch {}
+    history.replaceState(null,"","?project="+project);
+    refresh();
+  };
   $("signin").onsubmit = signIn;
   $("filters").onsubmit = e => e.preventDefault();
   $("filters").onchange = () => { limits(); refresh(); };
@@ -69,13 +110,13 @@ function setup() {
 }
 
 function limits() {
-  $("end").max = shanghai();
-  $("end").min = shift(shanghai(), Number(filter("days").value)*2-90);
+  $("end").max = projectDay();
+  $("end").min = shift(projectDay(), Number(filter("days").value)*2-90);
   if ($("end").value < $("end").min) $("end").value=$("end").min;
 }
 function reset() {
   $("filters").reset();
-  $("end").value = shift(shanghai(),-1);
+  $("end").value = projectDay();
   limits();
 }
 function showLogin(message = loginHint, error = false) {
@@ -140,6 +181,7 @@ async function refresh(justSignedIn = false) {
   $("status").textContent = $("auth-message").textContent = "正在读取汇总…";
   try {
     const params = new URLSearchParams(new FormData($("filters")));
+    params.set("project",project);
     const response = await fetch("/api/report?" + params,{cache:"no-store"});
     const result = await response.json();
     if (id !== generation) return;
@@ -151,6 +193,7 @@ async function refresh(justSignedIn = false) {
         not_configured:"服务尚未完成密钥或数据库配置。",rate_limit:"请求过多，请稍后重试。"}[result.error];
       throw new Error(text || "服务暂时不可用，请重试。");
     }
+    if (result.project!==project) throw new Error("项目数据不匹配，请刷新重试。");
     data = result;
     $("access").hidden = true;
     $("admin").hidden = false;
@@ -180,13 +223,14 @@ function change(now,then) {
   return `较前 ${data.n} 天 <b class="${diff>=0?"good":"warn"}">${diff>0?"+":""}${pct(diff)}</b>`;
 }
 function scope() {
+  if (isGenui()) return "GenUI · "+data.start+" 至 "+data.end+" · UTC · "+(labels.os[data.meta.filter.os]||"全部平台");
   const keys={channel:"首次来源",method:"安装方式",os:"平台"};
   const selected = Object.entries(data.meta.filter).map(([k,v])=>keys[k]+" "+labels[k][v]).join(" · ");
   return (data.meta.demo ? "演示数据，不可用于外部披露" : "实际上报的安装") + " · " +
     data.start + " 至 " + data.end + " · 北京时间 · " + (selected || "全部安装");
 }
 function chart() {
-  const names = {active:"日活安装",fresh:"新安装",first:"首次活跃",sessions:"会话日",ready:"中文启动",fail:"启动兜底"};
+  const names = isGenui()?{cards:"卡片挂载",installs:"上报安装",interacted:"交互卡片",sent:"发送成功",failed:"未发送",fallback:"渲染回退"}:{active:"日活安装",fresh:"新安装",first:"首次活跃",sessions:"会话日",ready:"中文启动",fail:"启动兜底"};
   const options = Object.entries(names).map(([k,v])=>`<option value="${k}" ${k===series?"selected":""}>${v}</option>`).join("");
   const picker = `<select id="series" aria-label="指标">${options}</select>`;
   const legend = `<div class="legend"><span><i style="background:#0b856c"></i>${names[series]}</span>`+
@@ -386,6 +430,71 @@ function manage() {
     box("接入验证","命令请在插件的 scripts 目录运行。",'<p>运行 node usage.js status 查看状态，node usage.js preview 查看脱敏汇总，node usage.js flush 重试待发送记录。启用前请先核对运营方和 HTTPS 接收地址。</p>');
 }
 
+function genuiPage() {
+  const {summary,counts,versions,systems,frequency,meta,daily}=data;
+  const totals = Object.fromEntries(counts.map(r=>[r.metric,r.count]));
+  const sum = (...names) => names.reduce((n,k)=>n+(totals[k]||0),0);
+  const count = key => daily.reduce((n,r)=>n+r[key],0);
+  const mounts=count("cards"), interacted=count("interacted"), sent=count("sent"), failed=count("failed");
+  const repeat=frequency.filter(r=>r.days>1).reduce((n,r)=>n+r.installs,0);
+  const rate=(a,b)=>b?pct(a/b):"—";
+  const details=(name,note,cols,rows)=>{
+    csv.push([name],cols,...rows,[]);
+    return box(name,note,rows.length?table(cols,rows):'<p>所选期间暂无记录。</p>');
+  };
+  if (page===6) return details("GenUI 统计接入","首次共享后即可在这里查看最近上报日期。",["项目","状态与说明"],[
+    ["最近上报",meta.latest||"尚未收到上报"],["接收接口","POST /v1/genui/days"],
+    ["开启方式","GenUI 0.19.0 起，在 DSH 设置 → GenUI 开启本机使用统计与向开发者共享使用统计，保存后生效。"],
+    ["统计范围","仅包含同意共享后的新增计数。关闭共享后停止上报，不会补传本机历史。"],
+    ["去重方式","随机安装标识由服务端转换后保存。同一安装、日期和版本只保留最新累计快照。"],
+    ["数据保留","按 UTC 自然日汇总，保留 90 天。最近 3 天及当天可能有补报。"],
+    ["数据内容","仅收集预定义计数、随机安装标识、版本及系统类型。不接收对话、表单值、账号或网址。"],
+  ]);
+  const components=prefix=>counts.filter(r=>r.metric.startsWith(prefix+".")).map(r=>[r.metric.slice(prefix.length+1),r.count]);
+  const ranking=(label,note,rows)=>{
+    csv.push([label,"次数"],...rows,[]);
+    return box(label,note,rows.length?bars(rows):"<p>暂无记录</p>");
+  };
+  if (page===1) {
+    return cards(card("上报安装",num(summary.installs),"所选期间去重"),card("多日使用",num(repeat),"至少 2 天有上报"),
+      card("多日占比",rate(repeat,summary.installs),"多日使用 / 上报安装"),card("单日使用",num(summary.installs-repeat),"仅 1 天有上报"))+
+      ranking("使用天数分布","按上报天数统计，每个安装只计入一档。",frequency.map(r=>[r.days+" 天",r.installs]))+
+      details("每日上报","同一天多个版本合并去重。",["日期","上报安装","卡片挂载","有交互的卡片"],daily.slice().reverse().map(r=>[r.day,r.installs,r.cards,r.interacted]));
+  }
+  if (page===2) {
+    return '<div class="two">'+ranking("常用组件","每张卡片内同类组件只计一次。",components("component"))+
+      ranking("控件交互","按控件类型统计操作次数。",components("control"))+'</div>'+
+      details("卡片与动作","挂载可能包含历史回放。交互仅记录每张卡片的首次操作。",["分类","次数"],[
+        ["对话内卡片",sum("card.inline")],["工具卡片",sum("card.tool")],["侧栏卡片",sum("card.sidechat")],
+        ["有交互的卡片",interacted],["动作发送成功",sent],["发送失败",sum("action.failed")],["发送不可用",sum("action.unavailable")],
+        ["模板打开",sum("template.open")],["模板使用",sum("template.insert")],["成功导出",sum("export.html","export.json")],
+      ]);
+  }
+  if (page===3) {
+    return cards(card("渲染回退",num(count("fallback")),"JSON、格式或末尾异常"),card("渲染错误",num(sum("render.error")),"组件渲染失败"),
+      card("动作发送成功率",rate(sent,sent+failed),frac(sent,sent+failed)+" 次"),card("自动修复",num(sum("fence.syntax_recovered")),"修复语法后渲染"))+
+      details("版本分布","同一安装升级前后可分别计入两个版本。",["版本","上报安装","卡片挂载","交互卡片","渲染回退","发送失败或不可用"],
+        versions.map(r=>[r.version,r.installs,r.cards,r.interacted,r.fallback,r.failed]))+
+      ranking("系统分布","按系统类型去重统计安装。",systems.map(r=>[labels.os[r.os],r.installs]))+
+      details("全部分类计数","包含浏览器和宿主的所有已上报指标。",["指标","次数"],counts.map(r=>[r.metric,r.count]));
+  }
+  if (page===4) {
+    summaryText="GenUI 在 "+data.start+" 至 "+data.end+"（UTC）"+(meta.filter.os?" · "+labels.os[meta.filter.os]:"")+" 共收到 "+num(summary.installs)+
+      " 个安装的上报，其中 "+num(repeat)+" 个在多天使用。记录到 "+num(mounts)+" 次卡片挂载、"+num(interacted)+" 张有交互的卡片和 "+num(sent)+
+      " 次成功发送的动作。仅涵盖自愿共享的安装，挂载包含历史回放，不能据此推算总用户数。";
+    csv.push(["GenUI 运营简报"],[summaryText]);
+    return box("区间摘要","按安装去重，包含最近几天可能补报的数据。",'<div class="summary">'+summaryText+'</div>',
+      meta.demo?"":'<button id="copy">复制简报</button>');
+  }
+  csv.push(["上报安装","卡片挂载","有交互的卡片","动作成功发送"],[summary.installs,mounts,interacted,sent],[]);
+  return cards(card("上报安装",num(summary.installs),"所选期间去重"),card("卡片挂载",num(mounts),"包含历史回放"),
+    card("有交互的卡片",num(interacted),"每张卡片只计首次操作"),card("动作成功发送",num(sent),"成功率 "+rate(sent,sent+failed)))+
+    chart()+'<div class="two">'+ranking("常用组件","按包含该组件的卡片数量排序。",components("component"))+
+      ranking("卡片来源","按挂载位置统计。",[["对话内",sum("card.inline")],["工具",sum("card.tool")],["侧栏",sum("card.sidechat")]])+'</div>'+
+    details("每日明细","按 UTC 自然日汇总，日期早于首条记录时留空。",["日期","上报安装","卡片挂载","交互卡片","发送成功","未发送","渲染回退"],
+      daily.slice().reverse().map(r=>[r.day,...["installs","cards","interacted","sent","failed","fallback"].map(k=>r.day<meta.earliest?"—":r[k])]));
+}
+
 async function githubPage(force=false) {
   const id=++generation;
   csv=[];
@@ -393,7 +502,7 @@ async function githubPage(force=false) {
   $("status").textContent="正在读取 GitHub…";
   $("content").replaceChildren();
   try {
-    const response=await fetch(force?"/api/github?refresh=1":"/api/github",{cache:"no-store"});
+    const response=await fetch("/api/github?project="+project+(force?"&refresh=1":""),{cache:"no-store"});
     const g=await response.json();
     if (id!==generation) return;
     if (response.status===401) return showLogin("登录已过期，请重新登录。");
@@ -412,6 +521,15 @@ async function githubPage(force=false) {
       const view=g.views?.days.find(r=>r.day===day),clone=g.clones?.days.find(r=>r.day===day);
       return [day,num(view?.count),num(view?.uniques),num(clone?.count),num(clone?.uniques)];
     });
+    if (isGenui()) {
+      csv=[[note],["Star","Fork","近 14 天浏览量","近 14 天访客","近 14 天克隆"],[g.stars,g.forks,g.views?.count,g.views?.uniques,g.clones?.count],[],cols,...rows];
+      $("download").disabled=false;
+      $("content").innerHTML=cards(card("Star",num(g.stars),"GitHub 收藏"),card("Fork",num(g.forks),"仓库分支"),
+        card("仓库访客",num(g.views?.uniques),"近 14 天"),card("克隆次数",num(g.clones?.count),"近 14 天"))+
+        box("仓库流量","omdsh-dev/dsh-genui · 仓库访问与插件使用独立统计。",
+          rows.length?table(cols,rows):'<p>暂无 GitHub 私有流量数据。</p>');
+      return;
+    }
     const releaseCols=["发布版本","发布日期 · UTC","安装脚本累计下载"];
     const versions=g.releases.map(r=>[r.version,r.published,num(r.downloads)]);
     csv=[[note],["GitHub 统计，不能用于推算插件活跃安装"],
@@ -445,6 +563,16 @@ function render() {
   if (m.demo) notes.push("以下数据由程序模拟，仅供体验。");
   if (m.earliest && m.earliest>shift(data.end,1-Math.max(30,data.n))) notes.push("观测从 "+m.earliest+" 开始，部分周期不完整。");
   if (data.end>=m.provisionalFrom && !m.demo) notes.push(m.provisionalFrom+" 起仍可能补报。");
+  if (isGenui()) {
+    const empty=!data.summary.installs && page!==6;
+    const content=empty?box("暂无 GenUI 上报",m.latest?"最近上报日期为 "+m.latest+"，请检查筛选条件。":"插件会在用户同意共享并开始使用后发送统计。",
+      '<p>在 DSH 的「设置 → GenUI」中开启「本机使用统计」和「向开发者共享使用统计」，保存后生效。详情见「采集管理」。</p>'):genuiPage();
+    $("content").innerHTML=(notes.length?'<div class="notice">'+notes.join(" ")+'</div>':"")+content+
+      '<div class="endnote">仅统计自愿共享的安装。卡片挂载可能包含回放，安装数不等于人数。日期按 UTC 计算。</div>';
+    $("download").disabled=empty;
+    if ($("plot")) draw();
+    return;
+  }
   const empty=!data.summary.received && page!==6;
   let content=empty?'<div class="box empty"><h2>暂无上报记录</h2><p>请检查筛选条件或在采集管理中核对接入状态。</p></div>':
     [overview,retained,acquire,quality,brief,null,manage][page]();
@@ -461,7 +589,7 @@ function download() {
   const url=URL.createObjectURL(new Blob([body],{type:"text/csv;charset=utf-8"}));
   const a=document.createElement("a");
   a.href=url;
-  a.download=page===5?"GitHub-"+shanghai()+".csv":(data.meta.demo?"DEMO-":"")+pages[page][0]+"-"+data.start+"-"+data.end+".csv";
+  a.download=(isGenui()?"GenUI-":"CCZH-")+(page===5?"GitHub-"+shanghai()+".csv":(data.meta.demo?"DEMO-":"")+pages[page][0]+"-"+data.start+"-"+data.end+".csv");
   a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
