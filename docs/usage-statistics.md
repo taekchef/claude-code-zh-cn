@@ -43,7 +43,7 @@ node "$HOME\.claude\plugins\claude-code-zh-cn\scripts\usage.js" enable
 - `status` 查看状态、目标地址和待传天数。`preview` 预览最近汇总并遮蔽安装标识。`flush` 手动补传未确认记录。
 - `disable` 等同于 `/zh stats off`。已发出或正在传输的请求无法撤回。脚本卸载时尽力清理本地记录并保留退出选择。市场版请先关闭再卸载。
 - 在启动 Claude Code 的环境中设置 `CCZH_TELEMETRY=0`（例如 `CCZH_TELEMETRY=0 claude`，PowerShell 先运行 `$env:CCZH_TELEMETRY="0"`）可暂停本进程的统计。设置 `DISABLE_TELEMETRY` 或 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 为任意非空值，或 `DO_NOT_TRACK=1` 也有效。CI、dry run 和内部技能翻译调用同样跳过。这些设置不会删除本机队列。要永久关闭请用 `/zh stats off`。
-- 配置目录默认为 `~/.claude`，支持 `CLAUDE_CONFIG_DIR`。其中 `.cczh-usage/install.json` 暂存脚本安装来源、类型、日期以及启动提示的目标地址、日期和启动标记，不含标识。启用上报后 `consent.json` 保存本机去重密钥、安装标识与最多四个自然日的状态。过期记录不再发送，下一次有效写入清理。关闭后仅保留无标识的 `disabled` 标记，删除它和目录会重置偏好。
+- 配置目录默认为 `~/.claude`，支持 `CLAUDE_CONFIG_DIR`。其中 `.cczh-usage/install.json` 暂存脚本安装来源、类型、日期、待确认的升级方式及入口，以及启动提示的目标地址、日期和启动标记，不含标识。启用上报后 `consent.json` 保存本机去重密钥、安装标识与最多四个自然日的状态。过期记录不再发送，下一次有效写入清理。关闭后仅保留无标识的 `disabled` 标记，删除它和目录会重置偏好。
 
 ## 代理和直连
 
@@ -58,14 +58,24 @@ node "$HOME\.claude\plugins\claude-code-zh-cn\scripts\usage.js" enable
 | 字段 | 含义 |
 | --- | --- |
 | v / install_id / day / rev | 协议版本 1、随机安装 ID、北京时间日期、同日递增的版本号 |
-| method / channel | 首次脚本类型和入口。仅识别 readme、web、community、partner，其他均为 unknown |
+| method / channel | 首次确认的安装方式和来源。脚本入口为 readme、web、community、partner，直接通过插件市场安装为 market，未确认的字段为 unknown |
+| upgrade / upgrade_channel | 仅在观察到升级的当天携带。方式为 bash、powershell、market 或 unknown，入口沿用 channel 的取值 |
 | version / os | 当天最后观察到的插件版本和平台大类。WSL 单列 |
-| fresh | 安装前未发现旧目录或注册记录，成功安装且当天开始统计。排除升级、次日及以后才开始统计的安装和未知安装 |
+| fresh | 首次脚本安装或有明确安装日期的直接市场新装，当天开始统计。排除升级、次日及以后才开始统计的安装和证据不足的安装 |
 | ready / fallback | 中文启动或恢复返回有效上下文、或 JS 入口发生兜底。两者可在同一天均为 1 |
 | active / first_active | 中文模式下观察到普通提交、开启统计后第一次这类提交。剔除空输入、斜杠命令和已识别的子代理 |
 | sessions / sid_gap | 有提交的会话数，每日最多 5000。会话 ID 仅在本机按日加密散列去重，缺失时仅标记缺口 |
 
 不传提示词、回复、代码、工作目录、项目名、原始会话 ID、API Key、Provider 或端点配置。Hook 只把事件类型和可选会话 ID 交给统计模块，采集异常不会改变 Hook 输出。每次汇总变化后在独立进程异步发送，失败在后续使用时重试。
+
+## 插件市场与老用户升级
+
+从 v2.29.0 起，首次来源与升级入口分别统计。比如最初用官网脚本安装，后来用 README 命令升级，首次来源仍为官网，本次升级入口为 GitHub README。老用户第一次开始统计时，不能确认的历史来源仍显示为未知。
+
+- 直接从插件市场安装时，在本机核对本插件的注册目录、版本、安装和更新时间。运行目录必须与注册一致，并排除脚本安装留下的插件副本。安装与更新时间相同且在当天开始统计，才会记作市场新装。缺少时间时只识别方式。注册路径、时间戳和清单不上传。
+- 脚本在覆盖文件前比较插件版本，安装成功后只在本机暂存升级信息。仅更新模式也能记录升级。已经开启统计的安装还会比较前后运行的插件版本。首次观察到市场插件时，晚于安装时间的更新记录可用来识别既有安装的更新，但不能还原最初来源。
+- 升级归入首次观察到升级的北京时间日期。新装当天仍按新装计。同一统计区间内，同一安装多次升级只按最后一次升级的入口归类。历史记录不会被回填，首次来源与安装标识不会因升级改变。
+- 关闭统计期间不记录升级。首次自动上报仍需先显示提示，再由普通提交触发。自建服务请先应用后台数据库迁移并更新接收端，再分发新版插件。
 
 ## 指标边界
 

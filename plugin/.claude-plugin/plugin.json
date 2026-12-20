@@ -1,7 +1,7 @@
 {
   "name": "cc-zh-cn",
   "displayName": "Claude Code 中文本地化",
-  "version": "2.28.1",
+  "version": "2.29.0",
   "description": "为 Claude Code 提供简体中文界面、本地化提示和渐进式 CLI patch。使用统计默认开启，可用 /zh stats off 关闭。",
   "author": {
     "name": "taekchef"

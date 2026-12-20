@@ -11,7 +11,7 @@ const pages = [
   ["采集管理","M4 6H9M13 6H20M4 12H15M19 12H20M4 18H6M10 18H20M9 4H13V8H9ZM15 10H19V14H15ZM6 16H10V20H6Z"],
 ];
 const labels = {
-  channel: {readme:"GitHub README",web:"项目官网",community:"社区内容",partner:"合作入口",unknown:"未知来源"},
+  channel: {market:"插件市场",readme:"GitHub README",web:"项目官网",community:"社区内容",partner:"合作入口",unknown:"未知来源"},
   method: {bash:"Shell 脚本",powershell:"PowerShell",market:"插件市场",manual:"手动安装",unknown:"未知方式"},
   os: {mac:"macOS",win:"Windows",linux:"Linux",wsl:"WSL",unknown:"未知平台"}
 };
@@ -141,7 +141,8 @@ function change(now,then) {
   return `较前 ${data.n} 天 <b class="${diff>=0?"good":"warn"}">${diff>0?"+":""}${pct(diff)}</b>`;
 }
 function scope() {
-  const selected = Object.entries(data.meta.filter).map(([k,v])=>labels[k][v]).join(" · ");
+  const keys={channel:"首次来源",method:"安装方式",os:"平台"};
+  const selected = Object.entries(data.meta.filter).map(([k,v])=>keys[k]+" "+labels[k][v]).join(" · ");
   return (data.meta.demo ? "演示数据，不可用于外部披露" : "实际上报的安装") + " · " +
     data.start + " 至 " + data.end + " · 北京时间 · " + (selected || "全部安装");
 }
@@ -252,24 +253,39 @@ function retained() {
 
 function acquire() {
   const {summary:s}=data;
+  const marketNew=data.channels.find(r=>r.id==="market")?.fresh || 0;
+  const marketUpdates=data.upgrades.find(r=>r.method==="market")?.installs || 0;
+  const methods=Object.keys(labels.method).filter(m=>data.upgrades.some(r=>r.method===m));
+  const routes=["升级入口","合计",...methods.map(m=>labels.method[m])];
+  const updates=[...new Set(data.upgrades.map(r=>r.channel))].map(channel=>{
+    const rows=data.upgrades.filter(r=>r.channel===channel);
+    return [labels.channel[channel],rows.reduce((sum,r)=>sum+r.installs,0),
+      ...methods.map(m=>rows.find(r=>r.method===m)?.installs || 0)];
+  }).sort((a,b)=>b[1]-a[1]);
+  csv.push(["确认新装","其中市场新装","升级安装","其中市场升级"],
+    [s.fresh,marketNew,s.upgraded,marketUpdates],[],["升级入口","升级方式","升级安装数"],
+    ...data.upgrades.map(r=>[labels.channel[r.channel],labels.method[r.method],r.installs]),[]);
   function detail(name,key,source) {
-    const cols=[name,"确认新装","待满 7 天","已满 7 天","七日内激活","激活率","D7 回访 / 满期","D7 留存","区间活跃"];
-    const rows=source.map(r=>[r.name,r.fresh,r.waiting,r.eligible,r.activated,pct(r.activation),
+    const cols=[name,"确认新装","升级安装","待满 7 天","已满 7 天","七日内激活","激活率","D7 回访 / 满期","D7 留存","区间活跃"];
+    const rows=source.map(r=>[r.name,r.fresh,r.upgraded,r.waiting,r.eligible,r.activated,pct(r.activation),
       frac(r.stable,r.stableBase),pct(r.stableRate),r.active]);
     csv.push(cols,...rows,[]);
     const linked=rows.map(([label,...values],i)=>[
       `<button data-filter="${key}" data-value="${source[i].id}">${label} ↗</button>`,...values]);
-    return box(name+"明细","点名称继续筛选。区间活跃包括存量安装。",table(cols,linked));
+    return box(name+"明细","点名称筛选。升级安装仍按原始记录分组，同一安装可在不同日期新装和升级。",table(cols,linked));
   }
-  return cards(card("确认新装",num(s.fresh),"安装当天开始统计"),
-    card("可评估新装",num(s.eligible),num(s.waiting)+" 个尚未满 7 天"),
+  return cards(card("确认新装",num(s.fresh),"其中插件市场 "+num(marketNew)+" 个"),
+    card("老用户升级",num(s.upgraded),"其中插件市场 "+num(marketUpdates)+" 个"),
     card("七日激活率",pct(s.activation),frac(s.activated,s.eligible)+" 个新装"),
     card("激活后 D7 留存",pct(s.stableRate),frac(s.stable,s.stableBase)+" 个满期激活")) +
-    box("新安装转化","首活需发生在安装当天至第 6 天。末两步只看激活后满 7 天的安装。",bars([
+    '<div class="two">'+
+    box("升级入口","每个安装只计区间内最后一次升级。顶部筛选按原始安装记录生效。",
+      updates.length?table(routes,updates):'<p>所选范围尚未收到升级记录。仅 v2.29.0 起可以识别升级。</p>')+
+    box("新安装转化",num(s.waiting)+" 个新装尚未满 7 天。激活指安装当天至第 6 天首次提交。",bars([
       ["确认新装",s.fresh],["已满 7 天",s.eligible],["七日内激活",s.activated],
-      ["激活满 7 天",s.stableBase],["第 7 天回访",s.stable]])) +
+      ["激活满 7 天",s.stableBase],["第 7 天回访",s.stable]])) + '</div>'+
     detail("首次来源","channel",data.channels) + detail("安装方式","method",data.methods) +
-    '<p class="endnote">来源按安装命令中的标签固定。无标签、旧版或无法识别的安装均保留未知。仅覆盖参与统计的样本。</p>';
+    '<p class="endnote">直接从插件市场安装或使用带来源标签的安装命令可识别首次来源。升级入口不会覆盖首次来源。历史来源缺失时保留未知。</p>';
 }
 
 function quality() {
@@ -312,7 +328,8 @@ function manage() {
   const defs=[
     ["接收接口","POST /v1/days，每个安装每天一条可修订的汇总记录。"],
     ["统计范围","仅统计成功上报的安装。v2.27.0 起默认开启。更换配置、重开或重装可能重复，离线、旧版本和退出会漏计。"],
-    ["fresh / channel","确认新装且当天开始统计。安装入口与脚本类型分别保存，未知来源不猜测。"],
+    ["fresh / channel","确认新装且当天开始统计。脚本入口和插件市场单独识别，缺少证据时保留未知。"],
+    ["upgrade / upgrade_channel","v2.29.0 起记录升级方式和入口。按首次观察到升级的日期统计，不修改首次来源。"],
     ["active / first_active","中文模式普通提交与开启统计后首次此类提交。首次活跃可能来自老用户。"],
     ["ready / fallback","有中文上下文的启动结果和入口兜底，二者可在同一安装日并存。"],
     ["sessions / sid_gap","按日去重会话计数与缺失标记。会话 ID 仅在本地处理。"],

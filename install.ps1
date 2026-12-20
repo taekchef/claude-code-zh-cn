@@ -1316,9 +1316,9 @@ function write-metadata {
 function Main {
     banner
     check-deps
-    $newUsageInstall = "no"
-    if (-not $UpdateOnly -and -not (Test-Path $PluginDst) -and (Test-Path "$PluginSrc\scripts\usage.js")) {
-        try { $newUsageInstall = & node "$PluginSrc\scripts\usage.js" is-new $PluginDst 2>$null } catch {}
+    $usageKind = "existing"
+    if (Test-Path "$PluginSrc\scripts\usage.js") {
+        try { $usageKind = & node "$PluginSrc\scripts\usage.js" install-kind $PluginDst 2>$null } catch {}
     }
     sync-plugin
     & node "$PluginDst\scripts\migrate-plugin-id.js" $SettingsFile
@@ -1337,9 +1337,9 @@ function Main {
     write-metadata
     if (-not $UpdateOnly) {
         initial-patch
-        if ($newUsageInstall -eq "yes") {
-            try { & node "$PluginDst\scripts\usage.js" installed powershell $InstallSource 2>$null | Out-Null } catch {}
-        }
+    }
+    if ($usageKind -eq "upgrade" -or (-not $UpdateOnly -and $usageKind -eq "new")) {
+        try { & node "$PluginDst\scripts\usage.js" installed powershell $InstallSource $usageKind 2>$null | Out-Null } catch {}
     }
     completion
     if (-not $UpdateOnly -and -not $SkipBanner) {

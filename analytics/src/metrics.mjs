@@ -15,15 +15,16 @@ export function report(rows,end,n=30,filter={}){
    people.push({id,channel:head.channel,method:head.method,os:head.os,days,rr,cur:current.length>0,inst:f?.day,act:first?.day});
  }
  function metrics(m,lo,hi){
-   let active=0,repeat=0,heavy=0,fresh=0,first=0,days=0,sessions=0,starts=0,fail=0,gap=0,received=0,ready=0;
+   let active=0,repeat=0,heavy=0,fresh=0,upgraded=0,first=0,days=0,sessions=0,starts=0,fail=0,gap=0,received=0,ready=0;
    for(const p of m){
     let total=0,has=false,ok=false;
+    if(p.rr.some(r=>r.upgrade&&within(r.day,lo,hi)))upgraded++;
     if(within(p.inst,lo,hi))fresh++;if(within(p.act,lo,hi))first++;
     for(const r of p.rr){if(!within(r.day,lo,hi))continue;has=true;ok=ok||!!r.ready;if(r.active)total++;
       sessions+=r.sessions;if(r.ready||r.fallback)starts++;fail+=r.fallback;gap+=r.sid_gap}
     if(has)received++;if(ok)ready++;if(total)active++;if(total>=2)repeat++;if(total>=Math.min(7,n))heavy++;days+=total;
    }
-   return {active,repeat,repeatRate:ratio(repeat,active),heavy,fresh,first,days,sessions,frequency:ratio(days,active),intensity:ratio(sessions,days),starts,fail,failRate:ratio(fail,starts),gap,gapRate:ratio(gap,days),received,ready}
+   return {active,repeat,repeatRate:ratio(repeat,active),heavy,fresh,upgraded,first,days,sessions,frequency:ratio(days,active),intensity:ratio(sessions,days),starts,fail,failRate:ratio(fail,starts),gap,gapRate:ratio(gap,days),received,ready}
  }
  function retention(m){
    let result={size:m.length};for(const a of ages){
@@ -51,5 +52,9 @@ export function report(rows,end,n=30,filter={}){
  const hist=freq.map((k,i)=>{const high=(freq[i+1]||n+1)-1;return {name:(k===high?String(k):k+'–'+high)+' 天',value:people.filter(p=>{const len=[...p.days].filter(d=>d>=start).length;return len>=k&&len<=high}).length}});
  const versions=[...dist(pop.filter(r=>r.day>=start),r=>r.version)].map(([version,r])=>{const starts=r.filter(x=>x.ready||x.fallback).length;return {version,days:count(r,'active'),starts,fail:count(r,'fallback'),failRate:ratio(count(r,'fallback'),starts),samples:r.length}}).sort((a,b)=>b.samples-a.samples);
  const week=metrics(people,shift(end,-6),end),month=metrics(people,shift(end,-29),end);
- return {start,end,before,prev,n,summary:{...metrics(people,start,end),...acquisition(people),...retention(activated)},previous:metrics(people,before,prev),daily,cohorts,hist,versions,channels:breakdown('channel',sources),platforms:breakdown('os',systems),methods:breakdown('method',methods),week:week.active,month:month.active};
+ const last=people.map(p=>p.rr.filter(r=>r.day>=start&&r.upgrade).sort((a,b)=>b.day.localeCompare(a.day))[0]).filter(Boolean);
+ const upgrades=[...dist(last,r=>r.upgrade_channel+'/'+r.upgrade).values()].map(rs=>({
+   channel:rs[0].upgrade_channel,method:rs[0].upgrade,installs:rs.length
+ })).sort((a,b)=>b.installs-a.installs);
+ return {start,end,before,prev,n,summary:{...metrics(people,start,end),...acquisition(people),...retention(activated)},previous:metrics(people,before,prev),daily,cohorts,hist,versions,upgrades,channels:breakdown('channel',sources),platforms:breakdown('os',systems),methods:breakdown('method',methods),week:week.active,month:month.active};
 }

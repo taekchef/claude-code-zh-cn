@@ -27,6 +27,7 @@ export async function aggregate(db, end, n, filter) {
     "MAX("+condition+") AS "+prefix+"received",
     "MAX(ready AND "+condition+") AS "+prefix+"ready",
     "MAX(fresh AND "+condition+") AS "+prefix+"fresh",
+    "MAX(upgrade IS NOT NULL AND "+condition+") AS "+prefix+"upgraded",
     "MAX(first_active AND "+condition+") AS "+prefix+"first_seen",
     "SUM(active AND "+condition+") AS "+prefix+"used",
     "SUM(CASE WHEN "+condition+" THEN sessions ELSE 0 END) AS "+prefix+"sessions",
@@ -35,7 +36,7 @@ export async function aggregate(db, end, n, filter) {
     "SUM(sid_gap AND "+condition+") AS "+prefix+"gap"
   ].join(",\n");
   const totals = prefix => [
-    ...["received","ready","fresh","sessions","starts","fail","gap"].map(k=>"SUM("+prefix+k+") AS "+k),
+    ...["received","ready","fresh","upgraded","sessions","starts","fail","gap"].map(k=>"SUM("+prefix+k+") AS "+k),
     "SUM("+prefix+"first_seen) AS first",
     "SUM("+prefix+"used > 0) AS active",
     "SUM("+prefix+"used >= 2) AS repeat",
@@ -56,9 +57,10 @@ export async function aggregate(db, end, n, filter) {
   const group = (kind, key, condition, prior=false) =>
     "SELECT '"+kind+"' AS kind, "+key+" AS label, "+totals(prior?"was_":"")+", "+retention+
     ", SUM(weekly) AS week, SUM(monthly) AS month FROM people "+condition;
-  // D1 allows five terms per compound SELECT. Keep the three dimension
+  // D1 allows five terms per compound SELECT. Keep the dimension
   // breakdowns in a separate compound while sharing the same materialized installation rows.
   const dimensions = Object.keys(names).map(k=>group(k,k,"WHERE received GROUP BY "+k));
+  dimensions.push(group("upgrade","route","WHERE upgraded GROUP BY route"));
   const summary = bind(`
     WITH events AS (
       SELECT *, MAX(CASE WHEN first_active THEN day END) OVER by_install AS act,
@@ -66,6 +68,7 @@ export async function aggregate(db, end, n, filter) {
       FROM days WHERE ${where} WINDOW by_install AS (PARTITION BY subject)
     ), people AS MATERIALIZED (
       SELECT channel, method, os, act, inst,
+        substr(MAX(CASE WHEN day >= '${start}' THEN day || upgrade_channel || '/' || upgrade END), 11) AS route,
         MAX(active AND day >= '${shift(end,-6)}') AS weekly,
         MAX(active AND day >= '${shift(end,-29)}') AS monthly,
         ${stats(now,"")}, ${stats(old,"was_")},
@@ -123,8 +126,12 @@ export async function aggregate(db, end, n, filter) {
     return {name:(low===high?low:low+"–"+high)+" 天",value:get("frequency").find(r=>r.label===low)?.active||0};
   });
   const versions=versionRows.map(r=>({...r,failRate:ratio(r.fail,r.starts)}));
+  const upgrades=get("upgrade").map(r=>{
+    const [channel,method]=r.label.split("/");
+    return {channel,method,installs:r.received};
+  }).sort((a,b)=>b.installs-a.installs);
   const current=get("current")[0];
   return {start,end,before,prev,n,summary:metrics(current),previous:metrics(get("previous")[0]),daily,
-    cohorts,hist,versions,channels:breakdown("channel"),platforms:breakdown("os"),methods:breakdown("method"),
+    cohorts,hist,versions,upgrades,channels:breakdown("channel"),platforms:breakdown("os"),methods:breakdown("method"),
     week:current.week||0,month:current.month||0,range:span[0]};
 }

@@ -13,7 +13,9 @@ const file = path.join(dir, "consent.json");
 const receipt = path.join(dir, "install.json");
 const disabled = path.join(dir, "disabled");
 const lock = path.join(dir, "write.lock");
-const mode = path.join(root, "plugins", "claude-code-zh-cn", ".language-mode");
+const legacy = path.join(root, "plugins", "claude-code-zh-cn");
+const mode = path.join(legacy, ".language-mode");
+const pluginId = "cc-zh-cn@claude-code-zh-cn";
 const version = require("../manifest.json").version;
 const channels = ["readme", "web", "community", "partner"];
 const day = (offset = 0) => new Date(Date.now() + 28800000 + offset * 86400000).toISOString().slice(0, 10);
@@ -58,25 +60,80 @@ function locked(action, wait = false) {
   try { return action(created); } finally { fs.rmdirSync(lock); }
 }
 
-function newInstall(destination) {
-  if (!destination || fs.existsSync(destination) || fs.existsSync(dir)) return false;
-  for (const base of new Set([root, path.join(os.homedir(), ".claude")])) {
-    if (fs.existsSync(path.join(base, "plugins", "claude-code-zh-cn"))) return false;
-    for (const name of ["settings.json", "plugins/installed_plugins.json"]) {
-      const p = path.join(base, name);
-      if (fs.existsSync(p) && /claude-code-zh-cn|cc-zh-cn/.test(fs.readFileSync(p, "utf8"))) return false;
-    }
+function newerThan(previous) {
+  if (typeof previous !== "string" || !/^\d+\.\d+\.\d+$/.test(previous)) return false;
+  const parts = previous.split(".").map(Number);
+  for (const [i, n] of version.split(".").map(Number).entries()) {
+    if (n !== parts[i]) return n > parts[i];
   }
-  return true;
+  return false;
 }
 
-// Only the installer can attest to a new installation. No ID or network here.
-function installed(method, channel) {
-  if (!["bash", "powershell"].includes(method)) return;
+function registry() {
+  try {
+    const plugins = read(path.join(root, "plugins", "installed_plugins.json")).plugins;
+    const entries = plugins[pluginId] || plugins["claude-code-zh-cn@claude-code-zh-cn"];
+    return Array.isArray(entries) ? entries : [];
+  } catch { return []; }
+}
+
+// A script install also registers the plugin. The live cache must match and
+// there must be no script payload before we attribute a direct market install.
+function marketplace() {
+  const runtime = path.dirname(__dirname);
+  if (fs.existsSync(path.join(runtime, ".pinned-release-source")) ||
+      fs.existsSync(path.join(legacy, "manifest.json")) ||
+      fs.existsSync(path.join(legacy, ".source-repo"))) return;
+  const entry = registry().find(e => {
+    if (e?.version !== version || typeof e.installPath !== "string" || !path.isAbsolute(e.installPath)) return false;
+    try { return path.relative(runtime, fs.realpathSync(e.installPath)) === ""; }
+    catch { return false; }
+  });
+  if (!entry) return;
+  const at = Date.parse(entry.installedAt), updated = Date.parse(entry.lastUpdated);
+  const result = { method: "market" };
+  if (at > 0 && at <= updated && updated <= Date.now()) {
+    if (at === updated) {
+      result.channel = "market";
+      result.day = new Date(at + 28800000).toISOString().slice(0, 10);
+    } else {
+      result.upgrade = "market";
+    }
+  }
+  return result;
+}
+
+// Inspect the old manifest before the installer replaces it. Never persist its path.
+function installKind(destination) {
+  if (!destination) return "existing";
+  let previous;
+  try { previous = read(path.join(destination, "manifest.json")).version; } catch {}
+  previous ||= registry().find(e => e?.scope === "user")?.version;
+  if (newerThan(previous)) return "upgrade";
+  if (previous || fs.existsSync(destination) || fs.existsSync(dir)) return "existing";
+  for (const base of new Set([root, path.join(os.homedir(), ".claude")])) {
+    if (fs.existsSync(path.join(base, "plugins", "claude-code-zh-cn"))) return "existing";
+    for (const name of ["settings.json", "plugins/installed_plugins.json"]) {
+      const p = path.join(base, name);
+      if (fs.existsSync(p) && /claude-code-zh-cn|cc-zh-cn/.test(fs.readFileSync(p, "utf8"))) return "existing";
+    }
+  }
+  return "new";
+}
+
+// Only after a successful install. No new ID or network here.
+function installed(method, channel, kind) {
+  if (!["bash", "powershell"].includes(method) || !["new", "upgrade"].includes(kind) || suppressed()) return;
   locked(created => {
-    if (!created || fs.existsSync(disabled) || fs.existsSync(file) || fs.existsSync(receipt)) return;
-    const data = { method, channel: channels.includes(channel) ? channel : "unknown", day: day() };
-    fs.writeFileSync(receipt, JSON.stringify(data), { mode: 0o600, flag: "wx" });
+    if (!created && optedOut()) return;
+    if (kind === "new") {
+      if (created) save({ method, channel: channels.includes(channel) ? channel : "unknown", day: day() }, receipt);
+      return;
+    }
+    const target = fs.existsSync(file) ? file : receipt;
+    const info = fs.existsSync(target) ? read(target) : {};
+    info.pendingUpgrade = { version, method, channel: channels.includes(channel) ? channel : "unknown" };
+    save(info, target);
   }, true);
 }
 
@@ -91,7 +148,7 @@ function service() {
 
 function notice(url) {
   return "中文插件使用统计默认开启。输入 /zh stats off 可立即关闭，不影响中文功能。\n" +
-    "首次普通提交后向 " + url + " 发送随机安装 ID、版本、系统、来源、每日安装/启动/提交标记和会话数，用于分析活跃和留存。" +
+    "首次普通提交后向 " + url + " 发送随机安装 ID、版本、系统、来源、安装与升级方式、每日启动/提交标记和会话数，用于分析活跃和留存。" +
     "日记录保留 90 天，不上传对话、代码或密钥。输入 /zh stats 查看状态。";
 }
 
@@ -100,12 +157,15 @@ function optedOut() {
   return fs.existsSync(disabled) || (fs.existsSync(dir) && !fs.existsSync(file) && !fs.existsSync(receipt));
 }
 
-function initialState(url, info) {
+function initialState(url, info, allowHistory = true) {
+  const market = !info.method && !info.pendingUpgrade && marketplace();
   const state = { url, id: crypto.randomUUID(), key: crypto.randomBytes(32).toString("hex"),
-    os: platform(), channel: channels.includes(info.channel) ? info.channel : "unknown",
-    method: ["bash", "powershell"].includes(info.method) ? info.method : "unknown",
+    os: platform(), channel: channels.includes(info.channel) ? info.channel : market?.channel || "unknown",
+    method: ["bash", "powershell"].includes(info.method) ? info.method : market?.method || "unknown",
     used: false, days: [] };
-  if (info.day === day() && state.method !== "unknown") {
+  if (info.pendingUpgrade) state.pendingUpgrade = info.pendingUpgrade;
+  else if (allowHistory && market?.upgrade) state.pendingUpgrade = { version, method: "market", channel: "market" };
+  if (allowHistory && !state.pendingUpgrade && (info.day || market?.day) === day() && state.method !== "unknown") {
     state.days.push({ ...empty(day()), rev: 1, fresh: 1 });
   }
   return state;
@@ -113,7 +173,7 @@ function initialState(url, info) {
 
 function enable(address) {
   if (suppressed()) throw new Error("环境已禁用统计");
-  return locked(() => {
+  return locked(created => {
     if (fs.existsSync(file) && !fs.existsSync(disabled)) {
       const existing = read(file).url;
       if (address && existing !== origin(address)) throw new Error("请先关闭原服务");
@@ -121,7 +181,7 @@ function enable(address) {
     }
     const url = address ? origin(address) : service();
     const info = fs.existsSync(receipt) && !fs.existsSync(disabled) ? read(receipt) : {};
-    save(initialState(url, info));
+    save(initialState(url, info, created || !optedOut()));
     fs.rmSync(receipt, { force: true });
     fs.rmSync(disabled, { force: true });
     return url;
@@ -172,6 +232,7 @@ function observe(event, sessionId) {
       if (info.notice.day === day()) start = info.notice;
       state = initialState(url, info);
     }
+    const previous = state.lastVersion || state.days.at(-1)?.version;
     prune(state);
     let row = state.days.find(d => d.day === day());
     if (!row) state.days.push(row = empty(day()));
@@ -180,6 +241,17 @@ function observe(event, sessionId) {
       row.fallback = start.fallback ? 1 : 0;
     }
     let changed = !row[event] || row.version !== version;
+    const pending = state.pendingUpgrade;
+    if (pending?.version === version || newerThan(previous)) {
+      if (!row.fresh) {
+        const route = pending?.version === version ? pending : marketplace();
+        row.upgrade = route?.method || "unknown";
+        row.upgrade_channel = route?.method === "market" ? "market" : route?.channel || "unknown";
+      }
+      delete state.pendingUpgrade;
+      changed = true;
+    }
+    state.lastVersion = version;
     row[event] = 1;
     row.version = version;
     if (event === "active") {
@@ -223,7 +295,8 @@ function wire(state, d) {
   return { v: 1, install_id: state.id, day: d.day, rev: d.rev, channel: state.channel,
     method: state.method, os: state.os, version: d.version, fresh: d.fresh,
     first_active: d.first_active, ready: d.ready, fallback: d.fallback, active: d.active,
-    sessions: d.ids.length, sid_gap: d.sid_gap };
+    sessions: d.ids.length, sid_gap: d.sid_gap,
+    ...(d.upgrade ? { upgrade: d.upgrade, upgrade_channel: d.upgrade_channel } : {}) };
 }
 
 function post(address, body) {
@@ -304,9 +377,9 @@ function control(action) {
     "，待发 " + s.pending + " 天。\nhttps://github.com/taekchef/claude-code-zh-cn/blob/main/docs/usage-statistics.md";
 }
 
-async function cli([action, arg, src]) {
-  if (action === "is-new") return console.log(newInstall(arg) ? "yes" : "no");
-  if (action === "installed") return installed(arg, src);
+async function cli([action, arg, src, kind]) {
+  if (action === "install-kind") return console.log(installKind(arg));
+  if (action === "installed") return installed(arg, src, kind);
   if (action === "uninstall") return disable(true);
   if (action === "disable") return console.log(control("off"));
   if (action === "flush") { if (!await flush()) process.exitCode = 1; return; }
