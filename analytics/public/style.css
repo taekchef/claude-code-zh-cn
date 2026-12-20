@@ -118,3 +118,14 @@ dd{color:#51645e}
 }
 @media(max-width:400px){#filters{grid-template-columns:1fr 1fr}.brand small{display:none}}
 @media(prefers-reduced-motion:no-preference){button{transition:background-color .15s}}
+#projects{display:flex;gap:3px;margin:25px 1px 0;padding:4px;border:1px solid #365650;border-radius:12px;background:#0e2421}
+#projects button{flex:1;min-height:34px;justify-content:center;font-size:13px;font-weight:600;padding:6px 9px;border-radius:8px}
+#projects button[aria-pressed=true]{background:#d2eee3;color:#133b32}
+#projects+nav{margin-top:23px}
+#mark{text-align:center;min-width:40px}
+aside{overflow-y:auto}
+@media(max-width:780px){
+  #projects{margin:14px 0 0;width:100%}
+  #projects+nav{margin-top:10px}
+  aside{overflow-y:visible}
+}

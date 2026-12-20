@@ -1,0 +1,59 @@
+import {shift, validDate, validId, pseudonym} from "./events.mjs";
+import {genuiKeys} from "./genui-keys.mjs";
+
+export const utcDay = () => new Date().toISOString().slice(0,10);
+const platforms = new Set(["mac","win","linux","other"]);
+const fields = new Set(["v","install_id","day","os","version","counts"]);
+
+export async function ingestGenui(env, r) {
+  if (!r || r.v !== 1 || !validId(r.install_id) || Object.keys(r).some(k=>!fields.has(k))) return "bad_envelope";
+  const now = utcDay();
+  if (!validDate(r.day) || r.day>now || r.day<shift(now,-3)) return "bad_day";
+  if (!platforms.has(r.os) || typeof r.version!=="string" || !/^\d{1,3}\.\d{1,3}\.\d{1,3}(-[\w.-]{1,32})?$/.test(r.version)) return "bad_dimension";
+  if (!r.counts || typeof r.counts!=="object" || Array.isArray(r.counts)) return "bad_count";
+  let total = 0;
+  for (const [key,n] of Object.entries(r.counts)) {
+    if (!genuiKeys.has(key) || !Number.isSafeInteger(n) || n<=0 || n>2147483647) return "bad_count";
+    total += n;
+  }
+  if (!total) return "empty_day";
+  const subject = await pseudonym(env.ID_SECRET, "genui|"+r.install_id);
+  // All counters are cumulative within the same day, installation and version.
+  // The sum strictly increases on every real update. A retry can arrive out of order.
+  await env.DB.prepare(`INSERT INTO genui_days(day,subject,version,os,total,counts) VALUES(?,?,?,?,?,?)
+    ON CONFLICT(day,subject,version) DO UPDATE SET total=excluded.total,counts=excluded.counts
+    WHERE excluded.total>genui_days.total AND excluded.os=genui_days.os`)
+    .bind(r.day,subject,r.version,r.os,total,JSON.stringify(r.counts)).run();
+}
+
+export async function genuiReport(db,end,n,os) {
+  if (os && !platforms.has(os)) return null;
+  const start=shift(end,1-n);
+  const where="day BETWEEN ? AND ?" + (os?" AND os=?":"");
+  const params=[start,end,...(os?[os]:[])];
+  const sum = keys=>keys.map(k=>`coalesce(json_extract(counts,'$."${k}"'),0)`).join("+");
+  const metrics = `sum(${sum(["card.inline","card.tool","card.sidechat"])}) cards,
+    sum(${sum(["card.interacted"])}) interacted, sum(${sum(["action.sent"])}) sent,
+    sum(${sum(["action.failed","action.unavailable"])}) failed,
+    sum(${sum(["fence.invalid_json","fence.invalid_spec","fence.trailing"])}) fallback`;
+  const query=(select,group="")=>db.prepare(`SELECT ${select} FROM genui_days WHERE ${where} ${group}`).bind(...params);
+  const [range,summary,days,versions,systems,counts,returns]=await db.batch([
+    db.prepare("SELECT min(day) earliest,max(day) latest FROM genui_days"+(os?" WHERE os=?":"")).bind(...(os?[os]:[])),
+    query("count(DISTINCT subject) installs"),
+    query("day,count(DISTINCT subject) installs,"+metrics,"GROUP BY day ORDER BY day"),
+    query("version,count(DISTINCT subject) installs,"+metrics,"GROUP BY version ORDER BY installs DESC"),
+    query("os,count(DISTINCT subject) installs","GROUP BY os ORDER BY installs DESC"),
+    db.prepare(`SELECT j.key metric,sum(j.value) count FROM genui_days,json_each(counts) j
+      WHERE ${where} GROUP BY j.key ORDER BY count DESC,j.key`).bind(...params),
+    db.prepare(`SELECT days,count(*) installs FROM (
+      SELECT count(DISTINCT day) days FROM genui_days WHERE ${where} GROUP BY subject
+    ) GROUP BY days ORDER BY days`).bind(...params),
+  ]);
+  const byDay=new Map(days.results.map(r=>[r.day,r]));
+  const daily=Array.from({length:n},(_,i)=>{
+    const day=shift(start,i);
+    return byDay.get(day) || {day,installs:0,cards:0,interacted:0,sent:0,failed:0,fallback:0};
+  });
+  return {project:"genui",start,end,n,daily,summary:summary.results[0],range:range.results[0],
+    versions:versions.results,systems:systems.results,counts:counts.results,frequency:returns.results};
+}

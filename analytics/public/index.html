@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>中文化 · 运营后台</title>
+  <title>项目运营后台</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
 <body>
   <section id="access">
     <form id="signin" method="post">
-      <div class="brand"><b>中</b> Claude Code <span>中文化</span></div>
+      <div class="brand">Claude Code 中文化　/　GenUI</div>
       <h1>运营后台</h1>
       <div id="login-fields" hidden>
         <label for="key">密码</label>
@@ -23,7 +23,11 @@
   </section>
   <div id="admin" hidden>
     <aside>
-      <div class="brand"><b>中</b> <div>Claude Code<small>中文化 · 运营后台</small></div></div>
+      <div class="brand"><b id="mark">中</b><div><span id="product">Claude Code</span><small id="subtitle">中文化 · 运营后台</small></div></div>
+      <div id="projects" role="group" aria-label="切换项目">
+        <button type="button" data-project="cczh">中文化</button>
+        <button type="button" data-project="genui">GenUI</button>
+      </div>
       <nav id="nav" aria-label="分析页面"></nav>
       <div class="footer"><div id="signal"></div><button id="logout">退出登录</button></div>
     </aside>

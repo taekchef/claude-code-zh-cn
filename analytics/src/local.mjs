@@ -17,6 +17,7 @@ export function database(file = ":memory:") {
     sql.exec(readFileSync(new URL("../migrations/0003_upgrades.sql", import.meta.url), "utf8"));
   }
   sql.exec(readFileSync(new URL("../migrations/0004_admin.sql", import.meta.url), "utf8"));
+  sql.exec(readFileSync(new URL("../migrations/0005_genui.sql", import.meta.url), "utf8"));
   return {
     sql,
     batch(items) {

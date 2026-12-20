@@ -303,3 +303,71 @@ test("GitHub integration is opt-in, isolated, supports paging and unavailable Tr
   assert.equal((await worker.fetch(report,env)).status,401);
   assert.match(await (await serve(new Request("http://127.0.0.1/"),env)).text(),/data-sample/);
 });
+
+test("GenUI snapshots are scoped by product, UTC day, version and installation", async t=>{
+  const {call,post,get,DB,signIn,env}=await setup(t);
+  const {utcDay}=await import("../src/genui.mjs");
+  const {genuiKeys}=await import("../src/genui-keys.mjs");
+  const id=crypto.randomUUID(),day=utcDay();
+  const base={v:1,install_id:id,day,version:"0.19.0",os:"mac",counts:{"card.inline":3,"component.button":2}};
+  const send=patch=>{
+    const body=JSON.stringify({...base,...patch});
+    return call("/v1/genui/days",{method:"POST",body,headers:{"content-type":"application/json","content-length":String(Buffer.byteLength(body))}});
+  };
+  const url="/api/report?project=genui&days=7&end="+day;
+  assert.equal((await call(url)).status,401);
+  const headers={cookie:cookie(await signIn())};
+  const read=(q="")=>call(url+q,{headers});
+  assert.equal((await call("/api/report?project=other",{headers})).status,400);
+  assert.equal((await call("/api/github?project=other",{headers})).status,400);
+  assert.equal((await read("&channel=web")).status,400);
+  assert.equal((await read("&os=wsl")).status,400);
+  assert.equal((await (await read()).json()).summary.installs,0);
+  for (const bad of [{counts:{message:1}},{counts:{"component.private":1}},{counts:{}},{counts:{"card.tool":-1}},
+    {counts:{"card.tool":1.2}},{version:"<script>"},{day:shift(day,-4)},{day:shift(day,1)},{url:"private"},{os:"invalid"}]) {
+    assert.equal((await send(bad)).status,422);
+  }
+  assert.equal((await post(base)).status,422);
+  assert.equal((await post(event({install_id:id}))).status,204);
+  for(const snapshot of [{},{},{counts:{"card.inline":6,"component.button":4,"card.interacted":2}},{},
+    {version:"0.19.1",counts:{"card.tool":1,"action.sent":1}},{day:shift(day,-1)},
+    {install_id:crypto.randomUUID(),os:"linux",counts:{"action.failed":1,"fence.trailing":2}}]) {
+    assert.equal((await send(snapshot)).status,204);
+  }
+  const report=await (await read()).json();
+  assert.equal(report.project,"genui");
+  assert.equal(report.meta.timezone,"UTC");
+  assert.equal(report.summary.installs,2);
+  assert.deepEqual(report.daily.at(-1),{day,installs:2,cards:7,interacted:2,sent:1,failed:1,fallback:2});
+  assert.deepEqual(report.frequency,[{days:1,installs:1},{days:2,installs:1}]);
+  assert.equal(report.counts.find(r=>r.metric==="component.button").count,6);
+  assert.equal((await (await read("&os=mac")).json()).summary.installs,1);
+  assert.equal(JSON.stringify(report).includes(id),false);
+  assert.equal(DB.sql.prepare("SELECT subject FROM genui_days WHERE os='mac'").get().subject===DB.sql.prepare("SELECT subject FROM days").get().subject,false);
+  const cczh=await (await get("&project=cczh")).json();
+  assert.equal(cczh.project,"cczh");
+  assert.equal(cczh.summary.received,1);
+  assert.equal((await send({counts:Object.fromEntries([...genuiKeys].map(k=>[k,1]))})).status,204);
+  DB.sql.prepare("UPDATE genui_days SET day=? WHERE day=?").run(shift(day,-90),shift(day,-1));
+  await purge(env);
+  assert.equal(DB.sql.prepare("SELECT count(*) n FROM genui_days WHERE day<?").get(day).n,0);
+});
+
+test("GenUI and Claude Code GitHub snapshots have independent caches",async t=>{
+  const {github}=await import("../src/github.mjs");
+  const {DB}=await setup(t);
+  const env={DB,GITHUB_ENABLED:"1"};
+  const gen=await github(env,async url=>{
+    assert.equal(url,"https://api.github.com/repos/omdsh-dev/dsh-genui");
+    return Response.json({stargazers_count:8,forks_count:3});
+  },false,"genui");
+  assert.equal(gen.stars,8);
+  assert.equal(gen.downloads,null);
+  const claude=await github(env,async url=>{
+    assert.ok(url.startsWith("https://api.github.com/repos/taekchef/claude-code-zh-cn"));
+    return Response.json(url.includes("releases")?[]:{stargazers_count:3,forks_count:1});
+  });
+  assert.equal(claude.stars,3);
+  assert.equal((await github(env,()=>assert.fail(),false,"genui")).stars,8);
+  assert.equal(DB.sql.prepare("SELECT count(*) n FROM github_public").get().n,2);
+});
