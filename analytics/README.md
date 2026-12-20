@@ -10,7 +10,7 @@
 node analytics/src/local.mjs --demo
 ```
 
-需要本机接收测试时，先停止演示进程，再按以下示例启动。请固定保存 ID_SECRET，示例仅适合一次性验收。未设置 ADMIN_TOKEN 时终端会生成临时管理口令。真实模式仅监听本机回环地址，数据存放在 `analytics/.local/events.sqlite`。输入管理员口令后选择今天作为截止日，默认截止昨天。
+需要本机接收测试时，先停止演示进程，再按以下示例启动。请固定保存 ID_SECRET，示例仅适合一次性验收。未设置 ADMIN_PASSWORD 时终端会生成临时管理密码。需跨重启保持登录时，固定本地 ADMIN_TOKEN 随机密钥和 ADMIN_PASSWORD，二者不可相同。真实模式仅监听本机回环地址，数据存放在 `analytics/.local/events.sqlite`。输入密码后选择今天作为截止日，默认截止昨天。
 
 ```bash
 export ID_SECRET="$(openssl rand -hex 32)"
@@ -72,10 +72,32 @@ npx wrangler@4 d1 create cczh-usage
 npx wrangler@4 d1 migrations apply cczh-usage --remote --config wrangler.local.jsonc
 npx wrangler@4 deploy --config wrangler.local.jsonc
 npx wrangler@4 secret put ID_SECRET --config wrangler.local.jsonc
-npx wrangler@4 secret put ADMIN_TOKEN --config wrangler.local.jsonc
 ```
 
-分别用密码管理器生成两个独立的随机长字符串，建议 32 随机字节的十六进制表示。ID_SECRET 只用于服务端 HMAC，变更会切断安装历史。ADMIN_TOKEN 只在管理员浏览器内存中使用，退出或刷新整页即可清除。服务支持单个管理员口令，无角色管理。需要多人使用时建议在读取路径前再加身份访问控制，保留公开写入路径。不要把两个密钥或 GitHub 令牌写入插件。
+ID_SECRET 应使用密码管理器生成的独立随机密钥，建议 32 随机字节的十六进制表示。它只用于统计安装标识，变更会切断安装历史。管理密码和管理密钥与它相互独立。
+
+### 首次设置或更换管理员密码
+
+在 `analytics/` 目录用 Bash 执行。先应用数据库迁移，已有后台需包含 `0004_admin.sql`。用密码管理器生成独立的强密码。设置工具只从标准输入读取密码，生成独立随机管理密钥和密码校验值，临时文件应在操作结束后立即清理。下列步骤更换密码并让所有已有登录失效，不修改统计密钥。更新已有服务时保留已配置的变量。
+
+```bash
+(
+  set -eu
+  umask 077
+  tmpdir="$(mktemp -d)"
+  trap 'rm -f "$tmpdir/auth/login.sql" "$tmpdir/auth/secret.json"; rmdir "$tmpdir/auth" "$tmpdir" 2>/dev/null || true' EXIT
+  read -rs -p '新管理密码 ' password
+  printf '\n'
+  printf '%s' "$password" | node prepare-login.mjs "$tmpdir/auth"
+  unset password
+  npx wrangler@4 d1 execute cczh-usage --remote --config wrangler.local.jsonc --file "$tmpdir/auth/login.sql"
+  npx wrangler@4 deploy --config wrangler.local.jsonc --keep-vars --secrets-file "$tmpdir/auth/secret.json"
+)
+```
+
+管理员在同一浏览器登录后，刷新或重新打开会自动恢复。会话有效期 90 天，访问时按天续期。退出登录立即撤销当前浏览器的会话，共用电脑请在离开前退出。连续 5 次密码错误后暂停新登录 15 分钟，已登录的会话和上报接口仍可使用。
+
+服务仅支持单个管理员。Worker 的 ADMIN_TOKEN 作为随机密钥用于校验密码和会话，不能用于直接访问报表。D1 只保存密码校验值、登录限次状态、随机会话凭证的摘要和到期时间。生产站点使用 HTTPS，关闭旧版本预览网址。不要把密码、密钥、会话凭证或 GitHub 令牌写入插件。
 
 可选 GitHub 集成默认关闭。在本地设 `GITHUB_ENABLED=1` 或在 Wrangler 私有副本设置 `"vars":{"GITHUB_ENABLED":"1"}` 并重新部署。打开 GitHub 页面时服务器按需请求固定仓库的公开元数据和发布附件。只有 Traffic 需要 `GH_TRAFFIC_TOKEN`，用 `wrangler secret put` 单独设置，只给目标仓库 Administration 读取权限。未配置或无权的项目显示不可用。令牌仅送往固定的 GitHub Traffic 路径，拒绝重定向。GitHub 的 UTC 日与插件的北京时间日分开呈现。仓库数据不写入安装表。
 
@@ -85,7 +107,8 @@ npx wrangler@4 secret put ADMIN_TOKEN --config wrangler.local.jsonc
 
 - `POST /v1/days` 接收不超过 1024 字节的 UTF-8 JSON，需要 Content-Length。只允许 v1 字段，检查 UUID v4、枚举、版本、日期、计数范围和状态组合。拒绝未来日期和早于前三天的记录。写入前用 HMAC-SHA256 转换安装 ID，数据库不保存原始 ID、提示词、原始会话、路径或 IP。
 - 每个安装每天只保留最新有效汇总。重复、旧修订或回退返回 204 且不累加，维度冲突及重复里程碑返回 409。调用者失败时可用相同版本重试。字段定义见 `src/events.mjs`。只在服务器处理聚合，管理 API 不返回标识。
-- `GET /api/report?days=30&end=YYYY-MM-DD&channel=web` 和 `GET /api/github` 均要求 `Authorization: Bearer …`，响应禁止缓存。首个接口另支持 os、method。Worker 每日北京时间 00:20 删除超出 90 个自然日的明细。另行核实提供商的连接日志、备份和恢复窗口。
+- 同源 `POST /api/login` 提交包含 `password` 字段的 JSON，成功后由服务端设置 HttpOnly、Secure、SameSite=Strict 的会话 Cookie。`POST /api/logout` 撤销当前会话。浏览器脚本不存储密码或会话凭证。
+- `GET /api/report?days=30&end=YYYY-MM-DD&channel=web` 和 `GET /api/github` 均要求有效会话，响应禁止缓存。首个接口另支持 os、method。Worker 每日北京时间 00:20 删除超出 90 个自然日的明细。另行核实提供商的连接日志、备份和恢复窗口。
 - 写入端面向公开客户端，任何人都能模拟请求。限流绑定以网络出口地址临时限流，每个路径和接入点每分钟约 120 次，共享出口可能误伤。限流无法证明请求真实性。不要据此自动结算。出现异常时先关闭采集入口、保留管理员读取能力并检查时间分布和写入量。
 - 费用取决于每日写入和索引更新、报表扫描、请求次数和数据库体积。举例按 1000 个参与安装每天各 3 次变化算，约 3000 次写请求、最多 1000 条新增日记录。30 天约 9 万次请求和 3 万条记录，尚未包含索引、重试、查询、未活跃安装与异常流量。上线前用小流量核对控制台用量并设预算告警。
 - 发版前先用隔离配置验证一次新装、重复提交和退出。确认数据只到自有服务、密钥不会进前端、后台刷新正常、日志策略与公开说明一致，再在插件的 `usage-service.json` 填入 HTTPS 源地址。保持安装提示、退出方式与接收地址一致。停止服务时先撤下默认地址，再禁用接收接口。已启用的安装会保留旧地址，不随默认值改变。

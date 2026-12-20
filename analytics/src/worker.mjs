@@ -1,3 +1,4 @@
+import {login, logout, session} from "./admin.mjs";
 import {github} from "./github.mjs";
 import {validate, today, shift, validDate, sources, methods, systems,
   pseudonym, upsert, rowValues} from "./events.mjs";
@@ -15,19 +16,7 @@ const MAX_BYTES = 1024;
 const strong = s => typeof s === "string" && s.length >= 32;
 const pages = new Set(["/", "/index.html", "/app.js", "/style.css"]);
 
-async function authorized(request, secret) {
-  if (!strong(secret)) return false;
-  const value = request.headers.get("authorization") || "";
-  if (!value.startsWith("Bearer ")) return false;
-  const hash = async s => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
-  const [a, b] = await Promise.all([hash(value.slice(7)), hash(secret)]);
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
-  return diff === 0;
-}
-
-async function ingest(request, env) {
-  if (env.DEMO) return fail(403, "read_only");
+async function readBody(request) {
   if (!request.headers.get("content-type")?.match(/^application\/json(?:;|$)/i)) return fail(415, "json_only");
   if (request.headers.has("content-encoding")) return fail(415, "encoding");
   const length = Number(request.headers.get("content-length"));
@@ -45,9 +34,11 @@ async function ingest(request, env) {
     buffer.set(value, count);
     count += value.length;
   }
-  let event;
-  try { event = JSON.parse(new TextDecoder().decode(buffer.subarray(0, count))); }
+  try { return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(buffer.subarray(0, count))); }
   catch { return fail(400, "bad_json"); }
+}
+
+async function ingest(event, env) {
   const problem = validate(event);
   if (problem) return fail(422, problem);
   const key = await pseudonym(env.ID_SECRET, event.install_id);
@@ -82,7 +73,15 @@ async function queryReport(params, env) {
 }
 
 export async function purge(env) {
-  await env.DB.prepare("DELETE FROM days WHERE day < ?").bind(shift(today(), -89)).run();
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM days WHERE day < ?").bind(shift(today(), -89)),
+    env.DB.prepare("DELETE FROM admin_sessions WHERE expires <= ?").bind(Math.floor(Date.now()/1000)),
+  ]);
+}
+
+export async function dashboard(url, env) {
+  if (url.pathname === "/api/github") return reply(200, await github(env, fetch, url.searchParams.get("refresh") === "1"));
+  return queryReport(url.searchParams, env);
 }
 
 async function route(request, env) {
@@ -94,8 +93,11 @@ async function route(request, env) {
     for (const [k, value] of Object.entries(headers)) copy.headers.set(k, value);
     return copy;
   }
-  if (path !== "/v1/days" && path !== "/api/report" && path !== "/api/github") return fail(404, "not_found");
-  if (request.method !== (path === "/v1/days" ? "POST" : "GET")) return fail(405, "method");
+  const auth = path === "/api/login" || path === "/api/logout";
+  if (!auth && path !== "/v1/days" && path !== "/api/report" && path !== "/api/github") return fail(404, "not_found");
+  if (request.method !== (auth || path === "/v1/days" ? "POST" : "GET")) return fail(405, "method");
+  if (env.DEMO && request.method === "POST") return fail(403, "read_only");
+  if (auth && request.headers.get("origin") !== url.origin) return fail(403, "wrong_origin");
   if (!env.DB || !strong(env.ID_SECRET) || !strong(env.ADMIN_TOKEN) || env.ID_SECRET === env.ADMIN_TOKEN) {
     return fail(503, "not_configured");
   }
@@ -104,10 +106,26 @@ async function route(request, env) {
     const {success} = await env.LIMITER.limit({ key: path + "|" + ip });
     if (!success) return fail(429, "rate_limit");
   }
-  if (path === "/v1/days") return ingest(request, env);
-  if (!await authorized(request, env.ADMIN_TOKEN)) return fail(401, "access_denied");
-  if (path === "/api/github") return reply(200, await github(env, fetch, url.searchParams.get("refresh") === "1"));
-  return queryReport(url.searchParams, env);
+  if (path === "/api/logout") {
+    const cookie = await logout(env,url,request);
+    return new Response(null, {status:204, headers:{...headers,"set-cookie":cookie}});
+  }
+  if (request.method === "POST") {
+    const body = await readBody(request);
+    if (body instanceof Response) return body;
+    if (path === "/v1/days") return ingest(body,env);
+    if (typeof body?.password !== "string" || !body.password) return fail(400, "missing_password");
+    const result = await login(env,url,body.password);
+    if (result.status === 204) return new Response(null, {status:204, headers:{...headers,"set-cookie":result.cookie}});
+    if (result.status === 503) return fail(503, "not_configured");
+    if (result.status === 429) return Response.json({error:"rate_limit"}, {status:429, headers:{...headers,"retry-after":String(result.retry)}});
+    return fail(401, "access_denied");
+  }
+  const current = await session(env,url,request);
+  if (!current) return fail(401, "access_denied");
+  const response = await dashboard(url,env);
+  if (current.cookie) response.headers.set("set-cookie",current.cookie);
+  return response;
 }
 
 export default {

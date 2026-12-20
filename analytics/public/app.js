@@ -23,8 +23,10 @@ const shanghai = () => new Date(Date.now()+28800000).toISOString().slice(0,10);
 const shift = (d,n) => new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10);
 const dateText = d => new Date(d).toLocaleString("zh-CN",{timeZone:"Asia/Shanghai",hour12:false});
 const filter = name => $("filters").elements.namedItem(name);
-let token = "", data, page = 0, series = "active", generation = 0;
+let data, page = 0, series = "active", generation = 0;
 let csv = [], summaryText = "";
+const loginHint = "此浏览器会保持登录，连续 90 天未使用后需重新登录。";
+const tabs = typeof BroadcastChannel === "function" ? new BroadcastChannel("cczh-admin") : null;
 
 function setup() {
   $("nav").innerHTML = pages.map(([title,icon],i) =>
@@ -34,18 +36,14 @@ function setup() {
       Object.entries(entries).map(([id,name])=>`<option value="${id}">${name}</option>`).join("");
   }
   reset();
-  $("signin").onsubmit = e => {
-    e.preventDefault();
-    token = $("key").value.trim();
-    $("key").value = "";
-    refresh();
-  };
+  $("signin").onsubmit = signIn;
   $("filters").onsubmit = e => e.preventDefault();
   $("filters").onchange = () => { limits(); refresh(); };
   $("reset-filters").onclick = () => { reset(); refresh(); };
   $("refresh").onclick = () => page===5 && data ? githubPage(true) : refresh();
   $("download").onclick = download;
-  $("logout").onclick = () => logout("已退出");
+  $("logout").onclick = signOut;
+  if (tabs) tabs.onmessage = e => { if (e.data === "logout") showLogin("已退出登录"); };
   $("nav").onclick = e => {
     const button = e.target.closest("[data-page]");
     if (!button) return;
@@ -64,10 +62,9 @@ function setup() {
       catch { b.textContent = "请选中文字复制"; }
     }
   };
-  if (document.body.dataset.sample === "true") {
-    $("logout").hidden = true;
-    refresh();
-  }
+  $("logout").hidden = document.body.dataset.sample === "true";
+  refresh();
+  window.addEventListener("pageshow", e => { if (e.persisted) refresh(); });
   window.addEventListener("resize",()=>{ if (data && $("plot")) draw(); });
 }
 
@@ -81,21 +78,60 @@ function reset() {
   $("end").value = shift(shanghai(),-1);
   limits();
 }
-function logout(message) {
+function showLogin(message = loginHint, error = false) {
   generation++;
   data = null;
-  token = summaryText = "";
+  $("key").value = summaryText = "";
   csv = [];
   $("content").replaceChildren();
   $("status").textContent = $("signal").textContent = "";
   $("admin").hidden = true;
   $("access").hidden = false;
+  $("login-fields").hidden = false;
+  $("auth-message").classList.toggle("error", error);
   $("auth-message").textContent = message;
   page = 0;
+  reset();
   $("key").focus();
 }
 
-async function refresh() {
+async function signIn(e) {
+  e.preventDefault();
+  if ($("login").disabled) return;
+  const id = ++generation;
+  const body = JSON.stringify({password:$("key").value});
+  $("key").value = "";
+  $("login").disabled = true;
+  $("auth-message").classList.remove("error");
+  $("auth-message").textContent = "正在登录…";
+  try {
+    const res = await fetch("/api/login", {method:"POST", headers:{"Content-Type":"application/json"}, body});
+    if (id !== generation) return;
+    if (res.status === 401) return showLogin("密码不正确，请重试。",true);
+    if (res.status === 429) {
+      const minutes = Math.ceil(Number(res.headers.get("retry-after"))/60);
+      return showLogin(minutes ? "尝试次数过多，请在 "+minutes+" 分钟后重试。" : "尝试次数过多，请稍后重试。",true);
+    }
+    if (res.status !== 204) throw new Error();
+    await refresh(true);
+  } catch {
+    if (id === generation) showLogin("登录失败，请检查连接后重试。",true);
+  } finally { $("login").disabled = false; }
+}
+
+async function signOut() {
+  $("logout").disabled = true;
+  try {
+    const res = await fetch("/api/logout",{method:"POST"});
+    if (res.status !== 204) throw new Error();
+    showLogin("已退出登录");
+    tabs?.postMessage("logout");
+  } catch {
+    $("status").textContent = "退出失败，登录仍可能有效。请检查连接后重新退出。";
+  } finally { $("logout").disabled = false; }
+}
+
+async function refresh(justSignedIn = false) {
   if (!$("filters").reportValidity()) return;
   const id = ++generation;
   data = null;
@@ -104,10 +140,12 @@ async function refresh() {
   $("status").textContent = $("auth-message").textContent = "正在读取汇总…";
   try {
     const params = new URLSearchParams(new FormData($("filters")));
-    const response = await fetch("/api/report?" + params,{ headers: {Authorization:"Bearer " + token},cache:"no-store" });
+    const response = await fetch("/api/report?" + params,{cache:"no-store"});
     const result = await response.json();
     if (id !== generation) return;
-    if (response.status === 401) return logout("口令无效，请重试。");
+    if (response.status === 401) return justSignedIn
+      ? showLogin("浏览器未能保存登录，请允许本站使用 Cookie。",true)
+      : showLogin($("admin").hidden ? loginHint : "登录已过期，请重新登录。");
     if (!response.ok) {
       const text = {invalid_range:"请选择保留期内的日期", narrow_filters:"数据量超过单次上限，请缩短时间或增加筛选条件。",
         not_configured:"服务尚未完成密钥或数据库配置。",rate_limit:"请求过多，请稍后重试。"}[result.error];
@@ -119,7 +157,8 @@ async function refresh() {
     render();
   } catch (e) {
     if (id !== generation) return;
-    $("status").textContent = $("auth-message").textContent = e.message || "读取失败";
+    if ($("admin").hidden) return showLogin("暂时无法读取报表，请刷新页面重试。",true);
+    $("status").textContent = e.message || "读取失败";
   }
 }
 
@@ -354,10 +393,10 @@ async function githubPage(force=false) {
   $("status").textContent="正在读取 GitHub…";
   $("content").replaceChildren();
   try {
-    const response=await fetch(force?"/api/github?refresh=1":"/api/github",{headers:{Authorization:"Bearer "+token},cache:"no-store"});
+    const response=await fetch(force?"/api/github?refresh=1":"/api/github",{cache:"no-store"});
     const g=await response.json();
     if (id!==generation) return;
-    if (response.status===401) return logout("口令已失效");
+    if (response.status===401) return showLogin("登录已过期，请重新登录。");
     if (!response.ok) throw new Error();
     $("status").textContent="GitHub 仓库独立统计 · 不受插件筛选条件影响";
     if (!g.enabled) {

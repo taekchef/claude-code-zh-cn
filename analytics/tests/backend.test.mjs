@@ -13,12 +13,20 @@ import {simulate} from "../src/sample.mjs";
 import {aggregate} from "../src/aggregate.mjs";
 import {report} from "../src/metrics.mjs";
 
-const auth={authorization:"Bearer "+"b".repeat(40)};
+import {verifier} from "../src/admin.mjs";
+
+const password = "local-only-password";
+const origin = "https://example.test";
+function credentials(value, site=origin) {
+  const body = JSON.stringify({password:value});
+  return {method:"POST",headers:{origin:site,"content-type":"application/json","content-length":String(Buffer.byteLength(body))},body};
+}
+const cookie = res => res.headers.get("set-cookie").split(";")[0];
 function event(extra={}) {
   return {v:1, install_id:crypto.randomUUID(), day:today(), rev:1, channel:"web", method:"bash",
     os:"mac",version:"2.25.1",fresh:1,ready:0,fallback:0,active:0,first_active:0,sessions:0,sid_gap:0,...extra};
 }
-function setup(t) {
+async function setup(t) {
   const DB=database();
   t.after(()=>DB.sql.close());
   const env={DB, ADMIN_TOKEN:"b".repeat(40),ID_SECRET:"a".repeat(40),ASSETS:assets};
@@ -28,13 +36,19 @@ function setup(t) {
     return call("/v1/days",{method:"POST",headers:{"content-length":String(Buffer.byteLength(body)),
       "content-type":"application/json"},body});
   };
-  const get=(q="")=>call("/api/report?end="+today()+q,{headers:auth});
-  return {env,DB,post,get,call};
+  DB.sql.prepare("INSERT INTO admin_login(id,verifier) VALUES(1,?)").run(await verifier(env.ADMIN_TOKEN,password));
+  const signIn=(value=password,site=origin)=>call("/api/login",credentials(value,site));
+  let existing;
+  const get=async(q="")=>{
+    existing ||= cookie(await signIn());
+    return call("/api/report?end="+today()+q,{headers:{cookie:existing}});
+  };
+  return {env,DB,post,get,call,signIn};
 }
 
 test("Beijing midnight, allowed envelope, body bound, auth, clean empty state",async t=>{
   assert.equal(today(Date.parse("2025-12-31T16:00Z")),"2026-01-01");
-  const {post,call,get,env}=setup(t);
+  const {post,call,get,env}=await setup(t);
   for (const extra of [{day:shift(today(),1)},{day:shift(today(),-4)},{channel:"__proto__"},
     {version:"<script>"},{first_active:1},{sessions:1},{active:1},{rev:0},{key:"anything"},{install_id:"x"}]) {
     assert.ok(validate(event(extra)));
@@ -60,8 +74,59 @@ test("Beijing midnight, allowed envelope, body bound, auth, clean empty state",a
   assert.equal((await get()).status,503);
 });
 
+test("password login persists, renews, rejects legacy authorization and revokes the current browser",async t=>{
+  const {env,DB,signIn,call}=await setup(t);
+  const get=token=>call("/api/report",{headers:{cookie:token}});
+  assert.equal((await call("/api/report",{headers:{authorization:"Bearer "+env.ADMIN_TOKEN}})).status,401);
+  assert.equal((await signIn(password,"https://elsewhere.test")).status,403);
+  assert.equal((await signIn("x".repeat(1100))).status,413);
+  assert.equal((await signIn("wrong")).status,401);
+  const res=await signIn(), other=cookie(await signIn());
+  assert.equal(res.status,204);
+  const header=res.headers.get("set-cookie"), current=cookie(res);
+  for(const attr of ["__Host-cczh=","Secure","Path=/","SameSite=Strict","HttpOnly","Max-Age=7776000"])assert.ok(header.includes(attr));
+  assert.ok(!header.includes(password)&&!header.includes("Domain="));
+  assert.notEqual(other,current);
+  assert.equal(DB.sql.prepare("SELECT attempts FROM admin_login").get().attempts,0);
+  assert.ok(!JSON.stringify(DB.sql.prepare("SELECT * FROM admin_sessions").all()).includes(current.split("=")[1]));
+  assert.equal((await get(current)).status,200);
+  assert.equal((await get(current+"x")).status,401);
+  assert.equal((await call("/api/github",{headers:{cookie:current}})).status,200);
+  DB.sql.exec("UPDATE admin_sessions SET expires=unixepoch()+3600");
+  assert.match((await get(current)).headers.get("set-cookie"),/Max-Age=7776000/);
+  const end=site=>call("/api/logout",{method:"POST",headers:{cookie:current,origin:site}});
+  assert.equal((await end("https://elsewhere.test")).status,403);
+  const out=await end(origin);
+  assert.equal(out.status,204);
+  assert.match(out.headers.get("set-cookie"),/Max-Age=0/);
+  assert.equal((await get(current)).status,401);
+  assert.equal((await get(other)).status,200);
+  DB.sql.exec("UPDATE admin_sessions SET expires=unixepoch()-1");
+  assert.equal((await get(other)).status,401);
+  await purge(env);
+  assert.equal(DB.sql.prepare("SELECT COUNT(*) AS n FROM admin_sessions").get().n,0);
+  const old=cookie(await signIn());
+  env.ADMIN_TOKEN="z".repeat(48);
+  assert.equal((await get(old)).status,401);
+});
+
+test("concurrent login attempts share a cooldown without blocking ingestion or signed-in browsers",async t=>{
+  const {DB,post,signIn,call}=await setup(t);
+  const current=cookie(await signIn());
+  const tries=await Promise.all(Array.from({length:7},()=>signIn("incorrect")));
+  assert.equal(tries.filter(r=>r.status===401).length,5);
+  assert.equal(tries.filter(r=>r.status===429).length,2);
+  const blocked=await signIn();
+  assert.equal(blocked.status,429);
+  assert.ok(Number(blocked.headers.get("retry-after"))>0);
+  assert.equal((await call("/api/report",{headers:{cookie:current}})).status,200);
+  assert.equal((await post(event())).status,204);
+  DB.sql.exec("UPDATE admin_login SET retry_at=0");
+  assert.equal((await signIn()).status,204);
+});
+
 test("duplicates, late revisions, immutable source, one milestone, no raw identifiers in reports",async t=>{
-  const {DB,post,get}=setup(t);
+  const {DB,post,get}=await setup(t);
   const a=event({day:shift(today(),-1)});
   const b={...a,rev:2,active:1,first_active:1,sessions:2};
   for (const row of [a,b,b,a,{...b,rev:3,sessions:1}]) assert.equal((await post(row)).status,204);
@@ -85,7 +150,7 @@ test("duplicates, late revisions, immutable source, one milestone, no raw identi
 });
 
 test("direct market acquisition and upgrades stay distinct, including retries, old clients and filters",async t=>{
-  const {post,get}=setup(t);
+  const {post,get}=await setup(t);
   const old=event({channel:"unknown",method:"unknown",fresh:0,ready:1,day:shift(today(),-2)});
   const viaMarket={upgrade:"market",upgrade_channel:"market"};
   const market=event({channel:"market",method:"market",active:1,sessions:1,first_active:1});
@@ -114,7 +179,7 @@ test("direct market acquisition and upgrades stay distinct, including retries, o
 });
 
 test("D7 is exact, activation allows day 6, excludes day 7 and immature installs",async t=>{
-  const {DB}=setup(t);
+  const {DB}=await setup(t);
   const insert=DB.sql.prepare(upsert);
   for (const [id,install,first,again] of [["a",-13,-7,0],["b",-14,-7,-1],["c",-3,-2,-1],["d",-6,null,null]]) {
     for (const k of new Set([install,first,again])) {
@@ -129,7 +194,7 @@ test("D7 is exact, activation allows day 6, excludes day 7 and immature installs
 });
 
 test("SQL stays within D1 compound limits and matches the per-install calculation",async t=>{
-  const {DB}=setup(t);
+  const {DB}=await setup(t);
   const rows=simulate(), insert=DB.sql.prepare(upsert);
   for (const r of rows) insert.run(...rowValues(r.subject,r));
   for (const [n,filter] of [[7,{}],[14,{os:"win"}],[30,{channel:"readme"}],[42,{}],[30,{method:"market",os:"linux"}],[30,{channel:"market"}]]) {
@@ -150,7 +215,7 @@ test("SQL stays within D1 compound limits and matches the per-install calculatio
 });
 
 test("90 day purge and read-only simulation",async t=>{
-  const {DB,env,post}=setup(t);
+  const {DB,env,post}=await setup(t);
   for (const k of [-89,-90]) DB.sql.prepare(upsert).run(...rowValues("old"+k,event({day:shift(today(),k)})));
   await purge(env);
   assert.equal(DB.sql.prepare("SELECT COUNT(*) AS n FROM days").get().n,1);
@@ -161,7 +226,7 @@ test("90 day purge and read-only simulation",async t=>{
 const plugin=fileURLToPath(new URL("../../plugin",import.meta.url));
 const script=join(plugin,"scripts/usage.js");
 test("plugin → HTTP → worker → SQLite → private aggregate", {skip:!existsSync(script)},async t=>{
-  const {env}=setup(t);
+  const {env}=await setup(t);
   const server=await listen(env);
   const home=mkdtempSync(join(tmpdir(),"cczh-e2e-"));
   t.after(()=>{server.close();rmSync(home,{recursive:true,force:true});});
@@ -174,14 +239,16 @@ test("plugin → HTTP → worker → SQLite → private aggregate", {skip:!exist
   proc.stdin.end(JSON.stringify({prompt:"not for storage",session_id:"local-session"}));
   await new Promise((resolve,reject)=>proc.once("exit",n=>n?reject(new Error("hook failed")):resolve()));
   await run("flush");
-  const r=await (await fetch(url+"/api/report?end="+today(),{headers:auth})).json();
+  const signin=await fetch(url+"/api/login",credentials(password,url));
+  assert.equal(signin.status,204);
+  const r=await (await fetch(url+"/api/report?end="+today(),{headers:{cookie:cookie(signin)}})).json();
   assert.deepEqual([r.summary.fresh,r.summary.active,r.summary.sessions,r.channels[0].id],[1,1,1,"web"]);
   await run("disable");
 });
 
 test("GitHub cache is independent of usage, preserves complete results and excludes private Traffic",async t=>{
   const {github}=await import("../src/github.mjs");
-  const {env,DB}=setup(t);
+  const {env,DB}=await setup(t);
   env.GITHUB_ENABLED="1";
   env.GH_TRAFFIC_TOKEN="private-test";
   const denied=async()=>new Response(null,{status:403,headers:{"x-ratelimit-remaining":"0"}});
@@ -211,7 +278,7 @@ test("GitHub cache is independent of usage, preserves complete results and exclu
 test("GitHub integration is opt-in, isolated, supports paging and unavailable Traffic",async t=>{
   const {github}=await import("../src/github.mjs");
   const {serve}=await import("../src/local.mjs");
-  const {env,call}=setup(t);
+  const {env,call}=await setup(t);
   assert.equal((await call("/api/github")).status,401);
   assert.deepEqual(await github({},()=>assert.fail()),{enabled:false});
   const page={draft:false,tag_name:"v2.1.0",published_at:"2026-10-15T00:00:00Z",

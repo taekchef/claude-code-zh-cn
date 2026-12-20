@@ -3,7 +3,8 @@ import { DatabaseSync } from "node:sqlite";
 import { readFileSync, mkdirSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import worker, {purge} from "./worker.mjs";
+import {verifier} from "./admin.mjs";
+import worker, {purge, dashboard} from "./worker.mjs";
 import {rowValues, shift, today, upsert} from "./events.mjs";
 import {simulate} from "./sample.mjs";
 
@@ -15,6 +16,7 @@ export function database(file = ":memory:") {
   if (!sql.prepare("PRAGMA table_info(days)").all().some(c=>c.name==="upgrade")) {
     sql.exec(readFileSync(new URL("../migrations/0003_upgrades.sql", import.meta.url), "utf8"));
   }
+  sql.exec(readFileSync(new URL("../migrations/0004_admin.sql", import.meta.url), "utf8"));
   return {
     sql,
     batch(items) {
@@ -55,7 +57,7 @@ export async function serve(request, env) {
     return new Response((await shell.text()).replace("<body>", '<body data-sample="true">'), {headers:shell.headers});
   }
   if (request.method === "GET" && ["/api/report", "/api/github"].includes(url.pathname)) {
-    return worker.fetch(new Request(request.url, {headers:{authorization:"Bearer " + env.ADMIN_TOKEN}}), env);
+    return dashboard(url, env);
   }
   return worker.fetch(request, env);
 }
@@ -89,7 +91,16 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const DB = database(demo ? ":memory:" : directory + "/events.sqlite");
   const env = {DB, ASSETS:assets, GITHUB_ENABLED:process.env.GITHUB_ENABLED, GH_TRAFFIC_TOKEN:process.env.GH_TRAFFIC_TOKEN, DEMO:demo, ADMIN_TOKEN: process.env.ADMIN_TOKEN || randomBytes(24).toString("hex"),
     ID_SECRET: demo ? randomBytes(24).toString("hex") : process.env.ID_SECRET};
-  if (env.ADMIN_TOKEN.length < 32 || env.ID_SECRET === env.ADMIN_TOKEN) throw new Error("请检查管理口令与密钥");
+  if (env.ADMIN_TOKEN.length < 32 || env.ID_SECRET === env.ADMIN_TOKEN) throw new Error("请检查管理密钥与统计密钥");
+  const password = process.env.ADMIN_PASSWORD || randomBytes(16).toString("hex");
+  if (!demo) {
+    const signature = await verifier(env.ADMIN_TOKEN,password);
+    DB.sql.prepare("INSERT OR IGNORE INTO admin_login (id,verifier) VALUES (1,?)").run(signature);
+    if (DB.sql.prepare("SELECT verifier FROM admin_login").get().verifier !== signature) {
+      DB.sql.exec("DELETE FROM admin_sessions");
+      DB.sql.prepare("UPDATE admin_login SET verifier=?,attempts=0,retry_at=0").run(signature);
+    }
+  }
   if (demo) {
     const insert = DB.sql.prepare(upsert);
     for (const r of simulate(shift(today(), -1))) insert.run(...rowValues(r.subject, r));
@@ -98,5 +109,5 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   setInterval(() => purge(env), 86400000).unref();
   const server = await listen(env, Number(process.env.PORT || 8787));
   console.log((demo ? "演示 · 只读" : "本机") + " http://127.0.0.1:" + server.address().port);
-  if (!demo && !process.env.ADMIN_TOKEN) console.log("本次管理口令（请勿分享） " + env.ADMIN_TOKEN);
+  if (!demo && !process.env.ADMIN_PASSWORD) console.log("本次管理密码（请勿分享） " + password);
 }

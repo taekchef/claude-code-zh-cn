@@ -10,13 +10,15 @@
 </head>
 <body>
   <section id="access">
-    <form id="signin">
+    <form id="signin" method="post">
       <div class="brand"><b>中</b> Claude Code <span>中文化</span></div>
       <h1>运营后台</h1>
-      <label for="key">管理员口令</label>
-      <input id="key" type="password" autocomplete="current-password" required minlength="32">
-      <button class="primary" type="submit">进入后台 <span>→</span></button>
-      <p id="auth-message" role="status">口令只保存在当前页面内存中。</p>
+      <div id="login-fields" hidden>
+        <label for="key">密码</label>
+        <input id="key" type="password" autocomplete="current-password" required aria-describedby="auth-message">
+        <button id="login" class="primary" type="submit">进入后台 <span>→</span></button>
+      </div>
+      <p id="auth-message" role="status">正在检查登录状态…</p>
     </form>
   </section>
   <div id="admin" hidden>
