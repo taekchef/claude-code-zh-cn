@@ -2,7 +2,7 @@ export const sources={market:'插件市场',readme:'GitHub README',web:'项目�
 export const systems={mac:'macOS',win:'Windows',linux:'Linux',wsl:'WSL',unknown:'系统未知'};
 export const methods={bash:'Shell 脚本',powershell:'PowerShell',market:'插件市场',manual:'手动安装',unknown:'方式未知'};
 export const flags=['fresh','first_active','ready','fallback','active','sid_gap'];
-export const columns=['day','rev','channel','method','os','version',...flags,'sessions','upgrade','upgrade_channel'];
+export const columns=['day','rev','channel','method','os','version',...flags,'sessions','upgrade','upgrade_channel','fallback_reason','recovered','first_delay'];
 export const today=(now=Date.now())=>new Date(now+28800000).toISOString().slice(0,10);
 export const shift=(s,n)=>new Date(Date.parse(s+'T00:00:00Z')+86400000*n).toISOString().slice(0,10);
 export const validDate=s=>typeof s==='string' && /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(Date.parse(s))&&shift(s,0)===s;
@@ -21,6 +21,9 @@ export function validate(r,now=today()){
       (r.upgrade==='market')!==(r.upgrade_channel==='market')||
       (r.upgrade==='unknown'&&r.upgrade_channel!=='unknown')||r.fresh)return 'bad_upgrade';
   }
+  if('fallback_reason' in r && (!r.fallback || !['missing_runtime','launch_error','exit_error','invalid_output','unknown'].includes(r.fallback_reason)))return 'bad_reason';
+  if('recovered' in r && (r.recovered!==1 || !r.ready || !r.fallback || !r.fallback_reason))return 'bad_recovery';
+  if('first_delay' in r && (!r.first_active || !['same_day','next_day','within_week','later'].includes(r.first_delay)))return 'bad_delay';
   if(typeof r.version!=='string'||!/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(r.version))return 'bad_version';
   if(!flags.every(k=>r[k]===1||r[k]===0)||!Number.isSafeInteger(r.sessions)||r.sessions<0||r.sessions>5000)return 'bad_count';
   if(!r.active&&(r.sessions||r.first_active||r.sid_gap))return 'missing_activity';
@@ -31,6 +34,7 @@ export function validate(r,now=today()){
 export const upsert='INSERT INTO days(subject,'+columns.join(',')+') VALUES('+Array(columns.length+1).fill('?').join(',')+') ON CONFLICT(day,subject) DO UPDATE SET '+
    ['rev','version',...flags,'sessions'].map(k=>k+'=excluded.'+k).join(',')+
   ', upgrade=coalesce(excluded.upgrade,days.upgrade), upgrade_channel=coalesce(excluded.upgrade_channel,days.upgrade_channel)'+
+  ', '+['fallback_reason','recovered','first_delay'].map(k=>k+'=coalesce(days.'+k+',excluded.'+k+')').join(',')+
   ' WHERE excluded.rev>days.rev AND '+[...flags,'sessions'].map(k=>'excluded.'+k+'>=days.'+k).join(' AND ')+
   ' AND days.channel=excluded.channel AND days.method=excluded.method AND days.os=excluded.os';
 export async function pseudonym(secret,id) {

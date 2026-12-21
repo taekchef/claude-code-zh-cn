@@ -59,7 +59,20 @@ export async function genuiReport(db,end,n,os) {
       count(CASE WHEN date(first_day,'+7 days')<=? THEN 1 END) base7,
       count(CASE WHEN d7 THEN 1 END) kept7 FROM visits`)
     .bind(lastComplete,...(os?[os]:[]),start,lastComplete,lastComplete);
-  const [range,summary,days,versions,systems,counts,returns,cohorts]=await db.batch([
+  // An installation can update or switch distribution within the period.
+  // Do not double-count it or resolve conflicting methods by guessing.
+  const methods=["registry","github","git","archive","local","unknown"];
+  const flags=[...methods.map(k=>["distribution."+k,k]),["entry.script","script"],["version.upgrade","upgraded"],
+    ["effect.visible","seen"],["effect.actionable","offered"],["effect.used","used"],["effect.result","result"]];
+  const kinds=methods.join("+");
+  const sources=db.prepare(`WITH installs AS (
+    SELECT subject,${flags.map(([k,a])=>"max("+sum([k])+">0) AS "+a).join(",")}
+    FROM genui_days WHERE ${where} GROUP BY subject
+  ) SELECT count(CASE WHEN ${kinds}>0 THEN 1 END) recorded,
+    count(CASE WHEN ${kinds}>1 THEN 1 END) multiple,
+    ${flags.map(([_,a])=>"count(CASE WHEN "+a+(methods.includes(a)?" AND "+kinds+"=1":"")+" THEN 1 END) AS "+a).join(",")}
+    FROM installs`).bind(...params);
+  const [range,summary,days,versions,systems,counts,returns,cohorts,distribution]=await db.batch([
     db.prepare("SELECT min(day) earliest,max(day) latest FROM genui_days"+(os?" WHERE os=?":"")).bind(...(os?[os]:[])),
     query("count(DISTINCT subject) installs,"+engagement),
     query("day,count(DISTINCT subject) installs,"+engagement+","+metrics,"GROUP BY day ORDER BY day"),
@@ -70,13 +83,13 @@ export async function genuiReport(db,end,n,os) {
     db.prepare(`SELECT days,count(*) installs FROM (
       SELECT count(DISTINCT day) days FROM genui_days WHERE ${where} GROUP BY subject
     ) GROUP BY days ORDER BY days`).bind(...params),
-    retention,
+    retention,sources,
   ]);
   const byDay=new Map(days.results.map(r=>[r.day,r]));
   const daily=Array.from({length:n},(_,i)=>{
     const day=shift(start,i);
     return byDay.get(day) || {day,installs:0,viewers:0,engaged:0,cards:0,interacted:0,sent:0,failed:0,fallback:0};
   });
-  return {project:"genui",start,end,n,daily,summary:summary.results[0],range:range.results[0],
+  return {project:"genui",start,end,n,daily,distribution:distribution.results[0],summary:summary.results[0],range:range.results[0],
     versions:versions.results,systems:systems.results,counts:counts.results,frequency:returns.results,retention:cohorts.results[0]};
 }

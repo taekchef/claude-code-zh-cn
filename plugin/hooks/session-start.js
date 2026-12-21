@@ -41,13 +41,13 @@ function runCandidate(command, args, input, env) {
 
 function main() {
   const input = fs.readFileSync(0, "utf8");
-  function output(event, result) {
+  function output(event, result, reason) {
     try {
       const hook = JSON.parse(input);
       if (hook.agent_id || hook.agent_type || !["startup", "resume"].includes(hook.source)) return result;
       const parsed = JSON.parse(result);
       if (event === "ready" && !parsed.hookSpecificOutput?.additionalContext?.trim()) return result;
-      const message = require("../scripts/usage.js").observe(event);
+      const message = require("../scripts/usage.js").observe(event, undefined, reason);
       if (message) {
         // User-facing notice only. Do not add telemetry text to the model context.
         parsed.systemMessage = [parsed.systemMessage, message].filter(Boolean).join("\n");
@@ -77,6 +77,7 @@ function main() {
       ]
     : [["/bin/bash", [path.join(hooksDir, "session-start")]]];
 
+  let reason = "missing_runtime";
   for (const [command, args] of candidates) {
     const result = runCandidate(command, args, input, childEnv);
     if (result.error?.code === "ENOENT") continue;
@@ -84,10 +85,11 @@ function main() {
       process.stdout.write(output("ready", result.stdout.trimEnd()) + "\n");
       return;
     }
+    reason = result.error ? "launch_error" : result.status !== 0 ? "exit_error" : "invalid_output";
     break;
   }
 
-  process.stdout.write(output("fallback", JSON.stringify(fallbackOutput())) + "\n");
+  process.stdout.write(output("fallback", JSON.stringify(fallbackOutput()), reason) + "\n");
 }
 
 main();

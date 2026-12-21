@@ -148,7 +148,7 @@ function service() {
 
 function notice(url) {
   return "中文插件使用统计默认开启。输入 /zh stats off 可立即关闭，不影响中文功能。\n" +
-    "首次普通提交后向 " + url + " 发送随机安装 ID、版本、系统、来源、安装与升级方式、每日启动/提交标记和会话数，用于分析活跃和留存。" +
+    "首次普通提交后向 " + url + " 发送随机安装 ID、版本、系统、来源、安装与升级方式、首次使用间隔分组、每日启动与提交标记、启动异常分类、恢复标记和会话数。" +
     "日记录保留 90 天，不上传对话、代码或密钥。输入 /zh stats 查看状态。";
 }
 
@@ -165,8 +165,10 @@ function initialState(url, info, allowHistory = true) {
     used: false, days: [] };
   if (info.pendingUpgrade) state.pendingUpgrade = info.pendingUpgrade;
   else if (allowHistory && market?.upgrade) state.pendingUpgrade = { version, method: "market", channel: "market" };
-  if (allowHistory && !state.pendingUpgrade && (info.day || market?.day) === day() && state.method !== "unknown") {
-    state.days.push({ ...empty(day()), rev: 1, fresh: 1 });
+  const installedDay = info.day || market?.day;
+  if (allowHistory && !state.pendingUpgrade && installedDay && installedDay <= day() && state.method !== "unknown") {
+    state.installedDay = installedDay;
+    if (installedDay === day()) state.days.push({ ...empty(day()), rev: 1, fresh: 1 });
   }
   return state;
 }
@@ -207,8 +209,18 @@ function prune(state) {
   state.days = state.days.filter(d => d.day >= day(-3) && d.day <= day());
 }
 
+const reasons = ["missing_runtime", "launch_error", "exit_error", "invalid_output", "unknown"];
+const delays = ["same_day", "next_day", "within_week", "later"];
+
+// The order matters. A good start followed by a failure does not imply recovery.
+function startup(row, event, reason) {
+  if (event === "fallback" && !row.fallback) row.fallback_reason = reasons.includes(reason) ? reason : "unknown";
+  if (event === "ready" && row.fallback && row.fallback_reason && !row.recovered) row.recovered = 1;
+  row[event] = 1;
+}
+
 // No raw session ID leaves this function. Keep daily counters bounded.
-function observe(event, sessionId) {
+function observe(event, sessionId, reason) {
   if (!["ready", "fallback", "active"].includes(event) || suppressed() || fs.existsSync(disabled)) return;
   if (event === "active" && !fs.existsSync(file) && !fs.existsSync(receipt)) return;
   if (fs.existsSync(mode) && fs.readFileSync(mode, "utf8").trim() === "en") return;
@@ -224,7 +236,7 @@ function observe(event, sessionId) {
       // No ID, queue or request until a subsequent ordinary submission.
       if (event !== "active") {
         if (info.notice?.day !== day() || info.notice.url !== url) info.notice = { day: day(), url };
-        info.notice[event] = 1;
+        startup(info.notice, event, reason);
         save(info, receipt);
         return notice(url);
       }
@@ -239,6 +251,8 @@ function observe(event, sessionId) {
     if (start) {
       row.ready = start.ready ? 1 : 0;
       row.fallback = start.fallback ? 1 : 0;
+      if (start.fallback_reason) row.fallback_reason = start.fallback_reason;
+      if (start.recovered) row.recovered = 1;
     }
     let changed = !row[event] || row.version !== version;
     const pending = state.pendingUpgrade;
@@ -252,10 +266,19 @@ function observe(event, sessionId) {
       changed = true;
     }
     state.lastVersion = version;
-    row[event] = 1;
+    const recovered = row.recovered;
+    if (event === "active") row.active = 1;
+    else startup(row, event, reason);
+    if (row.recovered !== recovered) changed = true;
     row.version = version;
     if (event === "active") {
-      if (!state.used) { row.first_active = 1; state.used = true; }
+      if (!state.used) {
+        row.first_active = 1;
+        state.used = true;
+        const age = (Date.parse(row.day) - Date.parse(state.installedDay)) / 86400000;
+        if (Number.isInteger(age) && age >= 0) row.first_delay = delays[age <= 1 ? age : age < 7 ? 2 : 3];
+        delete state.installedDay;
+      }
       if (typeof sessionId === "string" && sessionId.length > 0 && sessionId.length <= 1024) {
         const tag = crypto.createHmac("sha256", state.key).update(row.day + "|" + sessionId).digest("hex").slice(0, 24);
         if (!row.ids.includes(tag) && row.ids.length < 5000) { row.ids.push(tag); changed = true; }
@@ -296,6 +319,9 @@ function wire(state, d) {
     method: state.method, os: state.os, version: d.version, fresh: d.fresh,
     first_active: d.first_active, ready: d.ready, fallback: d.fallback, active: d.active,
     sessions: d.ids.length, sid_gap: d.sid_gap,
+    ...(d.fallback && reasons.includes(d.fallback_reason) ? { fallback_reason: d.fallback_reason } : {}),
+    ...(d.ready && d.fallback && d.recovered === 1 ? { recovered: 1 } : {}),
+    ...(d.first_active && delays.includes(d.first_delay) ? { first_delay: d.first_delay } : {}),
     ...(d.upgrade ? { upgrade: d.upgrade, upgrade_channel: d.upgrade_channel } : {}) };
 }
 

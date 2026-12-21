@@ -87,6 +87,7 @@ test("default-on notice before first ordinary submission, never inside model con
   assert.deepEqual([body.method, body.channel, body.fresh, body.first_active, body.active, body.sessions],
     ["bash", "web", 1, 1, 1, 1]);
   assert.equal(body.ready + body.fallback, 1);
+  assert.equal(body.first_delay, "same_day");
   assert.doesNotMatch(JSON.stringify(f.requests), /never-upload|secret-session/);
   assert.doesNotMatch((await f.start()).systemMessage || "", /统计/);
   assert.equal(await f.cli("offer"), "");
@@ -274,6 +275,13 @@ test("startup and fallback only count on real session entry", { skip: process.pl
   await f.cli("flush");
   const d = (await f.view()).days[0];
   assert.deepEqual([d.ready, d.fallback, d.active], [1, 1, 0]);
+  assert.equal(d.fallback_reason, "exit_error");
+  assert.equal(d.recovered, undefined);
+  fs.writeFileSync(child, "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"zh\"}}'\n");
+  await f.run(entry, [], { source: "resume" });
+  const after = (await f.view()).days[0];
+  assert.equal(after.recovered, 1);
+  assert.equal(after.rev, d.rev + 1);
 });
 
 function registerMarket(f, fields = {}) {
@@ -407,4 +415,32 @@ test("old tracked installation: compare versions before pruning, do not rewrite 
   fs.writeFileSync(f.consent,JSON.stringify(next));
   await f.start();
   assert.equal((await f.view()).days[0].upgrade,undefined);
+});
+
+test("a failure and recovery before first submission stay local until activation", {skip:process.platform==="win32"}, async t => {
+  const f = await fixture(t);
+  const script = path.join(f.copy,"hooks/session-start");
+  const ok = fs.readFileSync(script);
+  fs.writeFileSync(script,"echo private-diagnostics");
+  await f.start();
+  fs.writeFileSync(script,ok);
+  await f.start();
+  assert.equal(f.requests.length,0);
+  await f.submit({prompt:"private-message",session_id:"private-session"});
+  await f.cli("flush");
+  const {body} = f.requests[0];
+  assert.deepEqual([body.fallback_reason,body.recovered,body.first_delay],["invalid_output",1,undefined]);
+  assert.doesNotMatch(JSON.stringify(body), /private-/);
+});
+
+test("later marketplace activation sends only a delay group, never an install timestamp",async t=>{
+  const f=await fixture(t);
+  const then=new Date(Date.now()-4*86400000).toISOString();
+  registerMarket(f,{installedAt:then,lastUpdated:then});
+  await f.start();
+  await f.submit({prompt:"ok",session_id:"first"});
+  await f.cli("flush");
+  const {body}=f.requests[0];
+  assert.deepEqual([body.fresh,body.first_delay],[0,"within_week"]);
+  assert.ok(!JSON.stringify(body).includes(then));
 });

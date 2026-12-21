@@ -384,17 +384,56 @@ test("GenUI and Claude Code GitHub snapshots have independent caches",async t=>{
   const {github}=await import("../src/github.mjs");
   const {DB}=await setup(t);
   const env={DB,GITHUB_ENABLED:"1"};
-  const gen=await github(env,async url=>{
+  const gen=await github(env,async (url,options)=>{
+    if (url.startsWith("https://api.npmjs.org/")) {
+      assert.equal(options.headers,undefined);
+      assert.equal(options.redirect,"manual");
+      return Response.json({package:"@changfenhuang/dsh-genui",start:"2026-12-01",end:"2026-12-02",
+        downloads:[{day:"2026-12-01",downloads:0},{day:"2026-12-02",downloads:17}]});
+    }
     assert.equal(url,"https://api.github.com/repos/omdsh-dev/dsh-genui");
     return Response.json({stargazers_count:8,forks_count:3});
   },false,"genui");
   assert.equal(gen.stars,8);
   assert.equal(gen.downloads,null);
+  assert.equal(gen.npm.total,17);
+  assert.equal(gen.npm.days[0].count,0);
   const claude=await github(env,async url=>{
     assert.ok(url.startsWith("https://api.github.com/repos/taekchef/claude-code-zh-cn"));
     return Response.json(url.includes("releases")?[]:{stargazers_count:3,forks_count:1});
   });
   assert.equal(claude.stars,3);
   assert.equal((await github(env,()=>assert.fail(),false,"genui")).stars,8);
-  assert.equal(DB.sql.prepare("SELECT count(*) n FROM github_public").get().n,2);
+  assert.equal(DB.sql.prepare("SELECT count(*) n FROM github_public").get().n,3);
+  const unavailable=await github(env,async ()=>new Response(null,{status:503}),true,"genui");
+  assert.equal(unavailable.npm.source,"stale");
+  assert.equal(unavailable.npm.total,17);
+});
+
+test("diagnosis and known first delay require corresponding daily signals",async t=>{
+  const {DB,post}=await setup(t);
+  for (const bad of [{fallback_reason:"exit_error"},{fallback:1,fallback_reason:"private text"},
+    {ready:1,fallback:1,recovered:1},{first_delay:"same_day"},{active:1,sessions:1,first_active:1,first_delay:"14:30"}]) {
+    assert.equal((await post(event(bad))).status,422);
+  }
+  const r=event({ready:1,active:1,sessions:1,first_active:1,first_delay:"same_day",fallback:1,fallback_reason:"exit_error"});
+  for (const body of [r,{...r,rev:2,recovered:1},r,event({fallback:1})]) assert.equal((await post(body)).status,204);
+  const {quality:q}=await aggregate(DB,today(),7,{});
+  assert.deepEqual([q.usable,q.affected,q.diagnosed,q.recovered,q.exit_error,q.same_day,q.timed],[1,2,1,1,1,1,1]);
+  assert.equal((await aggregate(DB,today(),7,{os:"linux"})).quality.usable,0);
+});
+
+test("GenUI methods use distinct installations and keep entry, upgrade and outcomes separate",async t=>{
+  const {ingestGenui,genuiReport,utcDay}=await import("../src/genui.mjs");
+  const {DB,env}=await setup(t);
+  const id=crypto.randomUUID(),day=utcDay();
+  const add=(install_id,counts,offset=0)=>ingestGenui(env,{install_id,counts,day:shift(day,offset),os:"mac",version:"0.21.0",v:1});
+  assert.equal(await add(id,{"distribution.registry":1,"entry.script":1,"effect.visible":3,"effect.actionable":2,
+    "effect.used":1,"effect.result":1,"outcome.quiz":1}),undefined);
+  await add(id,{"distribution.registry":1,"version.upgrade":1},-1);
+  await add(crypto.randomUUID(),{"distribution.local":1,"distribution.github":1});
+  await add(crypto.randomUUID(),{"card.viewed":1});
+  assert.equal(await add(id,{"distribution.arbitrary":1}),"bad_count");
+  const {distribution:d,summary}=await genuiReport(DB,day,7);
+  assert.deepEqual([summary.installs,d.recorded,d.registry,d.github,d.multiple,d.script,d.upgraded,d.result],[3,2,1,0,1,1,1,1]);
 });

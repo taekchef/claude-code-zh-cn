@@ -1,4 +1,5 @@
 // Server-side only. Never send plugin telemetry, operator credentials, or user input to GitHub.
+import {validDate, shift} from "./events.mjs";
 const claudeRepo = "taekchef/claude-code-zh-cn";
 const number = n => Number.isSafeInteger(n) && n >= 0 ? n : null;
 
@@ -62,8 +63,9 @@ export async function github(env, request = fetch, force = false, project = "ccz
       }))};
     } catch { return null; }
   }
-  const [data,views,clones]=await Promise.all([publicData(env.DB,read,force,repo),traffic("views"),traffic("clones")]);
-  return {enabled:true,repo,...data,views,clones};
+  const [data,views,clones,npm]=await Promise.all([publicData(env.DB,read,force,repo),traffic("views"),traffic("clones"),
+    project==="genui" ? npmDownloads(env.DB,request,force) : null]);
+  return {enabled:true,repo,...data,views,clones,...(project==="genui"?{npm}:{})};
 }
 
 async function loadPublic(read,repo) {
@@ -86,4 +88,34 @@ async function loadPublic(read,repo) {
   }
   return {asOf:new Date().toISOString(),stars:number(info.stargazers_count),
     forks:number(info.forks_count),releases,downloads:releases.reduce((n,r)=>n+r.downloads,0)};
+}
+
+// Independent of GitHub availability and credentials, even on redirects.
+async function npmDownloads(db,request,force) {
+  const name="@changfenhuang/dsh-genui", key="npm:"+name;
+  let cached;
+  try {
+    const row=await db?.prepare("SELECT payload FROM github_public WHERE repo=?").bind(key).first();
+    if (row) cached=JSON.parse(row.payload);
+  } catch { /* Try a fresh read. */ }
+  if (!force && cached && Date.now()-Date.parse(cached.asOf)<maxAge) return {...cached,source:"cache"};
+  try {
+    const response=await request("https://api.npmjs.org/downloads/range/last-month/@changfenhuang%2Fdsh-genui",
+      {redirect:"manual",signal:AbortSignal.timeout(8000)});
+    if (!response.ok) throw Error("npm unavailable");
+    const {start,end,downloads,package:pkg}=await response.json();
+    if (pkg!==name || !validDate(start) || !validDate(end) || !Array.isArray(downloads) || !downloads.length ||
+        downloads.length>31 || shift(start,downloads.length-1)!==end) throw Error("bad npm interval");
+    const days=downloads.map(({day,downloads:count},i)=>{
+      if (day!==shift(start,i) || number(count)===null) throw Error("bad npm count");
+      return {day,count};
+    });
+    const result={asOf:new Date().toISOString(),start,end,days,total:days.reduce((s,d)=>s+d.count,0)};
+    try {
+      await db?.prepare("INSERT INTO github_public(repo,as_of,payload) VALUES (?,?,?) ON CONFLICT(repo) DO UPDATE SET "+
+        "as_of=excluded.as_of,payload=excluded.payload WHERE excluded.as_of>github_public.as_of")
+        .bind(key,result.asOf,JSON.stringify(result)).run();
+    } catch { /* Live data is still valid. */ }
+    return {...result,source:"live"};
+  } catch { return cached ? {...cached,source:"stale"} : null; }
 }
