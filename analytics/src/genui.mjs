@@ -32,15 +32,37 @@ export async function genuiReport(db,end,n,os) {
   const where="day BETWEEN ? AND ?" + (os?" AND os=?":"");
   const params=[start,end,...(os?[os]:[])];
   const sum = keys=>keys.map(k=>`coalesce(json_extract(counts,'$."${k}"'),0)`).join("+");
+  const visible = sum(["card.viewed"])+">0";
+  // Old releases included blank clicks in interactions and had no visibility metric.
+  const engagement = "count(DISTINCT CASE WHEN "+visible+" THEN subject END) viewers, "+
+    "count(DISTINCT CASE WHEN "+visible+" AND "+sum(["card.interacted"])+">0 THEN subject END) engaged";
   const metrics = `sum(${sum(["card.inline","card.tool","card.sidechat"])}) cards,
     sum(${sum(["card.interacted"])}) interacted, sum(${sum(["action.sent"])}) sent,
     sum(${sum(["action.failed","action.unavailable"])}) failed,
     sum(${sum(["fence.invalid_json","fence.invalid_spec","fence.trailing"])}) fallback`;
   const query=(select,group="")=>db.prepare(`SELECT ${select} FROM genui_days WHERE ${where} ${group}`).bind(...params);
-  const [range,summary,days,versions,systems,counts,returns]=await db.batch([
+  // Only count exact return dates that have ended. Look back before the filter
+  // start so a repeat visit is not promoted to a first observation.
+  const lastComplete=end<utcDay()?end:shift(utcDay(),-1);
+  const retention=db.prepare(`WITH active AS (
+      SELECT DISTINCT subject,day FROM genui_days
+      WHERE day<=? AND ${visible}${os?" AND os=?":""}
+    ), cohort AS (
+      SELECT subject,min(day) first_day FROM active GROUP BY subject HAVING min(day)>=?
+    ), visits AS (
+      SELECT cohort.subject,first_day,
+        max(day=date(first_day,'+1 day')) d1,max(day=date(first_day,'+7 days')) d7
+      FROM cohort JOIN active USING(subject) GROUP BY cohort.subject,first_day
+    )
+    SELECT count(CASE WHEN date(first_day,'+1 day')<=? THEN 1 END) base1,
+      count(CASE WHEN d1 THEN 1 END) kept1,
+      count(CASE WHEN date(first_day,'+7 days')<=? THEN 1 END) base7,
+      count(CASE WHEN d7 THEN 1 END) kept7 FROM visits`)
+    .bind(lastComplete,...(os?[os]:[]),start,lastComplete,lastComplete);
+  const [range,summary,days,versions,systems,counts,returns,cohorts]=await db.batch([
     db.prepare("SELECT min(day) earliest,max(day) latest FROM genui_days"+(os?" WHERE os=?":"")).bind(...(os?[os]:[])),
-    query("count(DISTINCT subject) installs"),
-    query("day,count(DISTINCT subject) installs,"+metrics,"GROUP BY day ORDER BY day"),
+    query("count(DISTINCT subject) installs,"+engagement),
+    query("day,count(DISTINCT subject) installs,"+engagement+","+metrics,"GROUP BY day ORDER BY day"),
     query("version,count(DISTINCT subject) installs,"+metrics,"GROUP BY version ORDER BY installs DESC"),
     query("os,count(DISTINCT subject) installs","GROUP BY os ORDER BY installs DESC"),
     db.prepare(`SELECT j.key metric,sum(j.value) count FROM genui_days,json_each(counts) j
@@ -48,12 +70,13 @@ export async function genuiReport(db,end,n,os) {
     db.prepare(`SELECT days,count(*) installs FROM (
       SELECT count(DISTINCT day) days FROM genui_days WHERE ${where} GROUP BY subject
     ) GROUP BY days ORDER BY days`).bind(...params),
+    retention,
   ]);
   const byDay=new Map(days.results.map(r=>[r.day,r]));
   const daily=Array.from({length:n},(_,i)=>{
     const day=shift(start,i);
-    return byDay.get(day) || {day,installs:0,cards:0,interacted:0,sent:0,failed:0,fallback:0};
+    return byDay.get(day) || {day,installs:0,viewers:0,engaged:0,cards:0,interacted:0,sent:0,failed:0,fallback:0};
   });
   return {project:"genui",start,end,n,daily,summary:summary.results[0],range:range.results[0],
-    versions:versions.results,systems:systems.results,counts:counts.results,frequency:returns.results};
+    versions:versions.results,systems:systems.results,counts:counts.results,frequency:returns.results,retention:cohorts.results[0]};
 }
