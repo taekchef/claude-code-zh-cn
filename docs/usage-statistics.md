@@ -45,6 +45,8 @@ node "$HOME\.claude\plugins\claude-code-zh-cn\scripts\usage.js" enable
 - 在启动 Claude Code 的环境中设置 `CCZH_TELEMETRY=0`（例如 `CCZH_TELEMETRY=0 claude`，PowerShell 先运行 `$env:CCZH_TELEMETRY="0"`）可暂停本进程的统计。设置 `DISABLE_TELEMETRY` 或 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 为任意非空值，或 `DO_NOT_TRACK=1` 也有效。CI、dry run 和内部技能翻译调用同样跳过。这些设置不会删除本机队列。要永久关闭请用 `/zh stats off`。
 - 配置目录默认为 `~/.claude`，支持 `CLAUDE_CONFIG_DIR`。其中 `.cczh-usage/install.json` 暂存脚本安装来源、类型、日期、待确认的升级方式及入口，以及启动提示的目标地址、日期和启动标记，不含标识。启用上报后 `consent.json` 保存本机去重密钥、安装标识与最多四个自然日的状态。过期记录不再发送，下一次有效写入清理。关闭后仅保留无标识的 `disabled` 标记，删除它和目录会重置偏好。
 
+从 v2.30.0 起，中文启动异常按当天第一次失败分类为找不到运行环境、启动失败、退出异常、返回格式异常或未知。当日失败后再次正常启动才记录恢复，不发送报错文本。可核实安装日期时，仅在首次普通提交时发送间隔分组（当天、次日、第 2–6 天、7 天及以上）。按北京时间自然日计算，不发送安装时间。没有提交的自动启用安装不会计入，无法据此推算所有下载的转化率。
+
 ## 代理和直连
 
 后台发送进程依次使用 `HTTPS_PROXY`、`ALL_PROXY`、`HTTP_PROXY` 中第一个非空的代理配置，遵循 `NO_PROXY` 指定的直连例外。同名变量优先读取小写形式。代理不可用时保留待发记录，不自动改为直连。回环地址的本地 HTTP 接收器始终直连。
@@ -63,10 +65,12 @@ node "$HOME\.claude\plugins\claude-code-zh-cn\scripts\usage.js" enable
 | version / os | 当天最后观察到的插件版本和平台大类。WSL 单列 |
 | fresh | 首次脚本安装或有明确安装日期的直接市场新装，当天开始统计。排除升级、次日及以后才开始统计的安装和证据不足的安装 |
 | ready / fallback | 中文启动或恢复返回有效上下文、或 JS 入口发生兜底。两者可在同一天均为 1 |
+| fallback_reason / recovered | 当天首次启动异常的固定类别，是否在之后成功启动。没有异常时省略 |
+| first_delay | 有记录的安装日到首次普通提交的间隔分组。仅在首次提交且有依据时发送 |
 | active / first_active | 中文模式下观察到普通提交、开启统计后第一次这类提交。剔除空输入、斜杠命令和已识别的子代理 |
 | sessions / sid_gap | 有提交的会话数，每日最多 5000。会话 ID 仅在本机按日加密散列去重，缺失时仅标记缺口 |
 
-不传提示词、回复、代码、工作目录、项目名、原始会话 ID、API Key、Provider 或端点配置。Hook 只把事件类型和可选会话 ID 交给统计模块，采集异常不会改变 Hook 输出。每次汇总变化后在独立进程异步发送，失败在后续使用时重试。
+不传提示词、回复、代码、工作目录、项目名、原始会话 ID、API Key、Provider 或端点配置。Hook 只把事件类型、可选会话 ID 和固定的故障类别 交给统计模块，采集异常不会改变 Hook 输出。每次汇总变化后在独立进程异步发送，失败在后续使用时重试。
 
 ## 插件市场与老用户升级
 

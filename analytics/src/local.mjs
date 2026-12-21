@@ -18,6 +18,9 @@ export function database(file = ":memory:") {
   }
   sql.exec(readFileSync(new URL("../migrations/0004_admin.sql", import.meta.url), "utf8"));
   sql.exec(readFileSync(new URL("../migrations/0005_genui.sql", import.meta.url), "utf8"));
+  if (!sql.prepare("PRAGMA table_info(days)").all().some(c=>c.name==="fallback_reason")) {
+    sql.exec(readFileSync(new URL("../migrations/0006_quality.sql", import.meta.url), "utf8"));
+  }
   return {
     sql,
     batch(items) {

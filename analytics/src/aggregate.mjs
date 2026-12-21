@@ -90,7 +90,14 @@ export async function aggregate(db, end, n, filter) {
     SUM(fallback) AS fail,COUNT(*) AS samples FROM days WHERE ${where} AND day >= ${lo}
     GROUP BY version ORDER BY samples DESC,version`);
   const bounds = db.prepare("SELECT (SELECT MIN(day) FROM days) AS earliest, (SELECT MAX(day) FROM days) AS latest");
-  const [all,dailyRows,versionRows,span] = (await db.batch([summary,dailyQuery,versionQuery,bounds])).map(r=>r.results);
+  const quality = bind(`SELECT
+    count(DISTINCT CASE WHEN ready AND active THEN subject END) usable,
+    count(DISTINCT CASE WHEN fallback THEN subject END) affected,
+    count(fallback_reason) diagnosed, count(recovered) recovered, count(first_delay) timed,
+    ${["missing_runtime","launch_error","exit_error","invalid_output","unknown"].map(k=>"count(CASE WHEN fallback_reason='"+k+"' THEN 1 END) AS "+k).join(",")},
+    ${["same_day","next_day","within_week","later"].map(k=>"count(CASE WHEN first_delay='"+k+"' THEN 1 END) AS "+k).join(",")}
+    FROM days WHERE ${where} AND day >= ${lo}`);
+  const [all,dailyRows,versionRows,span,health] = (await db.batch([summary,dailyQuery,versionQuery,bounds,quality])).map(r=>r.results);
   const get = kind => all.filter(row=>row.kind===kind);
   function metrics({kind,label,week,month,...row}) {
     for (const key of Object.keys(row)) row[key] ??= 0;
@@ -131,7 +138,7 @@ export async function aggregate(db, end, n, filter) {
     return {channel,method,installs:r.received};
   }).sort((a,b)=>b.installs-a.installs);
   const current=get("current")[0];
-  return {start,end,before,prev,n,summary:metrics(current),previous:metrics(get("previous")[0]),daily,
+  return {start,end,before,prev,n,quality:health[0],summary:metrics(current),previous:metrics(get("previous")[0]),daily,
     cohorts,hist,versions,upgrades,channels:breakdown("channel"),platforms:breakdown("os"),methods:breakdown("method"),
     week:current.week||0,month:current.month||0,range:span[0]};
 }
