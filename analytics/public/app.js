@@ -10,7 +10,7 @@ const claudePages = [
   ["GitHub 流量","M4 4V20H21M8 15L12 11L15 14L21 7"],
   ["采集管理","M4 6H9M13 6H20M4 12H15M19 12H20M4 18H6M10 18H20M9 4H13V8H9ZM15 10H19V14H15ZM6 16H10V20H6Z"],
 ];
-const genuiPages = ["使用概览","使用频率","组件与交互","版本与质量","运营简报","GitHub 流量","采集管理"]
+const genuiPages = ["使用概览","活跃与回访","组件与交互","版本与质量","运营简报","GitHub 流量","采集管理"]
   .map((name,i)=>[name,claudePages[i][1]]);
 let project, pages;
 const isGenui = () => project==="genui";
@@ -38,7 +38,7 @@ function selectProject(id) {
   const gen = isGenui();
   pages = gen ? genuiPages : claudePages;
   page=0;
-  series=gen?"cards":"active";
+  series=gen?"viewers":"active";
   data=null;
   summaryText="";
   csv=[];
@@ -230,7 +230,7 @@ function scope() {
     data.start + " 至 " + data.end + " · 北京时间 · " + (selected || "全部安装");
 }
 function chart() {
-  const names = isGenui()?{cards:"卡片挂载",installs:"上报安装",interacted:"交互卡片",sent:"发送成功",failed:"未发送",fallback:"渲染回退"}:{active:"日活安装",fresh:"新安装",first:"首次活跃",sessions:"会话日",ready:"中文启动",fail:"启动兜底"};
+  const names = isGenui()?{viewers:"卡片可见安装",engaged:"控件交互安装",cards:"卡片挂载",installs:"上报安装",interacted:"交互卡片",sent:"发送成功",failed:"未发送",fallback:"渲染回退"}:{active:"日活安装",fresh:"新安装",first:"首次活跃",sessions:"会话日",ready:"中文启动",fail:"启动兜底"};
   const options = Object.entries(names).map(([k,v])=>`<option value="${k}" ${k===series?"selected":""}>${v}</option>`).join("");
   const picker = `<select id="series" aria-label="指标">${options}</select>`;
   const legend = `<div class="legend"><span><i style="background:#0b856c"></i>${names[series]}</span>`+
@@ -431,7 +431,7 @@ function manage() {
 }
 
 function genuiPage() {
-  const {summary,counts,versions,systems,frequency,meta,daily}=data;
+  const {summary,counts,versions,systems,frequency,meta,daily,retention:r}=data;
   const totals = Object.fromEntries(counts.map(r=>[r.metric,r.count]));
   const sum = (...names) => names.reduce((n,k)=>n+(totals[k]||0),0);
   const count = key => daily.reduce((n,r)=>n+r[key],0);
@@ -444,8 +444,10 @@ function genuiPage() {
   };
   if (page===6) return details("GenUI 统计接入","首次共享后即可在这里查看最近上报日期。",["项目","状态与说明"],[
     ["最近上报",meta.latest||"尚未收到上报"],["接收接口","POST /v1/genui/days"],
-    ["开启方式","GenUI 0.19.0 起，在 DSH 设置 → GenUI 开启本机使用统计与向开发者共享使用统计，保存后生效。"],
-    ["统计范围","仅包含同意共享后的新增计数。关闭共享后停止上报，不会补传本机历史。"],
+    ["开启方式","0.20.0 起默认开启。首次打开或升级时显示一次提示，可直接关闭，也可在设置 → GenUI 中立即关闭。"],
+    ["统计范围","旧版已明确关闭或仅本机统计的选择保持不变。关闭后丢弃待发数据，不补传本机历史。"],
+    ["可见与交互","0.20.0 起区分前台视口内的卡片和实际控件操作。旧版缺少可见记录，交互可能包含空白点击。"],
+    ["升级识别","通过旧版设置、历史计数或已有的本机存储键判断，未发现痕迹不能证明是新安装。"],
     ["去重方式","随机安装标识由服务端转换后保存。同一安装、日期和版本只保留最新累计快照。"],
     ["数据保留","按 UTC 自然日汇总，保留 90 天。最近 3 天及当天可能有补报。"],
     ["数据内容","仅收集预定义计数、随机安装标识、版本及系统类型。不接收对话、表单值、账号或网址。"],
@@ -456,23 +458,34 @@ function genuiPage() {
     return box(label,note,rows.length?bars(rows):"<p>暂无记录</p>");
   };
   if (page===1) {
-    return cards(card("上报安装",num(summary.installs),"所选期间去重"),card("多日使用",num(repeat),"至少 2 天有上报"),
-      card("多日占比",rate(repeat,summary.installs),"多日使用 / 上报安装"),card("单日使用",num(summary.installs-repeat),"仅 1 天有上报"))+
-      ranking("使用天数分布","按上报天数统计，每个安装只计入一档。",frequency.map(r=>[r.days+" 天",r.installs]))+
-      details("每日上报","同一天多个版本合并去重。",["日期","上报安装","卡片挂载","有交互的卡片"],daily.slice().reverse().map(r=>[r.day,r.installs,r.cards,r.interacted]));
+    const cohort=(label,kept,base)=>[label,num(kept),num(base),rate(kept,base)];
+    return cards(card("卡片可见安装",num(summary.viewers),"至少一张卡片进入前台视口"),
+      card("控件交互率",rate(summary.engaged,summary.viewers),frac(summary.engaged,summary.viewers)+" 个安装"),
+      card("次日回访",rate(r.kept1,r.base1),frac(r.kept1,r.base1)+" 个到期安装"),
+      card("第 7 天回访",rate(r.kept7,r.base7),frac(r.kept7,r.base7)+" 个到期安装"))+
+      details("卡片回访","以近 90 天内首次观察到卡片可见、且首次日期在所选区间内的安装为准。目标日须已结束，且当天再次看到卡片才计回访。未到期时显示横线。",["回访时间","回访安装","到期安装","回访率"],[
+        cohort("次日",r.kept1,r.base1),cohort("第 7 天",r.kept7,r.base7)])+
+      details("首次提示","只统计收到的提示记录。有旧版痕迹才归类为升级，首次观察无法证明是新安装。",["分类","次数"],[
+        ["识别到升级",sum("onboarding.upgrade")],["首次观察，来源未确认",sum("onboarding.first_seen")]])+
+      ranking("上报天数分布","所选期间有 "+num(repeat)+" 个安装在多天上报。仅启动也可能上报。",frequency.map(row=>[row.days+" 天",row.installs]))+
+      details("每日上报","同一安装跨版本去重。可见和交互安装从 0.20.0 开始记录。",["日期","上报安装","卡片可见安装","控件交互安装"],daily.slice().reverse().map(row=>[row.day,row.installs,row.viewers,row.engaged]));
   }
   if (page===2) {
     return '<div class="two">'+ranking("常用组件","每张卡片内同类组件只计一次。",components("component"))+
       ranking("控件交互","按控件类型统计操作次数。",components("control"))+'</div>'+
-      details("卡片与动作","挂载可能包含历史回放。交互仅记录每张卡片的首次操作。",["分类","次数"],[
+      details("卡片与动作","挂载包含历史回放。0.20.0 起记录进入视口，实际交互排除空白和导出菜单。每张卡片在当前页面只计首次操作。",["分类","次数"],[
         ["对话内卡片",sum("card.inline")],["工具卡片",sum("card.tool")],["侧栏卡片",sum("card.sidechat")],
-        ["有交互的卡片",interacted],["动作发送成功",sent],["发送失败",sum("action.failed")],["发送不可用",sum("action.unavailable")],
-        ["模板打开",sum("template.open")],["模板使用",sum("template.insert")],["成功导出",sum("export.html","export.json")],
+        ["进入视口的卡片",sum("card.viewed")],["有交互的卡片",interacted],["动作发送成功",sent],["发送失败",sum("action.failed")],["发送不可用",sum("action.unavailable")],
+        ["模板打开",sum("template.open")],["模板插入",sum("template.insert")],
+        ["HTML 导出",sum("export.html")],["JSON 导出",sum("export.json")],["导出失败",sum("export.html_failed","export.json_failed")],
       ]);
   }
   if (page===3) {
     return cards(card("渲染回退",num(count("fallback")),"JSON、格式或末尾异常"),card("渲染错误",num(sum("render.error")),"组件渲染失败"),
       card("动作发送成功率",rate(sent,sent+failed),frac(sent,sent+failed)+" 次"),card("自动修复",num(sum("fence.syntax_recovered")),"修复语法后渲染"))+
+      details("动作发送耗时","仅含成功发送，计时到宿主接受动作，不包含等待模型回答的时间。",["耗时","次数"],[
+        ["低于 250 毫秒",sum("action.lt250ms")],["250 毫秒至不足 1 秒",sum("action.lt1s")],
+        ["1 秒至不足 5 秒",sum("action.lt5s")],["5 秒及以上",sum("action.gte5s")]])+
       details("版本分布","同一安装升级前后可分别计入两个版本。",["版本","上报安装","卡片挂载","交互卡片","渲染回退","发送失败或不可用"],
         versions.map(r=>[r.version,r.installs,r.cards,r.interacted,r.fallback,r.failed]))+
       ranking("系统分布","按系统类型去重统计安装。",systems.map(r=>[labels.os[r.os],r.installs]))+
@@ -480,19 +493,21 @@ function genuiPage() {
   }
   if (page===4) {
     summaryText="GenUI 在 "+data.start+" 至 "+data.end+"（UTC）"+(meta.filter.os?" · "+labels.os[meta.filter.os]:"")+" 共收到 "+num(summary.installs)+
-      " 个安装的上报，其中 "+num(repeat)+" 个在多天使用。记录到 "+num(mounts)+" 次卡片挂载、"+num(interacted)+" 张有交互的卡片和 "+num(sent)+
-      " 次成功发送的动作。仅涵盖自愿共享的安装，挂载包含历史回放，不能据此推算总用户数。";
+      " 个安装的上报，其中 "+num(summary.viewers)+" 个看到卡片，"+num(summary.engaged)+" 个操作过卡内控件。记录到 "+num(mounts)+" 次卡片挂载和 "+num(sent)+
+      " 次成功发送。次日回访 "+frac(r.kept1,r.base1)+"，第 7 天回访 "+frac(r.kept7,r.base7)+"（回访安装 / 到期安装）。可见与控件操作从 0.20.0 开始记录。仅涵盖上报安装，不能推算总用户数。";
     csv.push(["GenUI 运营简报"],[summaryText]);
     return box("区间摘要","按安装去重，包含最近几天可能补报的数据。",'<div class="summary">'+summaryText+'</div>',
       meta.demo?"":'<button id="copy">复制简报</button>');
   }
-  csv.push(["上报安装","卡片挂载","有交互的卡片","动作成功发送"],[summary.installs,mounts,interacted,sent],[]);
-  return cards(card("上报安装",num(summary.installs),"所选期间去重"),card("卡片挂载",num(mounts),"包含历史回放"),
-    card("有交互的卡片",num(interacted),"每张卡片只计首次操作"),card("动作成功发送",num(sent),"成功率 "+rate(sent,sent+failed)))+
+  csv.push(["上报安装","卡片可见安装","控件交互安装","动作成功发送"],[summary.installs,summary.viewers,summary.engaged,sent],[]);
+  return cards(card("上报安装",num(summary.installs),"所选期间去重，含仅启动"),
+    card("卡片可见安装",num(summary.viewers),num(sum("card.viewed"))+" 张卡片进入视口"),
+    card("控件交互安装",num(summary.engaged),"占可见安装 "+rate(summary.engaged,summary.viewers)),
+    card("动作成功发送",num(sent),"成功率 "+rate(sent,sent+failed)))+
     chart()+'<div class="two">'+ranking("常用组件","按包含该组件的卡片数量排序。",components("component"))+
       ranking("卡片来源","按挂载位置统计。",[["对话内",sum("card.inline")],["工具",sum("card.tool")],["侧栏",sum("card.sidechat")]])+'</div>'+
-    details("每日明细","按 UTC 自然日汇总，日期早于首条记录时留空。",["日期","上报安装","卡片挂载","交互卡片","发送成功","未发送","渲染回退"],
-      daily.slice().reverse().map(r=>[r.day,...["installs","cards","interacted","sent","failed","fallback"].map(k=>r.day<meta.earliest?"—":r[k])]));
+    details("每日明细","按 UTC 自然日汇总，日期早于首条记录时留空。",["日期","上报安装","可见安装","交互安装","卡片挂载","交互卡片","发送成功","未发送","渲染回退"],
+      daily.slice().reverse().map(r=>[r.day,...["installs","viewers","engaged","cards","interacted","sent","failed","fallback"].map(k=>r.day<meta.earliest?"—":r[k])]));
 }
 
 async function githubPage(force=false) {
@@ -565,10 +580,10 @@ function render() {
   if (data.end>=m.provisionalFrom && !m.demo) notes.push(m.provisionalFrom+" 起仍可能补报。");
   if (isGenui()) {
     const empty=!data.summary.installs && page!==6;
-    const content=empty?box("暂无 GenUI 上报",m.latest?"最近上报日期为 "+m.latest+"，请检查筛选条件。":"插件会在用户同意共享并开始使用后发送统计。",
-      '<p>在 DSH 的「设置 → GenUI」中开启「本机使用统计」和「向开发者共享使用统计」，保存后生效。详情见「采集管理」。</p>'):genuiPage();
+    const content=empty?box("暂无 GenUI 上报",m.latest?"最近上报日期为 "+m.latest+"，请检查筛选条件。":"GenUI 0.20.0 默认开启统计，在主人首次打开后批量上报。",
+      '<p>可在「设置 → GenUI」查看开关。旧版选择仅本机统计或关闭的安装不会自动上报。详情见「采集管理」。</p>'):genuiPage();
     $("content").innerHTML=(notes.length?'<div class="notice">'+notes.join(" ")+'</div>':"")+content+
-      '<div class="endnote">仅统计自愿共享的安装。卡片挂载可能包含回放，安装数不等于人数。日期按 UTC 计算。</div>';
+      '<div class="endnote">按 UTC 统计已上报的安装，安装数不等于人数。可见和控件交互安装只覆盖 0.20.0 及以上版本。卡片可能包含历史回放。</div>';
     $("download").disabled=empty;
     if ($("plot")) draw();
     return;

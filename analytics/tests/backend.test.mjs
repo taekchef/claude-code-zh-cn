@@ -338,7 +338,7 @@ test("GenUI snapshots are scoped by product, UTC day, version and installation",
   assert.equal(report.project,"genui");
   assert.equal(report.meta.timezone,"UTC");
   assert.equal(report.summary.installs,2);
-  assert.deepEqual(report.daily.at(-1),{day,installs:2,cards:7,interacted:2,sent:1,failed:1,fallback:2});
+  assert.deepEqual(report.daily.at(-1),{day,installs:2,viewers:0,engaged:0,cards:7,interacted:2,sent:1,failed:1,fallback:2});
   assert.deepEqual(report.frequency,[{days:1,installs:1},{days:2,installs:1}]);
   assert.equal(report.counts.find(r=>r.metric==="component.button").count,6);
   assert.equal((await (await read("&os=mac")).json()).summary.installs,1);
@@ -351,6 +351,33 @@ test("GenUI snapshots are scoped by product, UTC day, version and installation",
   DB.sql.prepare("UPDATE genui_days SET day=? WHERE day=?").run(shift(day,-90),shift(day,-1));
   await purge(env);
   assert.equal(DB.sql.prepare("SELECT count(*) n FROM genui_days WHERE day<?").get(day).n,0);
+});
+
+test("GenUI visibility, control use and exact returns respect filters and complete UTC dates",async t=>{
+  const {DB}=await setup(t);
+  const {utcDay,genuiReport}=await import("../src/genui.mjs");
+  const day=utcDay();
+  const row=DB.sql.prepare("INSERT INTO genui_days VALUES(?,?,?,?,?,?)");
+  const add=(id,offset,counts={"card.viewed":1},os="mac",version="0.20.0")=>
+    row.run(shift(day,offset),id,version,os,Object.values(counts).reduce((a,b)=>a+b),JSON.stringify(counts));
+  add("old",-15);add("old",-10);add("old",-9);
+  add("replay",-11,{"card.inline":2,"card.interacted":1},"mac","0.19.0");
+  add("start",-9,{"client.start":1});
+  add("return",-9,{"card.viewed":2,"card.interacted":1});
+  add("return",-9,{"card.viewed":1,"card.interacted":1},"mac","0.20.1");
+  add("return",-8);add("return",-2);
+  add("gap",-8);add("gap",-5);
+  add("recent",-1);add("recent",0);
+  add("linux",-4,{"card.viewed":1},"linux");
+  const read=async (end=day,os="mac")=>JSON.parse(JSON.stringify(await genuiReport(DB,end,14,os)));
+  const mac=await read();
+  assert.deepEqual(mac.summary,{installs:6,viewers:4,engaged:1});
+  assert.deepEqual(mac.retention,{base1:2,kept1:1,base7:2,kept7:1});
+  assert.equal(mac.daily.at(-10).viewers,2);
+  assert.equal(mac.daily.at(-10).engaged,1);
+  assert.deepEqual((await read(day,null)).retention,{base1:3,kept1:1,base7:2,kept7:1});
+  assert.deepEqual((await read(shift(day,-2))).retention,{base1:3,kept1:1,base7:2,kept7:1});
+  assert.deepEqual((await read(day,"win")).retention,{base1:0,kept1:0,base7:0,kept7:0});
 });
 
 test("GenUI and Claude Code GitHub snapshots have independent caches",async t=>{
