@@ -3445,7 +3445,8 @@
   },
   {
     "en": "Input & controls",
-    "zh": "输入与控制"
+    "zh": "输入与控制",
+    "skipPatch": true
   },
   {
     "en": "Input completed",
@@ -4144,7 +4145,8 @@
   },
   {
     "en": "Model & output",
-    "zh": "模型与输出"
+    "zh": "模型与输出",
+    "skipPatch": true
   },
   {
     "en": "Model determines the agent's reasoning capabilities and speed.",

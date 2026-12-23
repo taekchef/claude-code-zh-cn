@@ -482,6 +482,15 @@ test("model-facing prompt contract fragments are marked patch-skip", () => {
   }
 });
 
+// /config 用分组标题本身作查表键，翻译后打开面板会报 TypeError，两条打补丁路径都要跳过。
+test("config section titles used as lookup keys are marked patch-skip", () => {
+  const entries = new Map(loadTranslations().map((entry) => [entry.en, entry]));
+
+  for (const key of ["Input & controls", "Model & output"]) {
+    assert.equal(entries.get(key)?.skipPatch, true, `lookup key should be skipped: ${key}`);
+  }
+});
+
 test("translations avoid legacy half-translated phrasing for key UX terms", () => {
   const disallowedPatterns = [
     /旁路问题/,
