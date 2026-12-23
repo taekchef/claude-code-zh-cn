@@ -1,5 +1,5 @@
 {
-  "current": "284f4bac78449254360c24bf1c463c7c3daba0aeb623816d36a1573c6710c8e2",
+  "current": "942677a18ff606c332d32c97ce7fce0c1ab7da6d468263732565ab5c6cd8da52",
   "sets": {
     "4241d2d45c760e56aa257f50c485abe4195a6d606fd41ccdffc3ce67d1f004b2": {
       "npm": [
@@ -239,7 +239,7 @@
         "2.1.352"
       ]
     },
-    "284f4bac78449254360c24bf1c463c7c3daba0aeb623816d36a1573c6710c8e2": {
+    "942677a18ff606c332d32c97ce7fce0c1ab7da6d468263732565ab5c6cd8da52": {
       "darwin-arm64": [
         "2.1.353"
       ],

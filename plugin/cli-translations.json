@@ -11910,5 +11910,265 @@
   {
     "en": "Files here can run code without asking.",
     "zh": "这里的文件可以直接执行代码，无需另行征求许可。"
+  },
+  {
+    "en": "Idle compaction",
+    "zh": "空闲压缩"
+  },
+  {
+    "en": "Continue automatically at usage limit",
+    "zh": "达到用量限额时自动继续"
+  },
+  {
+    "en": "Open agents view by default",
+    "zh": "默认打开 Agent 视图"
+  },
+  {
+    "en": "Show last response in external editor",
+    "zh": "在外部编辑器中显示最后一次回复"
+  },
+  {
+    "en": "Local notifications",
+    "zh": "本地通知"
+  },
+  {
+    "en": "Turn on plan mode or view the plan",
+    "zh": "开启计划模式或查看计划"
+  },
+  {
+    "en": "Turn on plan mode",
+    "zh": "开启计划模式"
+  },
+  {
+    "en": "Report a bug or share your session",
+    "zh": "报告 bug 或分享你的会话"
+  },
+  {
+    "en": "Show what fills the context",
+    "zh": "显示哪些内容占用了上下文"
+  },
+  {
+    "en": "Set the model's effort level",
+    "zh": "设置模型的思考强度"
+  },
+  {
+    "en": "Teach auto mode about your environment",
+    "zh": "让自动模式了解你的环境"
+  },
+  {
+    "en": "Copy the last response to clipboard (/copy 2 for the one before)",
+    "zh": "将上一条回复复制到剪贴板（/copy 2 复制再上一条）"
+  },
+  {
+    "en": "Export this session to a file or clipboard",
+    "zh": "将此会话导出到文件或剪贴板"
+  },
+  {
+    "en": "Ask a side question without interrupting Claude",
+    "zh": "在不打断 Claude 的情况下提一个附带问题"
+  },
+  {
+    "en": "Start a new session with empty context; loops carry over, and the old one stays in /resume",
+    "zh": "以空上下文启动新会话；循环任务会延续，旧会话可在 /resume 中找到"
+  },
+  {
+    "en": "Restore earlier code, conversation, or both",
+    "zh": "恢复较早的代码、对话或两者"
+  },
+  {
+    "en": "View and manage this session's background work",
+    "zh": "查看和管理此会话的后台工作"
+  },
+  {
+    "en": "Show version, account, model, MCP servers, and setup warnings",
+    "zh": "显示版本、账号、模型、MCP 服务器和设置警告"
+  },
+  {
+    "en": "Learn Claude Code features in short lessons",
+    "zh": "通过简短课程学习 Claude Code 功能"
+  },
+  {
+    "en": "Resume a previous session",
+    "zh": "恢复之前的会话"
+  },
+  {
+    "en": "Set up Shift+Enter for newlines",
+    "zh": "设置 Shift+Enter 换行"
+  },
+  {
+    "en": "Yes, and don't ask again for this tool in this project",
+    "zh": "是，且在此项目中不再询问此工具"
+  },
+  {
+    "en": "Yes, and switch to auto mode",
+    "zh": "是，并切换到自动模式"
+  },
+  {
+    "en": "Yes, I trust this repository",
+    "zh": "是，我信任此仓库"
+  },
+  {
+    "en": "Yes, I trust this folder and its repository",
+    "zh": "是，我信任此文件夹及其仓库"
+  },
+  {
+    "en": "Allow for this session",
+    "zh": "本次会话内允许"
+  },
+  {
+    "en": "Allow for this request",
+    "zh": "仅允许此请求"
+  },
+  {
+    "en": "Allow Claude to run this command?",
+    "zh": "允许 Claude 运行此命令？"
+  },
+  {
+    "en": "No, don't use it",
+    "zh": "否，不使用它"
+  },
+  {
+    "en": "No, exit Claude Code",
+    "zh": "否，退出 Claude Code"
+  },
+  {
+    "en": "Yes, trust this repository",
+    "zh": "是，信任此仓库"
+  },
+  {
+    "en": "No, and tell Claude what to do differently",
+    "zh": "否，并告诉 Claude 换种做法"
+  },
+  {
+    "en": "Allow network request",
+    "zh": "允许网络请求"
+  },
+  {
+    "en": "Yes, delete it",
+    "zh": "是，删除它"
+  },
+  {
+    "en": "No, keep my current model",
+    "zh": "否，保留当前模型"
+  },
+  {
+    "en": "No, keep running",
+    "zh": "否，继续运行"
+  },
+  {
+    "en": "Couldn't save your choice.",
+    "zh": "无法保存你的选择。"
+  },
+  {
+    "en": "Couldn't load skills. Reopen the list.",
+    "zh": "无法加载技能。请重新打开列表。"
+  },
+  {
+    "en": "Couldn't load tools. Reopen the server.",
+    "zh": "无法加载工具。请重新打开该服务器。"
+  },
+  {
+    "en": "Couldn't load its status. Reopen the server.",
+    "zh": "无法加载其状态。请重新打开该服务器。"
+  },
+  {
+    "en": "Couldn't list plugins. Open /plugin again to retry.",
+    "zh": "无法列出插件。请重新打开 /plugin 重试。"
+  },
+  {
+    "en": "Couldn't rename the session. Try again.",
+    "zh": "无法重命名该会话。请重试。"
+  },
+  {
+    "en": "Couldn't archive the session. Try again.",
+    "zh": "无法归档该会话。请重试。"
+  },
+  {
+    "en": "Couldn't resume the session.",
+    "zh": "无法恢复该会话。"
+  },
+  {
+    "en": "Couldn't check for code changes. Try again.",
+    "zh": "无法检查代码更改。请重试。"
+  },
+  {
+    "en": "Couldn't save your login. Try logging in again.",
+    "zh": "无法保存你的登录。请重新登录。"
+  },
+  {
+    "en": "Couldn't finish logging out.",
+    "zh": "无法完成退出登录。"
+  },
+  {
+    "en": "Couldn't turn on usage credits. Run /usage-credits to try again.",
+    "zh": "无法开启用量额度。请运行 /usage-credits 重试。"
+  },
+  {
+    "en": "Add a new rule",
+    "zh": "添加新规则"
+  },
+  {
+    "en": "Claude Code will always ask for confirmation before using these tools.",
+    "zh": "Claude Code 在使用这些工具之前始终会请求确认。"
+  },
+  {
+    "en": "This menu is read-only. To add or change a hook, edit settings.json or ask Claude.",
+    "zh": "此菜单为只读。要添加或更改 Hook，请编辑 settings.json 或让 Claude 处理。"
+  },
+  {
+    "en": "No sessions in this project yet",
+    "zh": "此项目中还没有会话"
+  },
+  {
+    "en": "No dynamic workflows yet",
+    "zh": "还没有动态工作流"
+  },
+  {
+    "en": "Ask Claude to run a workflow and it shows here",
+    "zh": "让 Claude 运行工作流，它就会显示在此处"
+  },
+  {
+    "en": "New custom theme",
+    "zh": "新建自定义主题"
+  },
+  {
+    "en": "Get the Claude app on your phone",
+    "zh": "在手机上获取 Claude 应用"
+  },
+  {
+    "en": "Estimated tokens by category",
+    "zh": "按类别估算的 token"
+  },
+  {
+    "en": "Skills and agents",
+    "zh": "技能和 Agent"
+  },
+  {
+    "en": "Focus view is on and the steps are hidden. Run /focus to show them",
+    "zh": "专注视图已开启，步骤已隐藏。运行 /focus 可显示它们"
+  },
+  {
+    "en": "Press up to edit queued messages, Enter to send them now",
+    "zh": "按 ↑ 编辑排队的消息，按 Enter 立即发送"
+  },
+  {
+    "en": "Plugins changed. Run /reload-plugins to activate.",
+    "zh": "插件已更改。运行 /reload-plugins 以激活。"
+  },
+  {
+    "en": "Auto-compact is off. Run /compact to free space, or turn it on in /config.",
+    "zh": "自动压缩已关闭。请运行 /compact 释放空间，或在 /config 中开启它。"
+  },
+  {
+    "en": "Use /memory to view and manage Claude memory",
+    "zh": "用 /memory 查看和管理 Claude 记忆"
+  },
+  {
+    "en": "Use /theme to change the color theme",
+    "zh": "用 /theme 更改颜色主题"
+  },
+  {
+    "en": "Run /terminal-setup to use Shift+Enter for new lines",
+    "zh": "运行 /terminal-setup 以使用 Shift+Enter 换行"
   }
 ]
