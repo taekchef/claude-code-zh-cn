@@ -10825,23 +10825,28 @@
   },
   {
     "en": "Native installation exists but ",
-    "zh": "检测到原生安装，但 "
+    "zh": "检测到原生安装，但 ",
+    "skipPatch": true
   },
   {
     "en": " missing or broken",
-    "zh": " 缺失或损坏"
+    "zh": " 缺失或损坏",
+    "skipPatch": true
   },
   {
     "en": " missing or broken (",
-    "zh": " 缺失或损坏（"
+    "zh": " 缺失或损坏（",
+    "skipPatch": true
   },
   {
     "en": "claude command at ",
-    "zh": "claude 启动文件 "
+    "zh": "claude 启动文件 ",
+    "skipPatch": true
   },
   {
     "en": " does not exist)",
-    "zh": " 不存在）"
+    "zh": " 不存在）",
+    "skipPatch": true
   },
   {
     "en": "Platform: ",
@@ -10893,7 +10898,8 @@
   },
   {
     "en": " is not in your PATH",
-    "zh": " 不在 PATH 中"
+    "zh": " 不在 PATH 中",
+    "skipPatch": true
   },
   {
     "en": " then open a new terminal or run: source ",
@@ -10905,7 +10911,8 @@
   },
   {
     "en": "Native installation exists but ~/.local/bin is not in your PATH",
-    "zh": "已安装原生版，但 ~/.local/bin 不在 PATH 中"
+    "zh": "已安装原生版，但 ~/.local/bin 不在 PATH 中",
+    "skipPatch": true
   },
   {
     "en": "macOS Keychain is not writable",

@@ -491,6 +491,23 @@ test("config section titles used as lookup keys are marked patch-skip", () => {
   }
 });
 
+// /status 合并诊断警告时按英文文案去重，翻译这些诊断片段会导致 PATH / 损坏警告重复显示或括号不配对。
+test("status diagnostic dedup fragments are marked patch-skip", () => {
+  const entries = new Map(loadTranslations().map((entry) => [entry.en, entry]));
+
+  for (const key of [
+    "Native installation exists but ",
+    " is not in your PATH",
+    "Native installation exists but ~/.local/bin is not in your PATH",
+    " missing or broken",
+    " missing or broken (",
+    "claude command at ",
+    " does not exist)",
+  ]) {
+    assert.equal(entries.get(key)?.skipPatch, true, `diagnostic fragment should be skipped: ${key}`);
+  }
+});
+
 test("translations avoid legacy half-translated phrasing for key UX terms", () => {
   const disallowedPatterns = [
     /旁路问题/,
