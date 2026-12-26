@@ -1,6 +1,6 @@
 {
   "name": "cc-zh-cn",
-  "version": "2.30.0",
+  "version": "2.30.1",
   "description": "Claude Code 中文本地化插件 — 简体中文支持。使用统计默认开启，可用 /zh stats off 关闭。",
   "author": "taekchef",
   "license": "MIT",
